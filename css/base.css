@@ -1,0 +1,15 @@
+/* Shared by every page: fonts, theme colours, reset, logo */
+@font-face{font-family:"Montserrat";src:url(../assets/montserrat.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Outfit";src:url(../assets/outfit.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Alexandria";src:url(../assets/alexandria.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF}
+:root{
+  --coach:url(../assets/coach.jpg);
+  --stage:#150B04;--wall:#311508;--wood:#774424;--copper:#C06B35;--apricot:#E8B48A;--text:#fff;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--stage);color:var(--text)}
+body{font-family:"Outfit","Alexandria",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.logo{font-family:"Montserrat";font-weight:800;text-transform:uppercase;font-size:21px;line-height:.88;letter-spacing:-.01em;text-decoration:none;color:#fff;white-space:nowrap}
+.logo span{display:block;color:var(--apricot)}
+@media (prefers-reduced-motion:reduce){*{transition:none !important}}

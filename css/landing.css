@@ -1,0 +1,164 @@
+/* Landing page only */
+:root{
+  /* UI unit: 1440x900 design frame */
+  --u:min(calc(100vw / 1440), calc(100vh / 900));
+  /* scene unit: 1600x900 (16:9 film frame), cover-fit like the film canvas */
+  --s:max(calc(100vw / 1600), calc(100vh / 900));
+}
+#track{height:850vh}
+.stage{position:fixed;inset:0;overflow:hidden;background:var(--stage)}
+#plate,#film{position:absolute;left:50%;top:50%;width:calc(1600 * var(--s));height:calc(900 * var(--s));transform:translate(-50%,-50%)}
+#plate{background:center/cover no-repeat}
+#film{opacity:0;transition:opacity .4s linear}
+#film.on{opacity:1}
+.vignette{position:absolute;inset:0;pointer-events:none;background:
+  linear-gradient(180deg,rgba(10,5,2,.55) 0,rgba(10,5,2,0) 16%),
+  linear-gradient(0deg,rgba(10,5,2,.45) 0,rgba(10,5,2,0) 30%)}
+
+/* scene layer: 1600x900 frame that covers the viewport, same as the film */
+.scene{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:0 0;pointer-events:none}
+.scene .hit{pointer-events:auto}
+
+/* ---------- navigation bar ---------- */
+.nav{position:fixed;left:0;right:0;top:0;z-index:20;display:flex;align-items:center;height:76px;padding:0 clamp(18px,3vw,46px);gap:clamp(20px,3vw,52px);border-bottom:1px solid transparent;transition:background .35s,border-color .35s,height .35s var(--ease)}
+.nav.solid{height:64px;background:rgba(24,12,5,.9);border-color:rgba(232,180,138,.18)}
+.links{display:flex;list-style:none;gap:clamp(18px,2.4vw,38px);margin:0}
+.links a{font-size:16px;font-weight:500;text-decoration:none;white-space:nowrap;padding:10px 0;color:rgba(255,255,255,.8);position:relative;transition:color .2s}
+.links a::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:2px;border-radius:2px;background:var(--apricot);transform:scaleX(0);transform-origin:0 50%;transition:transform .35s var(--ease)}
+.links a:hover,.links a.on{color:#fff}.links a.on::after{transform:scaleX(1)}
+.navr{margin-inline-start:auto;display:flex;align-items:center;gap:clamp(14px,2vw,28px)}
+.nav .pill{height:42px;padding:0 22px;font-size:16px}
+.burger{display:none;position:relative;width:44px;height:44px;border:0;background:none;cursor:pointer}
+.burger::before,.burger::after{content:"";position:absolute;left:10px;right:10px;height:2px;border-radius:2px;background:#fff;transition:transform .25s var(--ease)}
+.burger::before{top:17px}.burger::after{top:25px}
+.burger[aria-expanded=true]::before{transform:translateY(4px) rotate(45deg)}.burger[aria-expanded=true]::after{transform:translateY(-4px) rotate(-45deg)}
+.menu.glass{position:fixed;left:14px;right:14px;top:72px;z-index:21;padding:10px;display:grid;background:#241106;-webkit-backdrop-filter:none;backdrop-filter:none}
+.menu.glass[hidden]{display:none}
+.menu a{color:#fff;text-decoration:none;font-size:18px;font-weight:500;padding:13px 16px;border-radius:9px}
+.menu a:hover,.menu a.on{background:rgba(232,180,138,.16)}
+@media (max-width:900px){.links{display:none}.burger{display:block}.navr{gap:8px}.nav .pill{height:40px;padding:0 16px;font-size:15px}.nav{padding-inline-end:8px}}
+.pill{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;font-family:"Outfit";font-weight:600;text-decoration:none;white-space:nowrap;cursor:pointer;border:0}
+.pill.copper{background:var(--apricot);color:#2a1406}
+
+/* ---------- hero headline (screen space) ---------- */
+.hero{position:fixed;left:calc(40 * var(--u));bottom:calc(40 * var(--u));z-index:5;pointer-events:none;transform-origin:0 100%}
+.hero h1{font-family:"Montserrat";font-weight:800;text-transform:uppercase;font-size:calc(84 * var(--u));line-height:.92;letter-spacing:-.01em;
+  transform:perspective(calc(1400 * var(--u))) rotateY(16deg) rotateZ(-3deg);transform-origin:0 100%}
+.hero h1 span{display:block}
+
+/* ---------- scene text: hanging signs + wall slogan ---------- */
+.sign{position:absolute;left:0;top:0;font-family:"Montserrat";font-weight:700;text-transform:uppercase;color:#fff;text-align:center;white-space:nowrap;will-change:transform,filter,opacity;transform-origin:50% 50%}
+.sign small{display:block;font-size:.34em;letter-spacing:.34em;font-weight:600;margin-top:.25em;opacity:.9}
+.wall{position:absolute;left:0;top:0;font-family:"Montserrat";font-weight:800;text-transform:uppercase;line-height:.9;color:rgba(255,255,255,.88);will-change:transform,opacity,filter}
+
+/* ---------- glass cards ---------- */
+.glass{background:linear-gradient(160deg,rgba(60,32,16,.55),rgba(22,11,5,.62));border:1px solid rgba(232,180,138,.28);
+  -webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);border-radius:16px;color:#fff;box-shadow:0 30px 60px rgba(0,0,0,.35)}
+.zone{position:absolute;width:330px;padding:26px 26px 24px;will-change:transform,opacity,filter;transform-origin:0 50%}
+.zone h3{font-family:"Montserrat";font-weight:800;font-size:30px;line-height:1.02;text-transform:uppercase}
+.zone p{font-size:14px;line-height:1.45;color:rgba(255,255,255,.78);margin-top:10px}
+.zone .more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--ease)}
+.zone .more>div{overflow:hidden}
+.zone .lbl{font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;margin-top:16px;color:var(--apricot)}
+.zone .btns{display:flex;gap:10px;margin-top:16px}
+.btn{height:38px;padding:0 18px;font-size:14px}
+.btn.line{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.7)}
+.btn.line.hide{display:none}
+.zone.open .more{grid-template-rows:1fr}
+.zone.open .btn.line.hide{display:inline-flex}
+.zone .body2{transition:filter .3s,opacity .3s}
+
+/* ---------- overview text (screen space, centred) ---------- */
+.over{position:fixed;left:50%;top:50%;transform:translate(-50%,-46%);text-align:center;z-index:6;pointer-events:none;width:calc(1000 * var(--u))}
+.over .slide{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);will-change:opacity,filter,transform}
+.over h2{font-family:"Montserrat";font-weight:800;text-transform:uppercase;font-size:calc(92 * var(--u));line-height:.94;text-shadow:0 4px 30px rgba(0,0,0,.45)}
+.over .lead{font-size:calc(30 * var(--u));font-weight:500;line-height:1.2;text-shadow:0 2px 20px rgba(0,0,0,.5)}
+.over .big{font-family:"Montserrat";font-weight:800;text-transform:uppercase;font-size:calc(64 * var(--u));line-height:1;margin-top:calc(18 * var(--u));text-shadow:0 4px 30px rgba(0,0,0,.45)}
+.over .pill{pointer-events:auto;margin-top:calc(30 * var(--u));height:calc(48 * var(--u));padding:0 calc(30 * var(--u));font-size:calc(17 * var(--u))}
+.over .pill.line{background:rgba(20,10,4,.25);color:#fff;border:1px solid rgba(255,255,255,.8)}
+.arrows{position:fixed;left:0;right:0;top:50%;transform:translateY(-50%);display:flex;justify-content:space-between;padding:0 calc(30 * var(--u));z-index:7;pointer-events:none;opacity:0}
+.arrows button{pointer-events:auto;width:calc(44 * var(--u));height:calc(44 * var(--u));border-radius:50%;border:1px solid rgba(255,255,255,.55);background:rgba(20,10,4,.35);color:#fff;cursor:pointer;display:grid;place-items:center}
+.arrows svg{width:40%;height:40%}
+
+/* ---------- small screens ---------- */
+@media (max-width:820px), (max-aspect-ratio:3/4){
+  :root{--u:min(calc(100vw / 390), calc(100vh / 844))}
+  .hero{left:calc(18 * var(--u));bottom:calc(70 * var(--u))}
+  .hero h1{font-size:calc(52 * var(--u))}
+  .over{width:calc(360 * var(--u))}
+  .over h2{font-size:calc(50 * var(--u))}
+  .over .lead{font-size:calc(19 * var(--u))}
+  .over .big{font-size:calc(34 * var(--u))}
+  .over .pill{height:calc(42 * var(--u));font-size:calc(15 * var(--u));padding:0 calc(22 * var(--u))}
+  .arrows button{width:calc(36 * var(--u));height:calc(36 * var(--u))}
+  .dots i{width:calc(8 * var(--u))}.dots i.on{width:calc(24 * var(--u))}
+}
+
+/* ---------- coach photo + memberships (replaces the three plan photos) ---------- */
+.plans{position:absolute;left:0;top:0;display:flex;align-items:stretch;gap:20px}
+.coach{position:relative;width:450px;height:600px;overflow:hidden;border-radius:20px;border:1px solid rgba(232,180,138,.34);box-shadow:0 40px 80px rgba(0,0,0,.5);background:var(--coach) 50% 20%/cover;flex:none}
+.coach::after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(0deg,rgba(21,11,4,.94) 12%,rgba(21,11,4,0))}
+.coach>div{position:absolute;left:28px;right:28px;bottom:26px;z-index:1}
+.coach h3{font-family:"Montserrat";font-weight:800;font-size:44px;line-height:.95;text-transform:uppercase}
+.coach p{font-size:15px;line-height:1.45;color:rgba(255,255,255,.86);margin-top:12px}
+.tiers{width:350px;border-radius:20px;padding:8px 26px;display:flex;flex-direction:column}
+.tier{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.tier+.tier{border-top:1px solid rgba(232,180,138,.24)}
+.tier h4{font-family:"Montserrat";font-weight:800;font-size:27px;line-height:1;text-transform:uppercase}
+.tier p{font-size:15px;line-height:1.4;color:rgba(255,255,255,.8);margin-top:8px}
+.tier .pill{height:38px;padding:0 20px;font-size:14px;margin-top:14px}
+.plans.tight{flex-direction:column;gap:12px}
+.plans.tight .coach{width:380px;height:440px}
+.plans.tight .coach h3{font-size:36px}
+.plans.tight .tiers{width:380px;padding:2px 18px}
+.plans.tight .tier{flex:none;display:grid;grid-template-columns:1fr auto;align-items:center;padding:11px 0;column-gap:12px}
+.plans.tight .tier h4{font-size:20px}
+.plans.tight .tier p{font-size:13px;margin-top:4px;grid-column:1}
+.plans.tight .tier .pill{grid-column:2;grid-row:1/3;margin:0}
+
+#site a:focus-visible,#site button:focus-visible{outline:2px solid var(--apricot);outline-offset:3px}
+
+/* moving cards: solid instead of live blur, which is what made scrolling heavy */
+.scene .glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(160deg,rgba(56,29,14,.93),rgba(24,12,5,.95))}
+.coach,.tiers{will-change:transform,opacity}
+
+/* ---------- language + dashboard buttons ---------- */
+.lang{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:none;color:#fff;font:600 15px "Outfit","Alexandria",sans-serif;cursor:pointer}
+.lang:hover{border-color:#fff}
+.nav .pill.line{border:1px solid rgba(255,255,255,.55);color:#fff}
+.nav .pill[hidden],.menu [hidden]{display:none}
+@media (max-width:900px){.navr{gap:10px}.nav .start{display:none}}
+
+/* ---------- training panel ---------- */
+.training{position:absolute;left:0;top:0;width:1000px;padding:40px 44px 38px;border-radius:22px;will-change:transform,opacity,filter}
+.training h2{font-family:"Montserrat","Alexandria";font-weight:800;font-size:42px;line-height:1.1;text-transform:uppercase}
+.training ol{list-style:none;counter-reset:n;display:grid;grid-template-columns:repeat(3,1fr);gap:34px;margin:30px 0 30px}
+.training li{counter-increment:n;border-top:2px solid var(--copper);padding-top:16px}
+.training li h3{font-size:21px;font-weight:600;line-height:1.35}
+.training li h3::before{content:counter(n) ". ";color:var(--apricot)}
+.training li p{font-size:16.5px;line-height:1.55;color:rgba(255,255,255,.82);margin-top:6px}
+.training .btn{height:46px;padding:0 26px;font-size:17px}
+.training.tight{width:370px;padding:24px 22px}
+.training.tight h2{font-size:27px}
+.training.tight ol{grid-template-columns:1fr;gap:14px;margin:16px 0 18px}
+.training.tight li{padding-top:10px}.training.tight li h3{font-size:18px}.training.tight li p{font-size:15px;margin-top:2px}
+
+/* ---------- Arabic: joined letters need no tracking, taller lines, mirrored placing ---------- */
+.hero h1,.sign,.wall,.over h2,.over .big,.zone h3,.coach h3,.tier h4{font-family:"Montserrat","Alexandria",sans-serif}
+.pill{font-family:"Outfit","Alexandria",sans-serif}
+[dir=rtl] body :not(.logo,.logo *){letter-spacing:0 !important}
+[dir=rtl] .logo{direction:ltr;text-align:left}
+[dir=rtl] .hero{left:auto;right:calc(40 * var(--u));transform-origin:100% 100%}
+[dir=rtl] .hero h1{line-height:1.22;transform:perspective(calc(1400 * var(--u))) rotateY(-16deg) rotateZ(3deg);transform-origin:100% 100%}
+[dir=rtl] .wall,[dir=rtl] .over h2,[dir=rtl] .over .big{line-height:1.25}
+[dir=rtl] .zone h3,[dir=rtl] .coach h3,[dir=rtl] .training h2{line-height:1.25}
+[dir=rtl] .over .lead{line-height:1.5}
+[dir=rtl] .arrows svg{transform:scaleX(-1)}
+[dir=rtl] .links a::after{transform-origin:100% 50%}
+@media (max-width:820px), (max-aspect-ratio:3/4){[dir=rtl] .hero{right:calc(18 * var(--u))}}
+.zone{left:0;top:0}
+/* see-through Arabic letters show seams where they join, so keep them solid */
+[dir=rtl] .wall{color:#fff}
+@media (max-width:820px), (max-aspect-ratio:3/4){[dir=rtl] .over .big{font-size:calc(28 * var(--u))}}
+.coach .facts{font-size:18px;font-weight:600;line-height:1.4;color:var(--apricot);margin-top:10px}.coach .facts+p{margin-top:6px}.plans.tight .coach .facts{font-size:16px}
+@media (max-width:360px){.nav{padding-inline-start:12px;gap:8px}.navr{gap:5px}.nav .logo{font-size:17px}.nav .pill{padding:0 12px}.lang{width:38px;height:38px}}

@@ -1,0 +1,68 @@
+/* =====================================================================
+   PREVIEW: preview-coach.html and preview-trainee.html show the dashboards
+   without an account. This file stands in for the database: sample people,
+   kept in this browser only. It never contacts the real database.
+   ===================================================================== */
+window.PREVIEW = true;
+const CONFIG = { url: '', key: '' };
+const supabase = (() => {
+  const KEY = 'coach-abdullah-preview', day = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const ME = 'sample-karim', wd = n => (new Date().getDay() + n + 7) % 7;
+  function sample() {
+    let n = 0; const X = (n_, s, r) => ({ id: 'x' + ++n, n: n_, s, r }), M = (n_, t, f) => ({ id: 'm' + ++n, n: n_, t, f });
+    const person = (id, name, phone, age, weight, height, goal, want, injuries, illness, plan) => ({ id, name, phone, age, weight, height, goal, want, injuries, illness, plan, created_at: new Date().toISOString() });
+    const chest = { title: 'صدر وتراي', ex: [X('بنش برس بار', '4', '10'), X('بنش مائل دامبل', '3', '12'), X('تفتيح كابل', '3', '15'), X('تراي بوش داون', '4', '12')] };
+    const back = { title: 'ضهر وباي', ex: [X('سحب أمامي', '4', '12'), X('تجديف كابل', '4', '10'), X('باي بار', '3', '12')] };
+    const legs = { title: 'رجل', ex: [X('سكوات', '4', '10'), X('ليج برس', '4', '12'), X('سمانة', '4', '20')] }, abs = { title: 'كتف وبطن', ex: [X('ضغط كتف دامبل', '4', '10'), X('رفرفة جانبي', '4', '15'), X('بلانك', '3', '45 ثانية')] };
+    const food = [M('الفطار', '09:00', '3 بيضات، رغيف بلدي صغير، خيار وطماطم'), M('الغدا', '15:00', 'صدور فراخ مشوية، رز، سلطة'), M('العشا', '21:00', 'زبادي وعلبة تونة وخضار')];
+    const sent = (id, ago, plan, done, weights, meals, more = {}) => { const r = { ex: {}, meals: {}, pics: {}, moreEx: '', moreFood: '', feel: '', pain: '', note: '', ...more }, at = new Date(); at.setDate(at.getDate() - ago); if (ago) at.setHours(21, 40, 0, 0);
+      plan.ex.slice(0, done).forEach((e, i) => { r.ex[e.id] = { done: true, s: e.s, r: e.r, w: weights[i] || '' }; }); food.forEach((m, i) => { r.meals[m.id] = { st: meals[i][0], txt: meals[i][1] || '' }; });
+      return { trainee_id: id, date: day(ago), draft: r, sent: { ...r, plan: { ...plan, meals: food } }, sent_at: at.toISOString() }; };
+    const ok = ['ok'], rest = { title: '', ex: [] };
+    return { made: day(0),
+      trainees: [person('sample-youssef', 'يوسف (مثال)', '01000000003', 22, 61, 181, 'زيادة وزن', 5, '', '', 'elite'), person('sample-sara', 'سارة (مثال)', '01000000002', 31, 64, 165, 'لياقة عامة', 3, '', 'حساسية صدر، ومعايا البخاخة', 'core'), person(ME, 'كريم (مثال)', '01000000001', 27, 92, 178, 'تخسيس', 4, 'خشونة بسيطة في الركبة اليمين', '', 'pro')],
+      programs: [{ trainee_id: ME, days: { [wd(0)]: chest, [wd(-1)]: back, [wd(2)]: legs, [wd(4)]: abs }, meals: food, notes: 'لو حسيت بوجع في الركبة وقف التمرين وكلمني.' }, { trainee_id: 'sample-sara', days: { [wd(0)]: abs, [wd(2)]: back, [wd(4)]: legs }, meals: food, notes: 'خلي البخاخة معاكي في التمرين.' }],
+      logs: [sent(ME, 1, back, 2, ['55', '45'], [ok, ['other', 'كشري علبة وسط'], ok], { feel: 'صعب', pain: 'شد خفيف في الكتف الشمال', note: 'سبت آخر تمرين عشان الوقت.' }), sent(ME, 2, rest, 0, [], [ok, ok, ok], { moreEx: 'مشي نص ساعة' }), sent(ME, 3, legs, 3, ['60', '120', '40'], [ok, ok, ['skip']], { feel: 'مناسب' }), sent('sample-sara', 0, abs, 3, ['8', '5'], [ok, ok, ok], { feel: 'سهل', moreFood: 'قهوة بسكر' })],
+      replies: [{ trainee_id: ME, date: day(2), reply: 'ممتاز، كمل على كده.', seen_at: new Date().toISOString() }, { trainee_id: ME, date: day(3), reply: 'أوزانك بتتحسن. متنساش العشا.', seen_at: new Date().toISOString() }], files: {} };
+  }
+  const read = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
+  let D = read(); if (!D || D.made !== day(0)) { D = sample(); }
+  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); return null; } catch (e) { return e; } };
+  keep();
+  window.resetPreview = () => { D = sample(); keep(); location.reload(); };
+  const copy = v => JSON.parse(JSON.stringify(v)), same = (t, a, b) => t === 'trainees' ? a.id === b.id : a.trainee_id === b.trainee_id && a.date === b.date;
+  /* answers the same calls the real database client answers */
+  function from(t) {
+    const tests = []; let act = () => D[t].filter(r => tests.every(f => f(r))), cut = r => r;
+    const q = { select: () => q, order: () => q, eq: (k, v) => (tests.push(r => r[k] === v), q), gte: (k, v) => (tests.push(r => r[k] >= v), q), range: (a, b) => (cut = r => r.slice(a, b + 1), q),
+      upsert: v => (act = () => [].concat(v).map(n => { let r = D[t].find(x => same(t, x, n)); if (!r) D[t].push(r = t === 'logs' ? { draft: {}, sent: null, sent_at: null } : t === 'replies' ? { reply: '', seen_at: null } : {}); Object.assign(r, copy(n)); if (n.sent) r.sent_at = new Date().toISOString(); return r; }), q),
+      update: v => { const all = act; act = () => all().map(r => Object.assign(r, copy(v))); return q; },
+      then: (ok, no) => Promise.resolve().then(() => { const before = JSON.stringify(D), data = copy(cut(act())); let error = null; if (JSON.stringify(D) !== before && (error = keep())) D = JSON.parse(before); return { data, error }; }).then(ok, no) };
+    return q;
+  }
+  const fail = code => ({ data: null, error: { context: { json: async () => ({ error: code }) } } });
+  async function accounts(b) {
+    const taken = D.trainees.some(t => t.phone === b.phone && t.id !== b.id);
+    if (b.action === 'remove') { D.trainees = D.trainees.filter(t => t.id !== b.id); for (const t of ['programs', 'logs', 'replies']) D[t] = D[t].filter(r => r.trainee_id !== b.id); }
+    else if (taken) return fail('phone_taken');
+    else if (b.action === 'add') { const { action, password, ...row } = b; row.id = 'sample-' + Date.now(); row.created_at = new Date().toISOString(); D.trainees.push(row); keep(); return { data: { id: row.id }, error: null }; }
+    else if (b.action === 'credentials') D.trainees.find(t => t.id === b.id).phone = b.phone;
+    keep(); return { data: { ok: true }, error: null };
+  }
+  const coach = () => document.body.dataset.page === 'coach', heard = {};
+  /* both previews open side by side: a change in one shows in the other */
+  addEventListener('storage', e => { if (e.key !== KEY) return; const old = D; D = read() || D;
+    for (const t in heard) { D[t].filter(r => !old[t].some(o => same(t, o, r) && JSON.stringify(o) === JSON.stringify(r))).forEach(r => heard[t]({ eventType: 'UPDATE', new: r })); old[t].filter(o => !D[t].some(r => same(t, o, r))).forEach(o => heard[t]({ eventType: 'DELETE', old: o })); } });
+  const channel = { on: (_e, f, cb) => { heard[f.table] = cb; return channel; }, subscribe: () => channel };
+  const box = { upload: async (p, blob) => { D.files[p] = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(blob); }); const error = keep(); if (error) delete D.files[p]; return { error }; },
+    createSignedUrls: async ps => ({ data: ps.map(p => ({ path: p, signedUrl: D.files[p] })) }), remove: async ps => { ps.forEach(p => delete D.files[p]); keep(); return {}; } };
+  return { createClient: () => ({ from, channel: () => channel, storage: { from: () => box }, rpc: async () => ({ data: coach(), error: null }), functions: { invoke: (n, { body }) => accounts(body) },
+    auth: { getSession: async () => ({ data: { session: { user: { id: coach() ? 'sample-coach' : ME } } }, error: null }), signOut: async () => ({}), updateUser: async () => ({ error: null }) } }) };
+})();
+
+/* a strip on top says this is a preview, and switches between the two sides */
+addEventListener('DOMContentLoaded', () => {
+  const c = document.body.dataset.page === 'coach', s = document.createElement('div'); s.className = 'preview-strip';
+  s.innerHTML = `<b>${_('معاينة ببيانات تجريبية')}</b><a href="${c ? 'preview-trainee.html' : 'preview-coach.html'}">${c ? _('افتح لوحة المتدرب') : _('افتح لوحة الكابتن')}</a><button type="button">${_('رجّع البيانات التجريبية')}</button>`;
+  s.querySelector('button').onclick = resetPreview; document.body.prepend(s);
+});

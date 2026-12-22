@@ -1,0 +1,43 @@
+# Coach Abdullah
+
+موقع كابتن عبدالله صلاح بهيج: صفحة تعريفية، ولوحة للكابتن، ولوحة لكل متدرب. عربي وإنجليزي.
+
+HTML وCSS وJavaScript من غير build، وقاعدة البيانات على Supabase.
+
+## الصفحات
+
+| الملف | الصفحة | الكود |
+|---|---|---|
+| `index.html` | التعريفية | `js/landing.js` |
+| `login.html` | تسجيل الدخول | `js/login.js` |
+| `join.html` | استمارة الاشتراك | `js/form.js` |
+| `coach.html` | لوحة الكابتن | `js/coach.js` |
+| `trainee.html` | لوحة المتدرب | `js/trainee.js` |
+| `preview-coach.html`، `preview-trainee.html` | معاينة ببيانات تجريبية من غير حساب | `js/preview.js` |
+
+ملفات مشتركة: `js/store.js` (البيانات)، `js/ui.js` (التنقل والهيدر والتقرير)، `js/pdf.js` (ملفات PDF)، `js/i18n.js` (الترجمة)، `css/base.css` (الألوان والخطوط).
+
+## التشغيل
+
+افتح `index.html` في المتصفح، أو شغّل سيرفر محلي:
+
+```
+python3 -m http.server 8000
+```
+
+## قاعدة البيانات
+
+- `js/config.js`: عنوان المشروع والمفتاح العام. المفتاح ده معمول إنه يظهر في المتصفح، والحماية بقواعد جوه قاعدة البيانات.
+- `supabase/migrations`: الجداول وقواعد الوصول، بترتيب الأرقام.
+- `supabase/functions/accounts`: إنشاء الحسابات وتغيير كلمات السر والحذف. بتتنشر من غير التحقق من JWT لأنها بتتحقق بنفسها.
+- **متحطش أبدا مفتاح `service_role` في الملفات دي.**
+
+### تفعيل حساب الكابتن (مرة واحدة)
+
+1. في Supabase SQL Editor: `select code from private.coach_setup where used_at is null;`
+2. افتح `login.html#login/setup` واكتب الكود ورقم الموبايل وكلمة السر.
+
+## قبل النشر للناس
+
+- امسح `preview-coach.html` و`preview-trainee.html` و`js/preview.js` لو مش عايز الزوار يشوفوا المعاينة.
+- صور وفيديو الصفحة التعريفية محملين من روابط خارجية مكتوبة في أول `js/landing.js`. الأضمن تتنقل لفولدر `assets`.
