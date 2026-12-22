@@ -127,7 +127,7 @@
 #app .toast{position:fixed;inset-inline:16px;margin:auto;bottom:22px;width:max-content;max-width:calc(100vw - 32px);background:#fff;color:#2a1406;border-radius:999px;padding:8px 22px;display:flex;gap:14px;align-items:center;z-index:50;box-shadow:0 12px 40px rgba(0,0,0,.5)}
 #app .toast button{border:0;background:none;font-weight:700;color:#8a3f12;cursor:pointer;min-height:36px}
 
-@media (max-width:1180px){#app .edit{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:1390px){#app .edit{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:900px){
   #app .split{grid-template-columns:minmax(0,1fr)}
   #app .split .side{order:-1;position:relative;height:300px;padding:22px;background-position:0 0,50% 14%}
