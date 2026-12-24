@@ -19,6 +19,12 @@ function translatePage() {
   document.querySelectorAll('[data-ar-label]').forEach(e => { e.setAttribute('aria-label', e.dataset.arLabel); });
 }
 const WORDS = {
+  "نزّل التطبيق": "Install the app",
+  "نزّل التطبيق على الموبايل": "Install the app on your phone",
+  "دوس زرار المشاركة في المتصفح.": "Tap the browser's Share button.",
+  "اختار \"إضافة إلى الشاشة الرئيسية\".": "Choose Add to Home Screen.",
+  "دوس \"إضافة\".": "Tap Add.",
+  "تمام": "OK",
   "الملف جاهز": "Your file is ready",
   "إغلاق": "Close",
   "كابتن عبدالله صلاح بهيج": "Coach Abdullah Salah Bahig",

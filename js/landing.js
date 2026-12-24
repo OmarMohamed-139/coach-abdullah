@@ -226,7 +226,7 @@ zone.addEventListener('mouseleave', () => zone.classList.remove('open'));
 
 /* menu + in-page links: jump to a moment of the fly-through */
 const menu = $('menu'), dot = $('dot'), links = [...document.querySelectorAll('.links a')];
-menu.innerHTML = [...document.querySelectorAll('.links a')].map(a => a.outerHTML).join('') + document.querySelector('.nav .start').outerHTML.replace('pill line ', '');
+menu.innerHTML = [...document.querySelectorAll('.links a')].map(a => a.outerHTML).join('') + document.querySelector('.nav .start').outerHTML.replace('pill line ', '') + `<a href="#" class="install" data-install>${EN ? 'Install the app' : 'نزّل التطبيق'}</a>`;
 /* glide through the film instead of jumping; any input from the user takes over */
 let gl = 0; const stop = () => { gl++; };
 ['wheel', 'touchstart', 'keydown'].forEach(n => addEventListener(n, stop, { passive: true }));

@@ -29,7 +29,7 @@ function today(t, pv) {
   const area = (k, lb, ph) => `<label class="f"><span>${lb}</span><textarea class="in" data-l="${k}" placeholder="${ph}">${esc(l[k])}</textarea></label>`;
   return `<div class="hi"><div><h1>${_('أهلا يا {0}', esc(t.name))}</h1><p class="muted" style="font-size:18px;margin-top:4px">${hasProg(t) ? _('برنامجك {0}', weekSum(t)) : _('استمارتك وصلت، وكابتن عبدالله لسه بيجهز برنامجك. لحد ما يخلص، تقدر تكتب أكلك ونشاطك هنا.')}</p>
       ${t.program.notes.trim() ? `<div class="note"><b>${_('تعليمات الكابتن')}</b><br>${esc(t.program.notes)}</div>` : ''}
-      ${reply ? `<div class="note"><b>${_('رد الكابتن على تقرير {0}', dateTxt(reply))}</b><br>${esc(t.log[reply].reply)}</div>` : ''}</div>
+      ${reply ? `<div class="note"><b>${_('رد الكابتن على تقرير {0}', dateTxt(reply))}</b><br>${esc(t.log[reply].reply)}</div>` : ''}<button class="b install" type="button" data-install>${_('نزّل التطبيق')}</button></div>
       <div class="pic" role="img" aria-label="${_('صورة كابتن عبدالله')}">${_('كابتن عبدالله صلاح بهيج')}</div></div>
     <div class="seg" role="group" aria-label="${_('يوم التقرير')}">${[0, 1].map(n => `<button data-a="back" data-v="${n}" data-k="b${n}" aria-pressed="${back === n}">${n ? _('امبارح') : _('النهارده')}</button>`).join('')}</div>
     <fieldset ${pv ? 'disabled' : ''}><div class="me"><section class="panel"><div class="ph2"><h2>${p.title ? _('التمرين') + ': ' + esc(p.title) : _('التمرين')}</h2>${p.ex.length ? `<span class="muted">${_('خلّصت {0} من {1}', dn, p.ex.length)}</span>` : ''}</div>

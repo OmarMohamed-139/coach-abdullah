@@ -235,3 +235,4 @@
 .preview-strip b{font-weight:600;margin-inline-end:auto}
 .preview-strip a,.preview-strip button{color:inherit;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:4px;background:none;border:0;cursor:pointer;padding:5px 0}
 @media (max-width:380px){#app .bar{gap:6px;padding-inline:10px}#app .bar .end{gap:4px}#app .bar .end .b{padding:0 9px;font-size:14px}#app .bar .end .lang{padding:0;width:38px}#app .bar .logo{font-size:15px}}
+#app .hi .install{margin-top:18px}

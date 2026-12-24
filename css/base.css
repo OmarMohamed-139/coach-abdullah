@@ -13,3 +13,10 @@ body{font-family:"Outfit","Alexandria",system-ui,sans-serif;-webkit-font-smoothi
 .logo{font-family:"Montserrat";font-weight:800;text-transform:uppercase;font-size:21px;line-height:.88;letter-spacing:-.01em;text-decoration:none;color:#fff;white-space:nowrap}
 .logo span{display:block;color:var(--apricot)}
 @media (prefers-reduced-motion:reduce){*{transition:none !important}}
+/* install button: only when this browser can install the app (see js/app.js) */
+html:not(.can-install) .install{display:none !important}
+.install-help{margin:auto;width:min(440px,calc(100vw - 28px));border:1px solid rgba(232,180,138,.3);border-radius:18px;background:#2b1307;color:#fff;padding:26px;font-size:17px;line-height:1.6}
+.install-help::backdrop{background:rgba(10,5,2,.72)}
+.install-help h2{font-size:22px;line-height:1.35}
+.install-help ol{margin:14px 0 20px;padding-inline-start:24px;display:grid;gap:8px}
+.install-help button{min-height:44px;padding:0 26px;border:0;border-radius:999px;background:var(--apricot);color:#2a1406;font:600 16px "Outfit","Alexandria",sans-serif;cursor:pointer}

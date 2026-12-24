@@ -12,6 +12,7 @@ function login(mode) {
       <div class="err" role="alert"></div>
       <div><button class="b p">${first ? _('فعّل الحساب') : _('دخول')}</button></div>
     </form>
+    <div style="margin-top:14px"><button class="b install" type="button" data-install>${_('نزّل التطبيق')}</button></div>
     <p style="margin-top:26px" class="muted">${first ? `<a class="b t" href="#login">${_('الحساب متفعل قبل كده')}</a>` : `${_('لسه معندكش حساب؟')} <a class="b t" href="join.html">${_('املا استمارة الاشتراك')}</a><br>${_('نسيت كلمة السر؟ كلم الكابتن يغيرهالك.')}<br>${_('إنت الكابتن وأول مرة تدخل؟')} <a class="b t" href="#login/setup">${_('فعّل حسابك')}</a>`}</p></div>`);
 }
 pages.login = login;
