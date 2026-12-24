@@ -5,6 +5,7 @@
 const app = document.getElementById('app');
 const X = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 3 10 10M13 3 3 13"/></svg>';
 const langBtn = `<button class="b lang" data-a="lang" lang="${EN ? 'ar' : 'en'}" aria-label="${EN ? _('العربية') : 'English'}">${EN ? _('ع') : 'EN'}</button>`;
+const eye = `<button class="eye" type="button" data-a="eye">${_('إظهار')}</button>`;   // shows or hides the password beside it
 const LOGO = '<a class="logo" href="index.html">Coach<span>Abdullah</span></a>';
 
 /* ---------- pages ----------
@@ -84,7 +85,8 @@ function toast(msg, undo) {
 }
 
 /* ---------- events ---------- */
-app.addEventListener('click', ev => { if (ev.target.closest('[data-a=lang]')) return flush().then(switchLang); if (ev.target.closest('[data-a=out]')) signOut().then(() => go('#login')); });
+app.addEventListener('click', ev => { const e = ev.target.closest('.eye'); if (e) { const i = e.previousElementSibling, on = i.type === 'password'; i.type = on ? 'text' : 'password'; e.textContent = on ? _('إخفاء') : _('إظهار'); }
+  if (ev.target.closest('[data-a=lang]')) return flush().then(switchLang); if (ev.target.closest('[data-a=out]')) signOut().then(() => go('#login')); });
 /* run a button's request once, and show it is working */
 async function working(btn, fn) {
   if (btn.disabled) return; const was = btn.textContent; btn.disabled = true; btn.textContent = _('لحظة...');

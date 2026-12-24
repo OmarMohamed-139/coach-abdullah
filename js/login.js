@@ -8,7 +8,7 @@ function login(mode) {
     <form data-f="login" data-setup="${first ? 1 : ''}" class="stack" style="padding:0;margin:0" novalidate>
       ${first ? `<label class="f"><span>${_('كود التفعيل')}</span><input class="in num" name="code" autocomplete="off" autocapitalize="characters" dir="ltr"></label>` : ''}
       <label class="f"><span>${_('رقم الموبايل')}</span><input class="in num" name="phone" inputmode="tel" autocomplete="username" dir="ltr"></label>
-      <label class="f"><span>${_('كلمة السر')}</span><input class="in" name="pin" type="password" autocomplete="${first ? 'new-password' : 'current-password'}"></label>
+      <label class="f"><span>${_('كلمة السر')}</span><span class="pw"><input class="in num" dir="ltr" name="pin" type="password" autocomplete="${first ? 'new-password' : 'current-password'}">${eye}</span></label>
       <div class="err" role="alert"></div>
       <div><button class="b p">${first ? _('فعّل الحساب') : _('دخول')}</button></div>
     </form>

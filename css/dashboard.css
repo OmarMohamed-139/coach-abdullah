@@ -241,3 +241,4 @@
 #app dialog.qr canvas{display:block;width:min(320px,100%);height:auto;margin:18px auto 10px;border-radius:14px}
 #app dialog.qr .link{font-size:14px;color:var(--soft);overflow-wrap:anywhere}
 #app dialog.qr .acts{flex-wrap:wrap;justify-content:center;margin-top:18px}
+#app .f>.pw{display:flex;gap:8px;margin:0;font-weight:400}#app .pw .in{flex:1;width:0}#app .eye{min-height:46px;padding:0 12px;border:0;background:none;color:var(--apricot);font-weight:600;cursor:pointer}@media (max-width:560px){#app .g2:has(.pw){grid-template-columns:minmax(0,1fr)}}

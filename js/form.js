@@ -24,7 +24,7 @@ function form(t, mode, plan) {
       <fieldset><legend>${_('الاشتراك')}</legend>${radios('plan', Object.entries(PLANS), t?.plan || plan)}</fieldset>
       <div class="g2">
         <label class="f"><span>${_('رقم الموبايل')}</span><input class="in num" name="phone" inputmode="tel" autocomplete="tel" dir="ltr" value="${v('phone')}" ${mode === 'edit' && ses.get().role !== 'coach' ? 'readonly' : ''}>${mode === 'edit' && ses.get().role !== 'coach' ? `<small class="muted">${_('لتغيير الرقم كلم الكابتن.')}</small>` : ''}</label>
-        <label class="f"><span>${mode === 'edit' ? _('كلمة سر جديدة (اختياري)') : _('كلمة سر للدخول')}</span><input class="in" name="pin" type="password" autocomplete="new-password" placeholder="${_('6 حروف أو أرقام على الأقل')}"></label>
+        <label class="f"><span>${mode === 'edit' ? _('كلمة سر جديدة (اختياري)') : _('كلمة سر للدخول')}</span><span class="pw"><input class="in num" dir="ltr" name="pin" type="password" autocomplete="new-password" placeholder="${_('6 حروف أو أرقام على الأقل')}">${eye}</span></label>
       </div>
     </div>
     <div class="err" role="alert"></div>
