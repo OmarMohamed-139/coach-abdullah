@@ -97,6 +97,8 @@ const typing = () => app.contains(document.activeElement) && document.activeElem
 function changed() {
   if (session.role === 'trainee' && !find(session.id)) return signOut().then(() => go('#login'));
   if (!/^#(me|view|coach|trainees)/.test(location.hash)) return;
+  /* a window is open (QR code, PDF): keep it, and redraw once it closes */
+  const open = app.querySelector('dialog[open]'); if (open) return open.addEventListener('close', () => again(), { once: true });
   if (!typing()) return again();
   const p = app.querySelector('.people'); if (p) p.innerHTML = people();
 }

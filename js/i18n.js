@@ -19,6 +19,13 @@ function translatePage() {
   document.querySelectorAll('[data-ar-label]').forEach(e => { e.setAttribute('aria-label', e.dataset.arLabel); });
 }
 const WORDS = {
+  "QR الاشتراك": "Sign-up QR",
+  "خلي المتدرب يمسحه بكاميرا الموبايل، وهتفتحله استمارة الاشتراك على طول.": "Let the trainee scan it with their phone camera. The sign-up form opens straight away.",
+  "حمّل صورة للطباعة": "Download to print",
+  "انسخ اللينك": "Copy link",
+  "اتنسخ": "Copied",
+  "امسح الكود وسجل بياناتك": "Scan the code to sign up",
+  "افتح كاميرا الموبايل ووجهها على الكود": "Point your phone camera at the code",
   "نزّل التطبيق": "Install the app",
   "نزّل التطبيق على الموبايل": "Install the app on your phone",
   "دوس زرار المشاركة في المتصفح.": "Tap the browser's Share button.",

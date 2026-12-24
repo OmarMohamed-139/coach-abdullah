@@ -17,7 +17,7 @@ function follow(id) {
   document.title = _('المتابعة | كابتن عبدالله');
   const nw = unseen(), wait = db.trainees.filter(t => !hasProg(t)), late = db.trainees.filter(t => hasProg(t) && !t.log[iso()]?.sent), read = db.trainees.filter(t => t.log[iso()]?.sent && t.log[iso()].seen);
   const row = (t, sub, end, tab) => `<a class="row" href="#trainees/${t.id}/${tab}"><span><b>${esc(t.name)}</b><small>${sub}</small></span>${end}</a>`;
-  app.innerHTML = `${coachBar('#coach')}<main class="wrap"><div class="titled"><h1>${_('المتابعة')}</h1><button class="b install" type="button" data-install>${_('نزّل التطبيق')}</button></div><p class="muted" style="margin:4px 0 26px">${DAYS[new Date().getDay()]} ${new Date().getDate()}/${new Date().getMonth() + 1}</p>
+  app.innerHTML = `${coachBar('#coach')}<main class="wrap"><div class="titled"><h1>${_('المتابعة')}</h1><div class="acts"><button class="b" type="button" data-a="qr">${_('QR الاشتراك')}</button><button class="b install" type="button" data-install>${_('نزّل التطبيق')}</button></div></div><p class="muted" style="margin:4px 0 26px">${DAYS[new Date().getDay()]} ${new Date().getDate()}/${new Date().getMonth() + 1}</p>
     <div class="me"><section class="panel"><h2>${_('تقارير جديدة')}</h2><div class="rows">${nw.map(([t, d]) => { const r = t.log[d].sent; return row(t, `${dateTxt(d)} · ${repSum(r)}${r.pain ? `<em>${_('وجع: {0}', esc(r.pain))}</em>` : ''}`, `<span class="tag new">${_('جديد')}</span>`, 'log'); }).join('') || `<p class="muted">${_('شفت كل التقارير. أي تقرير جديد هيظهر هنا.')}</p>`}</div>
       ${read.length ? `<h3 style="margin-top:26px">${_('تقارير النهارده اللي شفتها')}</h3><div class="rows">${read.map(t => row(t, repSum(t.log[iso()].sent), '', 'log')).join('')}</div>` : ''}</section>
     <div class="stack" style="gap:20px"><section class="panel"><h2>${_('مستنيين برنامج')}</h2><div class="rows">${wait.map(t => row(t, _('{0} · يقدر ينزل {1}', _(esc(t.goal)), nDays(+t.want)), `<span class="tag">${_('اعمل البرنامج')}</span>`, 'plan')).join('') || `<p class="muted">${_('كل المتدربين عندهم برامج.')}</p>`}</div></section>
@@ -32,6 +32,7 @@ function coach(id, tab) {
   <main class="wrap"><div class="cols ${find(id) ? 'open' : ''}"><section class="list" aria-label="${_('قائمة المتدربين')}">
       <h1 style="font-size:30px">${_('المتدربين')}</h1>
       <a class="b p" href="#add">${_('ضيف متدرب')}</a>
+      <button class="b" type="button" data-a="qr">${_('QR الاشتراك')}</button>
       <input class="in" data-i="q" type="search" placeholder="${_('دور بالاسم أو الموبايل')}" aria-label="${_('بحث')}" value="${esc(q)}">
       <div class="people">${people()}</div>
     </section><section class="detail" id="detail">${t ? detail(t, tab) : `<div class="panel rest"><h2>${_('اختار متدرب من القائمة')}</h2></div>`}</section></div></main>`;
