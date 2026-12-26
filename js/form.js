@@ -6,10 +6,10 @@ function form(t, mode, plan) {
   document.title = _(title) + ' | ' + _('كابتن عبدالله');
   const radios = (name, opts, cur) => `<div class="opts">${opts.map(([val, l]) => `<label><input type="radio" name="${name}" value="${esc(val)}" ${String(cur) === String(val) ? 'checked' : ''}><span>${esc(l)}</span></label>`).join('')}</div>`;
   const yn = k => t ? (t[k] ? 'y' : 'n') : '';
-  const health = (k, ask, ph) => `<fieldset><legend>${ask}</legend>${radios(k + 'Yn', [['n', _('لأ')], ['y', _('أيوه')]], yn(k))}
-    <div class="reveal ${yn(k) === 'y' ? 'on' : ''}" data-r="${k}Yn"><textarea class="in" name="${k}" aria-label="${_('التفاصيل')}" placeholder="${ph}">${v(k)}</textarea></div></fieldset>`;
+  const health = (k, ask, ph, open) => `<fieldset><legend>${ask}</legend>${radios(k + 'Yn', [['n', _('لأ')], ['y', _('أيوه')]], yn(k))}
+    <div class="reveal ${open || yn(k) === 'y' ? 'on' : ''}" data-r="${k}Yn" ${open ? 'data-open' : ''}><textarea class="in" maxlength="2000" name="${k}" aria-label="${_('التفاصيل')}" placeholder="${ph}">${v(k)}</textarea></div></fieldset>`;
   app.innerHTML = split(_('كابتن عبدالله هيظبط البرنامج عليك'), `<form data-f="info" data-mode="${mode}" data-id="${t?.id || ''}" novalidate>
-    <h1>${_(title)}</h1><p class="muted" style="margin:6px 0 26px">${_('الإجابات دي بتظهر لكابتن عبدالله عشان يحدد التمارين والأكل المناسبين.')}</p>
+    <h1>${_(title)}</h1><p class="muted" style="margin:6px 0 26px">${mode === 'join' ? _('الإجابات دي بتوصل لكابتن عبدالله، وهو بيراجعها ويقبل طلبك قبل ما تبدأ.') : _('الإجابات دي بتظهر لكابتن عبدالله عشان يحدد التمارين والأكل المناسبين.')}</p>
     <div class="stack" style="gap:22px">
       <label class="f"><span>${_('الاسم')}</span><input class="in" name="name" autocomplete="name" value="${v('name')}"></label>
       <div class="g3">
@@ -20,7 +20,7 @@ function form(t, mode, plan) {
       <fieldset><legend>${_('هدفك')}</legend>${radios('goal', GOALS.map(g => [g, _(g)]), t?.goal)}</fieldset>
       <fieldset><legend>${_('تقدر تنزل كام يوم في الأسبوع؟')}</legend>${radios('want', [1, 2, 3, 4, 5, 6, 7].map(n => [n, n]), t?.want)}</fieldset>
       ${health('injuries', _('عندك إصابات أو كان عندك قبل كده؟'), _('مكان الإصابة، ومن إمتى، ولسه بتوجعك ولا لأ'))}
-      ${health('illness', _('عندك أمراض أو كان عندك قبل كده؟'), _('اسم المرض، ولو بتاخد علاج أو عندك حساسية اكتبها هنا'))}
+      ${health('illness', _('عندك أمراض أو كان عندك قبل كده؟'), _('اكتب الأمراض اللي عندك هنا، ولو بتاخد علاج أو عندك حساسية'), true)}
       <fieldset><legend>${_('الاشتراك')}</legend>${radios('plan', Object.entries(PLANS), t?.plan || plan)}</fieldset>
       <div class="g2">
         <label class="f"><span>${_('رقم الموبايل')}</span><input class="in num" name="phone" inputmode="tel" autocomplete="tel" dir="ltr" value="${v('phone')}" ${mode === 'edit' && ses.get().role !== 'coach' ? 'readonly' : ''}>${mode === 'edit' && ses.get().role !== 'coach' ? `<small class="muted">${_('لتغيير الرقم كلم الكابتن.')}</small>` : ''}</label>
@@ -59,7 +59,7 @@ async function submitInfo(f) {
   await working(f.querySelector('button.p'), async () => {
     try {
       if (mode === 'join') { await account('join', { ...rec, phone, password }); await signIn(phone, password); return go('#me'); }
-      if (mode === 'add') { const { id } = await account('add', { ...rec, phone, password }); await load(); return go('#trainees/' + id); }
+      if (mode === 'add') { const { id } = await account('add', { ...rec, phone, password }); await accept(id).catch(console.warn); await load(); return go('#trainees/' + id); }
       if (ses.get().role === 'coach') { if (password || phone !== old.phone) { await account('credentials', { id: old.id, phone, password }); old.phone = phone; } await saveInfo(old.id, rec); return go('#trainees/' + old.id); }
       await saveInfo(old.id, rec);
       if (password) { const { error } = await sb.auth.updateUser({ password }); if (error && error.code !== 'same_password') return fail(_('البيانات اتحفظت، لكن كلمة السر متغيرتش. جرب كلمة تانية.'), 'pin'); }
@@ -74,6 +74,9 @@ if (HOME === 'coach') pages.edit = edit;
 app.addEventListener('change', ev => {
   const el = ev.target; if (el.type !== 'radio') return;
   const r = app.querySelector(`[data-r="${el.name}"]`); if (!r) return;
-  r.classList.toggle('on', el.value === 'y'); if (el.value === 'y') r.firstElementChild.focus();
+  if ('open' in r.dataset) { if (el.value === 'n') r.firstElementChild.value = ''; } else r.classList.toggle('on', el.value === 'y');
+  if (el.value === 'y') r.firstElementChild.focus();
 });
+/* writing an illness answers the question with yes */
+app.addEventListener('input', ev => { const r = ev.target.closest?.('[data-open]'); if (r && ev.target.value.trim()) app.querySelector(`[name="${r.dataset.r}"][value=y]`).checked = true; });
 app.addEventListener('submit', ev => { if (ev.target.dataset.f === 'info') { ev.preventDefault(); submitInfo(ev.target); } });

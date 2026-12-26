@@ -10,7 +10,7 @@ const supabase = (() => {
   const ME = 'sample-karim', wd = n => (new Date().getDay() + n + 7) % 7;
   function sample() {
     let n = 0; const X = (n_, s, r) => ({ id: 'x' + ++n, n: n_, s, r }), M = (n_, t, f) => ({ id: 'm' + ++n, n: n_, t, f });
-    const person = (id, name, phone, age, weight, height, goal, want, injuries, illness, plan) => ({ id, name, phone, age, weight, height, goal, want, injuries, illness, plan, created_at: new Date().toISOString() });
+    const person = (id, name, phone, age, weight, height, goal, want, injuries, illness, plan) => ({ id, name, phone, age, weight, height, goal, want, injuries, illness, plan, created_at: new Date().toISOString(), accepted_at: new Date().toISOString() });
     const chest = { title: 'صدر وتراي', ex: [X('بنش برس بار', '4', '10'), X('بنش مائل دامبل', '3', '12'), X('تفتيح كابل', '3', '15'), X('تراي بوش داون', '4', '12')] };
     const back = { title: 'ضهر وباي', ex: [X('سحب أمامي', '4', '12'), X('تجديف كابل', '4', '10'), X('باي بار', '3', '12')] };
     const legs = { title: 'رجل', ex: [X('سكوات', '4', '10'), X('ليج برس', '4', '12'), X('سمانة', '4', '20')] }, abs = { title: 'كتف وبطن', ex: [X('ضغط كتف دامبل', '4', '10'), X('رفرفة جانبي', '4', '15'), X('بلانك', '3', '45 ثانية')] };
@@ -20,13 +20,13 @@ const supabase = (() => {
       return { trainee_id: id, date: day(ago), draft: r, sent: { ...r, plan: { ...plan, meals: food } }, sent_at: at.toISOString() }; };
     const ok = ['ok'], rest = { title: '', ex: [] };
     return { made: day(0),
-      trainees: [person('sample-youssef', 'يوسف (مثال)', '01000000003', 22, 61, 181, 'زيادة وزن', 5, '', '', 'elite'), person('sample-sara', 'سارة (مثال)', '01000000002', 31, 64, 165, 'لياقة عامة', 3, '', 'حساسية صدر، ومعايا البخاخة', 'core'), person(ME, 'كريم (مثال)', '01000000001', 27, 92, 178, 'تخسيس', 4, 'خشونة بسيطة في الركبة اليمين', '', 'pro')],
+      trainees: [{ ...person('sample-mona', 'منى (مثال)', '01000000004', 26, 71, 168, 'تخسيس', 3, '', 'ضغط، وباخد علاج يومي', 'core'), accepted_at: null }, person('sample-youssef', 'يوسف (مثال)', '01000000003', 22, 61, 181, 'زيادة وزن', 5, '', '', 'elite'), person('sample-sara', 'سارة (مثال)', '01000000002', 31, 64, 165, 'لياقة عامة', 3, '', 'حساسية صدر، ومعايا البخاخة', 'core'), person(ME, 'كريم (مثال)', '01000000001', 27, 92, 178, 'تخسيس', 4, 'خشونة بسيطة في الركبة اليمين', '', 'pro')],
       programs: [{ trainee_id: ME, days: { [wd(0)]: chest, [wd(-1)]: back, [wd(2)]: legs, [wd(4)]: abs }, meals: food, notes: 'لو حسيت بوجع في الركبة وقف التمرين وكلمني.' }, { trainee_id: 'sample-sara', days: { [wd(0)]: abs, [wd(2)]: back, [wd(4)]: legs }, meals: food, notes: 'خلي البخاخة معاكي في التمرين.' }],
       logs: [sent(ME, 1, back, 2, ['55', '45'], [ok, ['other', 'كشري علبة وسط'], ok], { feel: 'صعب', pain: 'شد خفيف في الكتف الشمال', note: 'سبت آخر تمرين عشان الوقت.' }), sent(ME, 2, rest, 0, [], [ok, ok, ok], { moreEx: 'مشي نص ساعة' }), sent(ME, 3, legs, 3, ['60', '120', '40'], [ok, ok, ['skip']], { feel: 'مناسب' }), sent('sample-sara', 0, abs, 3, ['8', '5'], [ok, ok, ok], { feel: 'سهل', moreFood: 'قهوة بسكر' })],
       replies: [{ trainee_id: ME, date: day(2), reply: 'ممتاز، كمل على كده.', seen_at: new Date().toISOString() }, { trainee_id: ME, date: day(3), reply: 'أوزانك بتتحسن. متنساش العشا.', seen_at: new Date().toISOString() }], files: {} };
   }
   const read = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
-  let D = read(); if (!D || D.made !== day(0)) { D = sample(); }
+  let D = read(); if (!D || D.made !== day(0) || !D.trainees.some(t => t.accepted_at)) { D = sample(); }
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); return null; } catch (e) { return e; } };
   keep();
   window.resetPreview = () => { D = sample(); keep(); location.reload(); };
@@ -55,8 +55,8 @@ const supabase = (() => {
     for (const t in heard) { D[t].filter(r => !old[t].some(o => same(t, o, r) && JSON.stringify(o) === JSON.stringify(r))).forEach(r => heard[t]({ eventType: 'UPDATE', new: r })); old[t].filter(o => !D[t].some(r => same(t, o, r))).forEach(o => heard[t]({ eventType: 'DELETE', old: o })); } });
   const channel = { on: (_e, f, cb) => { heard[f.table] = cb; return channel; }, subscribe: () => channel };
   const box = { upload: async (p, blob) => { D.files[p] = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(blob); }); const error = keep(); if (error) delete D.files[p]; return { error }; },
-    createSignedUrls: async ps => ({ data: ps.map(p => ({ path: p, signedUrl: D.files[p] })) }), remove: async ps => { ps.forEach(p => delete D.files[p]); keep(); return {}; } };
-  return { createClient: () => ({ from, channel: () => channel, storage: { from: () => box }, rpc: async () => ({ data: coach(), error: null }), functions: { invoke: (n, { body }) => accounts(body) },
+    createSignedUrl: async () => ({ data: { signedUrl: location.href }, error: null }), createSignedUrls: async ps => ({ data: ps.map(p => ({ path: p, signedUrl: D.files[p] })) }), remove: async ps => { ps.forEach(p => delete D.files[p]); keep(); return {}; } };
+  return { createClient: () => ({ from, channel: () => channel, storage: { from: () => box }, rpc: async (n, a) => { if (n === 'accept_trainee') { const t = D.trainees.find(x => x.id === a.p_id); t.accepted_at = new Date().toISOString(); keep(); return { data: t.accepted_at, error: null }; } return { data: n === 'is_coach' ? coach() : n === 'coach_whatsapp' ? 'sample' : null, error: null }; }, functions: { invoke: (n, { body }) => accounts(body) },
     auth: { getSession: async () => ({ data: { session: { user: { id: coach() ? 'sample-coach' : ME } } }, error: null }), signOut: async () => ({}), updateUser: async () => ({ error: null }) } }) };
 })();
 

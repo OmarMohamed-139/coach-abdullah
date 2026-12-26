@@ -10,6 +10,7 @@ const roundRect = (c, x, y, w, h, r) => c.roundRect ? c.roundRect(x, y, w, h, r)
 
 /* ---------- a small page writer ----------
    x is measured from the reading side: right in Arabic, left in English. */
+const MARK = 'M33 8h34c8 0 14 7 13 15l-2 14c9 7 14 16 14 27 0 12-5 21-13 28H21C13 85 8 76 8 64c0-11 5-20 14-27l-2-14C19 15 25 8 33 8zm3 12c-3 0-5 2-4.500 5l.8 5.500a46 46 0 0 1 35.400 0l.8-5.500c.5-3-1.500-5-4.500-5zM50 40 27 84h12.500L50 63l10.500 21H73z';   // the kettlebell, same shape as assets/mark.svg
 class Sheet {
   constructor(title, name, photo) {
     this.title = title; this.name = name; this.photo = photo; this.jpgs = []; this.no = 0;
@@ -49,7 +50,10 @@ class Sheet {
     this.rule(PDF.H - 84); this.text(_('كابتن عبدالله صلاح بهيج'), PDF.M, PDF.H - 46, { s: 18, c: INK.soft, w: 500 });
     this.text(_('صفحة {0}', this.no), PDF.W - PDF.M, PDF.H - 46, { s: 18, c: INK.soft, a: 'end' });
   }
-  logo(y, s) { this.text('COACH', PDF.M, y, { s, w: 800, head: 1, c: '#fff' }); this.text('ABDULLAH', PDF.M, y + s * .92, { s, w: 800, head: 1, c: INK.apricot }); }
+  logo(y, s) {
+    const c = this.c, k = s * 1.95, x = this.px(PDF.M, k); c.save(); c.translate(x, y - s * .85); c.scale(k / 100, k / 100); c.fillStyle = INK.apricot; c.fill(new Path2D(MARK), 'evenodd'); c.restore();
+    const m = PDF.M + k + s * .35; this.text('COACH', m, y, { s, w: 800, head: 1, c: '#fff' }); this.text('ABDULLAH', m, y + s * .92, { s, w: 800, head: 1, c: INK.apricot });
+  }
   cover() {
     const c = this.c, H = 372, g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#4A220D'); g.addColorStop(1, INK.dark);
     c.fillStyle = g; c.fillRect(0, 0, PDF.W, H);

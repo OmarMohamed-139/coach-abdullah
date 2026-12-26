@@ -42,7 +42,7 @@ function again(key) {
 const split = (title, main) => `<div class="split"><main class="main"><div class="top">${LOGO}${langBtn}</div>${main}</main><div class="side" role="img" aria-label="${_('كابتن عبدالله في الجيم')}"><h2>${title}</h2></div></div>`;
 
 /* shared header: tabs sit in the bar on wide screens and at the bottom on phones */
-const bar = (tabs, cur, end) => `<header class="bar">${LOGO}<nav class="tabs" aria-label="${_('أقسام اللوحة')}">${tabs.map(([h, l, n]) => `<a href="${h}" ${h === cur ? 'aria-current="page"' : ''}>${l}${n ? `<i>${n}</i>` : ''}</a>`).join('')}</nav><div class="end">${langBtn}${end}</div></header>`;
+const bar = (tabs, cur, end) => `<header class="bar">${LOGO}<nav class="tabs" aria-label="${_('أقسام اللوحة')}">${tabs.map(([h, l, n]) => `<a href="${h}" ${h === cur ? 'aria-current="page"' : ''}>${l}${n ? `<i>${n}</i>` : ''}</a>`).join('')}</nav><div class="end">${langBtn}${end}</div></header>${window.pushCard ? pushCard() : ''}`;
 
 /* ---------- program and report pieces ---------- */
 const setTxt = e => [e.s && _('{0} مجموعات', esc(e.s)), e.r && `${esc(e.r)}${/^\d+$/.test(digits(e.r)) ? _(' عدة') : ''}`].filter(Boolean).join(' × ');
@@ -110,7 +110,7 @@ async function start() {
     console.warn(e); app.innerHTML = `<div class="boot"><p>${why(e)}</p><button class="b p" type="button">${_('جرب تاني')}</button></div>`;
     return app.querySelector('.boot button').onclick = start;
   }
-  route(); if (session.role && !start.on) { start.on = true; live(changed); }
+  route(); if (session.role && !start.on) { start.on = true; live(changed); window.pushSync?.(); }
 }
 addEventListener('hashchange', () => { if (!app.querySelector('.boot')) route(); });
 addEventListener('DOMContentLoaded', start);

@@ -53,6 +53,7 @@ const snap = o => JSON.parse(JSON.stringify(o));
 const find = id => db.trainees.find(t => t.id === id);
 const activeDays = t => WEEK.filter(d => t.program.days[d]);
 const exTotal = t => activeDays(t).reduce((a, d) => a + t.program.days[d].ex.length, 0);
+const isIn = t => !!t.accepted_at;   // false: a request the coach has not accepted yet
 const hasProg = t => activeDays(t).length > 0 || t.program.meals.length > 0;
 
 
@@ -95,6 +96,7 @@ async function load() {
     rows(() => sb.from('replies').select('*').gte('date', since).order('date').order('trainee_id'))]);
   session = { role, id: s.user.id }; db = { trainees: [] };
   ts.forEach(put.trainees); ps.forEach(put.programs); ls.forEach(put.logs); rs.forEach(put.replies);
+  if (role === 'trainee') session.whatsapp = (await sb.rpc('coach_whatsapp')).data || '';
   hint(role); await signPics();
 }
 /* lets the landing page show "My dashboard" without loading the database */
@@ -148,6 +150,8 @@ const saveReply = (t, date, reply) => write(() => sb.from('replies').upsert({ tr
 const markSeen = (t, dates) => write(() => sb.from('replies').upsert(dates.map(date => ({ trainee_id: t.id, date, seen_at: new Date(Math.max(Date.now(), new Date(t.log[date].sent.at))).toISOString() }))));
 const saveInfo = (id, row) => write(() => sb.from('trainees').update(row).eq('id', id).select()).then(d => { if (!d.length) throw new Error('not saved'); put.trainees(d[0]); });
 
+const accept = async id => { const [at] = await write(() => sb.rpc('accept_trainee', { p_id: id }).then(r => ({ ...r, data: [r.data] }))); const t = find(id); if (t && at) t.accepted_at = at; };
+
 /* ---------- accounts ---------- */
 const mail = phone => phone + '@phone.invalid';   // sign-in is by phone; nothing is ever mailed
 async function account(action, body) {
@@ -160,7 +164,7 @@ async function signIn(phone, password) {
   if (error) throw { code: error.code === 'invalid_credentials' ? 'bad_login' : error.status === 429 ? 'too_many' : error.status ? 'server' : 'offline' };
   await load();
 }
-async function signOut() { await flush(); await sb.auth.signOut({ scope: 'local' }); session = {}; db = { trainees: [] }; hint(''); }
+async function signOut() { await flush(); await window.pushStop?.().catch(console.warn); await sb.auth.signOut({ scope: 'local' }); session = {}; db = { trainees: [] }; hint(''); }
 const WHY = {
   bad_login: _('الموبايل أو كلمة السر غلط. دوس "إظهار" وراجع اللي كتبته. لو لسه معملتش حساب، املا استمارة الاشتراك الأول.'), bad_phone: _('اكتب رقم موبايل صحيح.'), bad_password: _('كلمة السر لازم تكون 6 حروف أو أرقام على الأقل، ومش سهلة التخمين.'),
   phone_taken: _('الرقم ده متسجل قبل كده.'), bad_code: _('كود التفعيل غلط أو اتستخدم قبل كده.'), too_many: _('محاولات كتير. استنى شوية وجرب تاني.'),

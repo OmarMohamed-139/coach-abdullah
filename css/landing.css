@@ -166,3 +166,5 @@
 .install.float{position:fixed;z-index:19;bottom:26px;inset-inline-end:clamp(18px,3vw,46px);height:46px;padding:0 24px;font-size:16px;box-shadow:0 8px 26px rgba(0,0,0,.45);transition:opacity .3s,visibility .3s}
 .nav.solid~.install.float{opacity:0;visibility:hidden}
 @media (max-width:900px){.install.float{bottom:18px}}
+
+@media (max-width:400px){.nav .logo{width:36px;height:36px;padding:0;font-size:0}.nav .logo::before{width:36px;height:36px}}

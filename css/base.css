@@ -11,6 +11,7 @@
 html,body{background:var(--stage);color:var(--text)}
 body{font-family:"Outfit","Alexandria",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 .logo{font-family:"Montserrat";font-weight:800;text-transform:uppercase;font-size:21px;line-height:.88;letter-spacing:-.01em;text-decoration:none;color:#fff;white-space:nowrap}
+.logo{position:relative;padding-inline-start:2.15em;display:inline-block}.logo::before{content:"";position:absolute;left:0;top:50%;width:1.85em;height:1.85em;transform:translateY(-52%);background:url(../assets/mark.svg) center/contain no-repeat}
 .logo span{display:block;color:var(--apricot)}
 @media (prefers-reduced-motion:reduce){*{transition:none !important}}
 /* install button: only when this browser can install the app (see js/app.js) */

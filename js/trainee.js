@@ -10,6 +10,9 @@ const lastW = (t, n, date) => { for (const d of reports(t)) if (d < date) { cons
 function trainee(t, tab, pv) {
   const base = pv ? '#view/' + t.id : '#me', cur = tab === 'plan' || tab === 'log' ? tab : '';
   document.title = _('صفحتي | كابتن عبدالله');
+  if (!pv && !isIn(t)) return app.innerHTML = `${bar([], '', `<a class="b" href="#edit">${_('بياناتي')}</a><button class="b" data-a="out">${_('خروج')}</button>`)}
+    <main class="wrap"><div class="hi"><div><h1>${_('طلبك وصل يا {0}', esc(t.name))}</h1><p class="muted" style="font-size:18px;margin-top:8px">${_('كابتن عبدالله هيراجع استمارتك. أول ما يقبلها، صفحتك هتفتح هنا لوحدها.')}</p>
+      <button class="b install" type="button" data-install>${_('نزّل التطبيق')}</button></div><div class="pic" role="img" aria-label="${_('صورة كابتن عبدالله')}">${_('كابتن عبدالله صلاح بهيج')}</div></div></main>`;
   app.innerHTML = `${pv ? `<div class="prev">${_('دي الصفحة زي ما {0} شايفها.', esc(t.name))} <a href="#trainees/${t.id}">${_('ارجع للوحة الكابتن')}</a></div>` : ''}
     ${bar(meTabs(base), base + (cur && '/' + cur), pv ? '' : `<a class="b" href="#edit">${_('بياناتي')}</a><button class="b" data-a="out">${_('خروج')}</button>`)}
     <main class="wrap">${cur === 'plan' ? myPlan(t) : cur === 'log' ? myLog(t) : today(t, pv)}</main>`;
@@ -41,7 +44,36 @@ function today(t, pv) {
         ${area('moreFood', p.meals.length ? _('أكلت أو شربت حاجة زيادة؟') : _('أكلت إيه في اليوم؟'), p.meals.length ? _('زي: قهوة بسكر، بسكوت') : _('اكتب كل وجبة وكميتها'))}</section></div>
     <section class="panel send"><div>${area('note', _('ملاحظة للكابتن'), _('أي حاجة عايز تقولها عن يومك'))}</div>
       <div><p id="sent" role="status">${l.sent ? changed ? _('فيه تعديلات لسه متبعتتش للكابتن.') : _('التقرير وصل للكابتن الساعة {0}.', clock(l.sent.at)) : _('راجع يومك، وبعدين ابعته للكابتن.')}</p>
-      <div class="err" role="alert"></div><button class="b p" type="button" data-a="send" ${l.sent && !changed ? 'disabled' : ''}>${l.sent ? changed ? _('ابعت التعديل') : _('اتبعت') : _('ابعت تقرير اليوم')}</button></div></section></fieldset>`;
+      <div class="err" role="alert"></div><button class="b p" type="button" data-a="send" ${l.sent && !changed ? 'disabled' : ''}>${l.sent ? changed ? _('ابعت التعديل') : _('اتبعت') : _('ابعت تقرير اليوم')}</button></div></section></fieldset>${pv ? '' : extras(t)}`;
+}
+
+/* ---------- my health, and photos for the coach's WhatsApp ---------- */
+let shots = [], shotLink = '', illDraft = null;   // chosen photos stay in this page until they are sent
+function extras(t) {
+  return `<div class="me extras"><form class="panel" data-f="ill"><h2>${_('الأمراض اللي عندي')}</h2><p class="muted">${_('الكابتن بيشوفها وهو بيعمل برنامجك. حدّثها لو حاجة اتغيرت.')}</p>
+      <textarea class="in" name="illness" maxlength="2000" aria-label="${_('الأمراض اللي عندي')}" placeholder="${_('اكتب الأمراض اللي عندك هنا، ولو بتاخد علاج أو عندك حساسية')}">${esc(illDraft ?? t.illness)}</textarea><div class="err" role="alert"></div><button class="b p">${_('احفظ')}</button></form>
+    ${ses.get().whatsapp ? `<section class="panel" id="shots">${shotBox()}</section>` : ''}</div>`;
+}
+function shotBox() {
+  return `<h2>${_('صور للكابتن')}</h2><p class="muted">${_('صور جسمك أو تقدمك، لحد 4 صور. بتتبعت للكابتن على واتساب.')}</p>
+    ${shots.length ? `<div class="thumbs">${shots.map((s, i) => `<span><img src="${s.url}" alt="${_('صورة')} ${i + 1}"><button type="button" class="x" data-a="shotdel" data-v="${i}" aria-label="${_('شيل الصورة')}">${X}</button></span>`).join('')}</div>` : ''}
+    <div class="acts">${shotLink ? `<a class="b p" href="${esc(shotLink)}" target="_blank" rel="noopener" data-a="shotsent">${_('افتح واتساب وابعت')}</a>` : ''}
+      ${shots.length && !shotLink ? `<button class="b p" type="button" data-a="shotup">${_('جهّز الصور')}</button>` : ''}
+      ${shots.length < 4 ? `<label class="b file">${shots.length ? _('ضيف صورة') : _('اختار الصور')}<input type="file" accept="image/*" multiple data-c="shots"></label>` : ''}</div>
+    ${shotLink ? `<p class="muted">${_('الصور جاهزة. هيفتح شات الكابتن والرسالة مكتوبة، دوس إرسال.')}</p>` : ''}<div class="err" role="alert"></div>`;
+}
+const drawShots = () => { const s = document.getElementById('shots'); if (s) s.innerHTML = shotBox(); };
+/* WhatsApp does not let a site attach pictures, so they are joined into one picture and its private link is sent */
+async function joinShots() {
+  const ims = await Promise.all(shots.map(s => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = s.url; })));
+  for (let H = 1200; H > 300; H *= .8) {
+    const lines = ims.length === 4 ? [ims.slice(0, 2), ims.slice(2)] : [ims], G = 12, w = l => l.reduce((n, i) => n + H * i.width / i.height, G * (l.length - 1));
+    const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = Math.max(...lines.map(w)); c.height = lines.length * H + G * (lines.length - 1);
+    x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+    lines.forEach((l, n) => { let at = (c.width - w(l)) / 2; l.forEach(i => { const iw = H * i.width / i.height; x.drawImage(i, at, n * (H + G), iw, H); at += iw + G; }); });
+    const b = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .82)); if (b && b.size < 1e6) return b;
+  }
+  throw new Error('too big');
 }
 function myPlan(t) {
   const sel = meDay ?? new Date().getDay(), x = t.program.days[sel], ex = x ? x.ex.filter(e => e.n.trim()) : [], ms = t.program.meals.filter(m => m.n.trim() || m.f.trim());
@@ -62,6 +94,9 @@ const drafted = ok => { if (!ok) toastMsg(_('لسه متحفظش. هنحاول �
 const unpic = (l, id) => { const p = l.pics[id]; delete l.pics[id]; if (p && !Object.values(l.sent?.pics || {}).includes(p)) dropPics([p]); };
 const mine = () => { const t = find(ses.get().id), d = ago(back); if (!t) return null; t.log[d] = getLog(t, d); return [t, t.log[d], d]; };
 
+app.addEventListener('submit', ev => { const f = ev.target; if (f.dataset.f !== 'ill') return; ev.preventDefault();
+  working(f.querySelector('button'), () => saveInfo(ses.get().id, { illness: f.illness.value.trim() }).then(() => { illDraft = null; toastMsg(_('اتحفظ وظهر للكابتن.')); }, e => { console.warn(e); f.querySelector('.err').textContent = why(e); })); });
+
 if (HOME === 'me') pages.me = me; else pages.view = view;
 
 app.addEventListener('click', ev => {
@@ -70,6 +105,15 @@ app.addEventListener('click', ev => {
   if (a === 'back') { back = +v; return again('b' + v); }
   if (a === 'day' && /^#(me|view)/.test(location.hash)) { meDay = +v; again(); return app.querySelector(`[data-a=day][data-v="${v}"]`).focus(); }
   if (a === 'imgdel') { const [t, l, d] = mine(); unpic(l, b.closest('[data-m]').dataset.m); saveDraft(t, d, drafted); return again(); }
+  if (a === 'shotdel') { URL.revokeObjectURL(shots.splice(+v, 1)[0].url); shotLink = ''; return drawShots(); }
+  if (a === 'shotsent') return setTimeout(() => { shots.forEach(s => URL.revokeObjectURL(s.url)); shots = []; shotLink = ''; drawShots(); }, 1500);
+  if (a === 'shotup') { const t = find(ses.get().id);
+    return working(b, async () => {
+      try {
+        const { data, error } = await sb.storage.from('meals').createSignedUrl(await addPic(t, iso(), await joinShots()), 30 * 86400); if (error) throw error;
+        shotLink = `https://wa.me/${window.PREVIEW ? '' : ses.get().whatsapp.replace(/^0/, '20')}?text=${encodeURIComponent(_('أهلا كابتن عبدالله، أنا {0}. دي صوري:', t.name) + '\n' + data.signedUrl)}`; drawShots();
+      } catch (e) { console.warn(e); const x = document.querySelector('#shots .err'); if (x) x.textContent = _('الصورة مترفعتش. ') + why(e); }
+    }); }
   if (a === 'send') {
     const [t, l, d] = mine(), err = app.querySelector('.send .err'), p = planOf(t, d);
     const miss = p.meals.find(m => l.meals[m.id]?.st === 'other' && !l.meals[m.id].txt.trim());
@@ -80,7 +124,8 @@ app.addEventListener('click', ev => {
   }
 });
 app.addEventListener('input', ev => {
-  const el = ev.target; if (!el.dataset.l) return;
+  const el = ev.target; if (el.name === 'illness' && el.form?.dataset.f === 'ill') { illDraft = el.value; return; }
+  if (!el.dataset.l) return;
   const [t, l, d] = mine(), f = el.dataset.l, e = el.closest('[data-e]'), m = el.closest('[data-m]');
   if (e) l.ex[e.dataset.e][f] = el.value; else if (m) l.meals[m.dataset.m][f] = el.value; else l[f] = el.value;
   saveDraft(t, d, drafted); if (l.sent) { document.getElementById('sent').textContent = _('فيه تعديلات لسه متبعتتش للكابتن.'); const b = app.querySelector('[data-a=send]'); b.disabled = false; b.textContent = _('ابعت التعديل'); } return;
@@ -88,6 +133,7 @@ app.addEventListener('input', ev => {
 app.addEventListener('change', ev => {
   const el = ev.target;
   const c = el.dataset.c; if (!c) return;
+  if (c === 'shots') { const ok = [...el.files].filter(f => f.type.startsWith('image/')), room = 4 - shots.length; shots.push(...ok.slice(0, room).map(f => ({ url: URL.createObjectURL(f) }))); shotLink = ''; drawShots(); if (ok.length > room) toastMsg(_('آخرك 4 صور في المرة.')); return; }
   const [t, l, d] = mine();
   if (c === 'ex') { const id = el.closest('[data-e]').dataset.e, e = planOf(t, d).ex.find(x => x.id === id); if (el.checked) l.ex[id] = { s: e.s, r: e.r, w: '', ...l.ex[id], done: true }; else delete l.ex[id]; }
   if (c === 'meal') { const id = el.closest('[data-m]').dataset.m; l.meals[id] = { txt: '', ...l.meals[id], st: el.value }; if (el.value === 'skip') unpic(l, id); }

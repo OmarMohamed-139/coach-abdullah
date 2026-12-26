@@ -2,22 +2,25 @@
    coach.html: follow-up, trainees list, trainee file (reports, program, form)
    ===================================================================== */
 let q = '', selDay = null, lastId = null;
-const badge = t => reports(t).some(d => !t.log[d].seen) ? `<span class="tag new">${_('تقرير جديد')}</span>` : !hasProg(t) ? `<span class="tag new">${_('مستني برنامج')}</span>` : `<span class="tag">${nDays(activeDays(t).length)}</span>`;
+const reqs = () => db.trainees.filter(t => !isIn(t));
+const decide = t => `<div class="decide"><button class="b p" type="button" data-a="accept" data-v="${t.id}">${_('اقبل')}</button><button class="b" type="button" data-a="reject" data-v="${t.id}">${_('ارفض')}</button></div>`;
+const badge = t => !isIn(t) ? `<span class="tag new">${_('طلب جديد')}</span>` : reports(t).some(d => !t.log[d].seen) ? `<span class="tag new">${_('تقرير جديد')}</span>` : !hasProg(t) ? `<span class="tag new">${_('مستني برنامج')}</span>` : `<span class="tag">${nDays(activeDays(t).length)}</span>`;
 function people() {
   const k = q.trim().toLowerCase(), l = db.trainees.filter(t => !k || t.name.toLowerCase().includes(k) || (digits(k).replace(/\D/g, '') && t.phone.includes(digits(k).replace(/\D/g, ''))));
-  l.sort((a, b) => hasProg(a) - hasProg(b));
+  l.sort((a, b) => isIn(a) - isIn(b) || hasProg(a) - hasProg(b));
   return l.map(t => `<button class="person" data-a="open" data-v="${t.id}" aria-current="${t.id === lastId}"><b>${esc(t.name)}</b>${badge(t)}<small>${_(esc(t.goal))}${t.injuries || t.illness ? _(' · فيه ملاحظات صحية') : ''}</small></button>`).join('')
     || `<p class="muted" style="padding:12px">${db.trainees.length ? _('مفيش متدرب بالاسم ده.') : _('لسه مفيش متدربين. أول واحد يملا الاستمارة هيظهر هنا.')}</p>`;
 }
-const coachBar = cur => bar([['#coach', _('المتابعة'), unseen().length], ['#trainees', _('المتدربين')]], cur, `<div class="who"><i class="av"></i><span>${_('كابتن عبدالله')}</span></div><button class="b" data-a="out">${_('خروج')}</button>`);
+const coachBar = cur => bar([['#coach', _('المتابعة'), unseen().length + reqs().length], ['#trainees', _('المتدربين')]], cur, `<div class="who"><i class="av"></i><span>${_('كابتن عبدالله')}</span></div><button class="b" data-a="out">${_('خروج')}</button>`);
 
 /* follow-up: what needs the coach now */
 function follow(id) {
   if (id) return go('#trainees/' + id);
   document.title = _('المتابعة | كابتن عبدالله');
-  const nw = unseen(), wait = db.trainees.filter(t => !hasProg(t)), late = db.trainees.filter(t => hasProg(t) && !t.log[iso()]?.sent), read = db.trainees.filter(t => t.log[iso()]?.sent && t.log[iso()].seen);
+  const nw = unseen(), wait = db.trainees.filter(t => isIn(t) && !hasProg(t)), ask = reqs(), late = db.trainees.filter(t => hasProg(t) && !t.log[iso()]?.sent), read = db.trainees.filter(t => t.log[iso()]?.sent && t.log[iso()].seen);
   const row = (t, sub, end, tab) => `<a class="row" href="#trainees/${t.id}/${tab}"><span><b>${esc(t.name)}</b><small>${sub}</small></span>${end}</a>`;
   app.innerHTML = `${coachBar('#coach')}<main class="wrap"><div class="titled"><h1>${_('المتابعة')}</h1><div class="acts"><button class="b" type="button" data-a="qr">${_('QR الاشتراك')}</button><button class="b install" type="button" data-install>${_('نزّل التطبيق')}</button></div></div><p class="muted" style="margin:4px 0 26px">${DAYS[new Date().getDay()]} ${new Date().getDate()}/${new Date().getMonth() + 1}</p>
+    ${ask.length ? `<section class="panel asks"><h2>${_('طلبات اشتراك جديدة')}</h2><div class="rows">${ask.map(t => `<div class="ask"><a href="#trainees/${t.id}/info"><b>${esc(t.name)}</b><small>${_('{0} · {1} سنة · {2} كجم · {3} سم', _(esc(t.goal)), esc(t.age), esc(t.weight), esc(t.height))}</small>${t.injuries ? `<em>${_('إصابات')}: ${esc(t.injuries)}</em>` : ''}${t.illness ? `<em>${_('أمراض')}: ${esc(t.illness)}</em>` : ''}</a>${decide(t)}</div>`).join('')}</div></section>` : ''}
     <div class="me"><section class="panel"><h2>${_('تقارير جديدة')}</h2><div class="rows">${nw.map(([t, d]) => { const r = t.log[d].sent; return row(t, `${dateTxt(d)} · ${repSum(r)}${r.pain ? `<em>${_('وجع: {0}', esc(r.pain))}</em>` : ''}`, `<span class="tag new">${_('جديد')}</span>`, 'log'); }).join('') || `<p class="muted">${_('شفت كل التقارير. أي تقرير جديد هيظهر هنا.')}</p>`}</div>
       ${read.length ? `<h3 style="margin-top:26px">${_('تقارير النهارده اللي شفتها')}</h3><div class="rows">${read.map(t => row(t, repSum(t.log[iso()].sent), '', 'log')).join('')}</div>` : ''}</section>
     <div class="stack" style="gap:20px"><section class="panel"><h2>${_('مستنيين برنامج')}</h2><div class="rows">${wait.map(t => row(t, _('{0} · يقدر ينزل {1}', _(esc(t.goal)), nDays(+t.want)), `<span class="tag">${_('اعمل البرنامج')}</span>`, 'plan')).join('') || `<p class="muted">${_('كل المتدربين عندهم برامج.')}</p>`}</div></section>
@@ -43,10 +46,11 @@ function seenNow(t) {
   const fresh = reports(t).filter(d => !t.log[d].seen); if (!fresh.length) return;
   fresh.forEach(d => { t.log[d].seen = true; });
   markSeen(t, fresh).catch(e => { console.warn(e); fresh.forEach(d => { t.log[d].seen = false; }); });
-  const b = app.querySelector('.tabs i'), n = unseen().length; if (b) n ? b.textContent = n : b.remove();
+  const b = app.querySelector('.tabs i'), n = unseen().length + reqs().length; if (b) n ? b.textContent = n : b.remove();
   app.querySelector('.people').innerHTML = people();
 }
 function detail(t, tab) {
+  if (!isIn(t)) tab = 'info';
   if (!['log', 'plan', 'info'].includes(tab)) tab = reports(t).length ? 'log' : hasProg(t) ? 'plan' : 'info';
   const h = (l, v) => `<div class="${v ? 'has' : ''}"><b>${l}</b><p>${esc(v) || _('مفيش')}</p></div>`;
   const f = (l, v) => `<div><dt>${l}</dt><dd>${v || _('مش محدد')}</dd></div>`;
@@ -58,8 +62,9 @@ function detail(t, tab) {
       <div class="edit"><section class="panel" id="train">${train(t)}</section><section class="panel" id="food">${food(t)}</section></div>`,
     info: () => `<section class="panel"><div class="ph2" style="margin:0"><h2>${_('استمارة المتدرب')}</h2><a class="b t" href="#edit/${t.id}">${_('تعديل')}</a></div>
       <dl class="facts">${f(_('السن'), esc(t.age) + _(' سنة'))}${f(_('الوزن'), esc(t.weight) + _(' كجم'))}${f(_('الطول'), esc(t.height) + _(' سم'))}${f(_('الهدف'), _(esc(t.goal)))}${f(_('يقدر ينزل'), nDays(+t.want))}${f(_('الاشتراك'), PLANS[t.plan])}${f(_('الموبايل'), t.phone && `<bdi>${esc(t.phone)}</bdi>`)}</dl>${health}</section>
-      ${hasProg(t) ? '' : `<div><a class="b p" href="#trainees/${t.id}/plan">${_('اعمل البرنامج')}</a></div>`}`
+      ${hasProg(t) || !isIn(t) ? '' : `<div><a class="b p" href="#trainees/${t.id}/plan">${_('اعمل البرنامج')}</a></div>`}`
   }[tab]();
+  if (!isIn(t)) return `<a class="b t back" href="#trainees">${_('كل المتدربين')}</a><div class="dh"><div><h2 style="font-size:30px">${esc(t.name)}</h2><span class="saved">${_('طلب اشتراك مستني موافقتك. لحد ما تقبله مش هيقدر يستخدم صفحته.')}</span></div>${decide(t)}</div>${body}`;
   return `<a class="b t back" href="#trainees">${_('كل المتدربين')}</a>
   <div class="dh"><div><h2 style="font-size:30px">${esc(t.name)}</h2><span class="saved" id="saved" role="status">${_('{0} · {1} سنة · {2} كجم · {3} سم', _(esc(t.goal)), esc(t.age), esc(t.weight), esc(t.height))}</span></div>
     ${hasProg(t) || rs.length ? `<button class="b" data-a="pdf" data-id="${t.id}" data-v="${tab}">${_('حمّل PDF')}</button>` : ''}<a class="b" href="#view/${t.id}">${_('شوف صفحة المتدرب')}</a><button class="b" data-a="del">${_('حذف')}</button></div>
@@ -97,6 +102,10 @@ app.addEventListener('click', ev => {
   const a = b.dataset.a, v = b.dataset.v, n = +b.closest('[data-n]')?.dataset.n;
   if (location.hash.startsWith('#view')) return;
   if (a === 'open') return go('#trainees/' + v);
+  if (a === 'accept') return working(b, () => accept(v).then(() => { const n = find(v)?.name || ''; if (location.hash.startsWith('#trainees')) go(`#trainees/${v}/plan`); else again(); setTimeout(() => toastMsg(_('اتقبل {0}. اعمله البرنامج.', n)), 60); }, e => toastMsg(why(e))));
+  if (a === 'reject') { b.parentElement.innerHTML = `<button class="b" type="button" data-a="unreject" data-v="${v}">${_('لأ، سيبه')}</button><button class="b danger" type="button" data-a="rejectyes" data-v="${v}">${_('أيوه، ارفض وامسح الطلب')}</button>`; return; }
+  if (a === 'unreject') { b.parentElement.outerHTML = decide(find(v)); return; }
+  if (a === 'rejectyes') return working(b, () => account('remove', { id: v }).then(() => { const n = find(v)?.name || ''; db.trainees = db.trainees.filter(x => x.id !== v); if (lastId === v) lastId = null; if (location.hash.startsWith('#trainees')) go('#trainees'); else again(); setTimeout(() => toastMsg(_('اترفض طلب {0}', n)), 60); }, e => toastMsg(why(e))));
   const t = find(lastId); if (!t) return;
   const P = t.program, was = () => { const o = snap(P), id = t.id; return () => { const c = find(id); if (c) { c.program = o; saveProgram(c, saved); again(); } }; };
   if (a === 'del') { b.outerHTML = `<span class="sure"><button class="b" data-a="keep">${_('لأ، سيبه')}</button><button class="b danger" data-a="delyes">${_('أيوه، امسح حساب {0} نهائي', esc(t.name))}</button></span>`; return app.querySelector('[data-a=keep]').focus(); }
