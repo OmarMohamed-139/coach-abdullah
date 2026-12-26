@@ -249,3 +249,5 @@
 #app .thumbs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}#app .thumbs span{position:relative}#app .thumbs img{display:block;width:104px;height:136px;object-fit:cover;border-radius:10px}#app .thumbs .x{position:absolute;top:4px;inset-inline-end:4px;background:rgba(24,12,5,.85);color:#fff}
 @media (max-width:480px){#app .bar .logo{width:34px;height:34px;padding:0;font-size:0}#app .bar .logo::before{width:34px;height:34px}}
 #app .tabs:empty{display:none}
+#app #cal{margin-top:20px}#app #cal>.muted{margin-top:12px}#app .cal{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0 6px}#app .cal div{flex:1 1 170px;padding:14px 16px;border:1px solid var(--line);border-radius:12px}#app .cal dt{color:var(--soft);font-size:15px}#app .cal dd{margin:0;font-size:24px;font-weight:700}#app .cal .main{border-color:var(--apricot)}#app .cal .main dd{color:var(--apricot)}
+#app .warn{color:#ffb4a0;margin-top:10px}#app #cal form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-top:16px}#app #cal form .f{flex:0 1 260px}

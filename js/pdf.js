@@ -203,7 +203,7 @@ async function makePDF(t, parts) {
   const title = prog && dates.length ? _('ملف المتابعة الكامل') : dates.length ? _('تقارير المتابعة') : parts.train && parts.food ? _('برنامج التدريب والأكل') : parts.food ? _('نظام الأكل') : parts.train ? _('برنامج التدريب') : _('تعليمات الكابتن');
   await Promise.all([400, 500, 600, 700, 800].flatMap(w => ['Outfit', 'Alexandria', 'Montserrat'].map(f => document.fonts.load(`${w} 24px ${f}`, 'Aa ابج'))));
   const p = new Sheet(title, t.name, await pic(COACH_PHOTO));
-  if (prog) drawFacts(p, [[_('الهدف'), _(t.goal)], [_('الأسبوع'), nDays(activeDays(t).length)], [_('الوزن'), t.weight + _(' كجم')], [_('الطول'), t.height + _(' سم')], [_('السن'), t.age + _(' سنة')]]);
+  if (prog) drawFacts(p, [[_('الهدف'), _(t.goal)], [_('الأسبوع'), nDays(activeDays(t).length)], [_('الوزن'), t.weight + _(' كجم')], [_('الطول'), t.height + _(' سم')], [_('السن'), t.age + _(' سنة')], ...(t.program.kcal ? [[_('السعرات في اليوم'), t.program.kcal]] : [])]);
   if (parts.notes && t.program.notes.trim()) { noteBox(p, _('تعليمات الكابتن'), t.program.notes.trim()); p.y += 24; }
   if (parts.train) drawTraining(p, t);
   if (parts.food) drawMeals(p, t);

@@ -31,7 +31,7 @@ const latin = s => String(s ?? '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨�
 const canon = v => JSON.stringify(v, (_, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(k => [k, x[k]])) : x);
 
 /* ---------- data ---------- */
-const emptyProg = () => ({ days: {}, meals: [], notes: '' });
+const emptyProg = () => ({ days: {}, meals: [], notes: '', kcal: null });
 const E = (n, s, r) => ({ id: uid(), n, s, r });
 const M = (n, t, f) => ({ id: uid(), n, t, f });
 
@@ -66,7 +66,7 @@ const cleanDraft = d => ({ ex: obj(d.ex), meals: obj(d.meals), pics: obj(d.pics)
 const put = {
   trainees(r) { const t = find(r.id), row = { ...r, plan: r.plan || '' }; if (t) Object.assign(t, row); else db.trainees.unshift({ program: emptyProg(), log: {}, ...row }); },
   programs(r) { const t = find(r.trainee_id); if (!t) return; const days = {}; for (const [d, x] of Object.entries(obj(r.days))) if (x) days[d] = { title: text(x.title), ex: arr(x.ex) };
-    t.program = { days, meals: arr(r.meals).map(m => ({ ...m, f: text(m.f), t: text(m.t) })), notes: r.notes }; },
+    t.program = { days, meals: arr(r.meals).map(m => ({ ...m, f: text(m.f), t: text(m.t) })), notes: r.notes, kcal: r.kcal || null }; },
   logs(r) { const t = find(r.trainee_id); if (!t) return; const l = t.log[r.date] || {}, plan = obj(r.sent?.plan);
     t.log[r.date] = { ...l, ...cleanDraft(obj(r.draft)), sent: r.sent ? { ...cleanDraft(r.sent), plan: { title: text(plan.title), ex: arr(plan.ex), meals: arr(plan.meals) }, at: r.sent_at } : undefined }; mark(t.log[r.date]); },
   replies(r) { const t = find(r.trainee_id); if (!t) return; const l = t.log[r.date] ||= blank(); l.reply = r.reply; l.seenAt = r.seen_at; mark(l); }

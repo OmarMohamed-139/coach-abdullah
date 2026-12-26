@@ -7,7 +7,7 @@ const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE
 const SITE = "https://omarmohamed-139.github.io/coach-abdullah/";
 const PUSH_HOST = /^(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9.-]+\.push\.apple\.com|[a-z0-9.-]+\.notify\.windows\.com)$/;
 type Device = { endpoint: string; p256dh: string; auth: string; lang: "ar" | "en" };
-type Item = { id: number; kind: string; first: boolean; trainee: string; name: string; devices: Device[] };
+type Item = { id: number; kind: string; first: boolean; trainee: string | null; name: string | null; devices: Device[] };
 type Bytes = Uint8Array<ArrayBuffer>;
 
 const enc = (s: string) => new TextEncoder().encode(s) as Bytes;
@@ -22,6 +22,7 @@ function message(i: Item, en: boolean) {
     joined: ["طلب اشتراك جديد", `استمارة ${i.name} وصلت، ومستنية موافقتك.`, "New request", `${i.name} filled in the form and is waiting for your approval.`, coach("info")],
     accepted: ["طلبك اتقبل", "أهلا بيك مع كابتن عبدالله.", "You are in", "Coach Abdullah accepted your request.", "trainee.html#me"],
     report: ["تقرير جديد", `وصلك تقرير اليوم من ${i.name}.`, "New report", `${i.name} sent a daily report.`, coach("log")],
+    update: ["التطبيق اتحدث", "افتحه وشوف الجديد.", "The app was updated", "Open it to see what is new.", "login.html"],
     reply: ["رد من الكابتن", "كابتن عبدالله رد على تقريرك.", "Your coach replied", "Coach Abdullah replied to your report.", "trainee.html#me/log"],
     program: i.first ? ["برنامجك جاهز", "كابتن عبدالله كتب برنامجك.", "Your program is ready", "Coach Abdullah wrote your program.", "trainee.html#me/plan"]
       : ["برنامجك اتعدل", "كابتن عبدالله عدّل برنامجك.", "Your program changed", "Coach Abdullah updated your program.", "trainee.html#me/plan"],

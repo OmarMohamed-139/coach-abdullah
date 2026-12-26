@@ -1,19 +1,30 @@
 /* =====================================================================
    NOTIFICATIONS (coach.html, trainee.html). Each person allows them once on
    each phone; the browser does not let a site turn them on by itself.
-   What is sent, and when, is in supabase/migrations/003 and functions/push.
+   What is sent, and when, is in supabase/migrations/004 to 006, and functions/push.
    ===================================================================== */
 const PUSH_OK = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && /^https?:$/.test(location.protocol);
 const APPLE = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 let pushKey = '';   // the site's public key; empty until the database side is ready
 let pushOn = PUSH_OK && Notification.permission === 'granted';
 
+/* what is new: shown once on each phone, to people who were here before the update */
+const NEWS = { id: '2026-12-26', since: '2026-12-26T21:40:00Z' };
+function newsCard() {
+  let seen = ''; try { seen = localStorage.getItem('coach-abdullah-news'); } catch { return ''; }
+  const coach = session.role === 'coach', t = find(session.id);
+  if (seen === NEWS.id || (!coach && (!t || !isIn(t) || new Date(t.created_at) > new Date(NEWS.since)))) return '';
+  return `<section class="alerts news"><div><b>${_('التطبيق اتحدث')}</b><p>${coach ? _('أي استمارة جديدة بقت تستنى موافقتك هنا. وفي ملف كل متدرب، تبويب البرنامج، تقدر تحسب سعراته وتحددله هدف.')
+    : _('تحت في صفحة النهارده هتلاقي حاسبة السعرات، وتقدر تبعت صورك للكابتن على واتساب وتكتب الأمراض اللي عندك.')}</p></div><div class="acts"><button class="b p" type="button" data-a="newsok">${_('تمام')}</button></div></section>`;
+}
 /* the card under the header; hidden once notifications work, or for a week after "Not now" */
 function pushCard() {
+  if (location.hash.startsWith('#view')) return '';
+  const news = newsCard(); if (news) return news;
   if (!pushKey) return '';
   const iphone = !PUSH_OK && APPLE && /^https?:$/.test(location.protocol);
   let later = 0; try { later = +localStorage.getItem('coach-abdullah-push-later') || 0; } catch {}
-  if (pushOn || (!PUSH_OK && !iphone) || Date.now() < later || location.hash.startsWith('#view')) return '';
+  if (pushOn || (!PUSH_OK && !iphone) || Date.now() < later) return '';
   const blocked = PUSH_OK && Notification.permission === 'denied', coach = session.role === 'coach';
   return `<section class="alerts"><div><b>${_('شغّل الإشعارات')}</b><p>${iphone ? _('على iPhone نزّل التطبيق الأول، وافتحه من الأيقونة، وشغّل الإشعارات من هنا.') : blocked ? _('الإشعارات مقفولة للموقع ده. افتحها من إعدادات المتصفح، وبعدها حدّث الصفحة.')
     : coach ? _('هنبلغك لما متدرب يسجل أو يبعت تقرير.') : _('هنبلغك لما الكابتن يرد عليك أو برنامجك يجهز أو يتعدل.')}</p></div>
@@ -43,6 +54,7 @@ async function pushStop() {
   await Promise.allSettled([sb.rpc('drop_device', { p_endpoint: sub.endpoint }), sub.unsubscribe()]);
 }
 app.addEventListener('click', ev => {
+  if (ev.target.closest('[data-a=newsok]')) { try { localStorage.setItem('coach-abdullah-news', NEWS.id); } catch {} return ev.target.closest('.alerts').outerHTML = pushCard(); }
   const b = ev.target.closest('[data-a=pushon],[data-a=pushlater]'); if (!b) return;
   if (b.dataset.a === 'pushlater') { try { localStorage.setItem('coach-abdullah-push-later', Date.now() + 7 * 864e5); } catch {} return b.closest('.alerts').remove(); }
   working(b, async () => {

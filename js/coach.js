@@ -59,7 +59,7 @@ function detail(t, tab) {
   const body = {
     log: () => `${strip(t)}${rs.map((d, i) => report(t, d, 'coach', i === 0 || !t.log[d].seen)).join('') || `<div class="panel rest"><h2>${_('لسه مفيش تقارير')}</h2><p class="muted">${_('أول ما {0} يبعت تقرير يومه، هتلاقي هنا أكل إيه واتمرن إيه.', esc(t.name))}</p></div>`}`,
     plan: () => `${t.injuries || t.illness ? health : ''}${others.length ? `<div class="copy"><label for="cp">${_('ابدأ من برنامج متدرب تاني:')}</label><select class="in" id="cp">${others.map(o => `<option value="${o.id}">${esc(o.name)}</option>`).join('')}</select><button class="b" data-a="copy">${_('انسخ البرنامج')}</button></div>` : ''}
-      <div class="edit"><section class="panel" id="train">${train(t)}</section><section class="panel" id="food">${food(t)}</section></div>`,
+      <div class="edit"><section class="panel" id="train">${train(t)}</section><section class="panel" id="food">${food(t)}</section></div><section class="panel" id="cal">${calCard(t)}</section>`,
     info: () => `<section class="panel"><div class="ph2" style="margin:0"><h2>${_('استمارة المتدرب')}</h2><a class="b t" href="#edit/${t.id}">${_('تعديل')}</a></div>
       <dl class="facts">${f(_('السن'), esc(t.age) + _(' سنة'))}${f(_('الوزن'), esc(t.weight) + _(' كجم'))}${f(_('الطول'), esc(t.height) + _(' سم'))}${f(_('الهدف'), _(esc(t.goal)))}${f(_('يقدر ينزل'), nDays(+t.want))}${f(_('الاشتراك'), PLANS[t.plan])}${f(_('الموبايل'), t.phone && `<bdi>${esc(t.phone)}</bdi>`)}</dl>${health}</section>
       ${hasProg(t) || !isIn(t) ? '' : `<div><a class="b p" href="#trainees/${t.id}/plan">${_('اعمل البرنامج')}</a></div>`}`
@@ -114,7 +114,7 @@ app.addEventListener('click', ev => {
   if (a === 'copy') {
     const u = was(), src = snap(find(document.getElementById('cp').value).program);
     for (const d of Object.values(src.days)) d.ex.forEach(e => e.id = uid()); src.meals.forEach(m => m.id = uid());
-    src.notes = P.notes; t.program = src; selDay = null; touch(t); redraw(t, 'train'); redraw(t, 'food'); return toast(_('اتنسخ التمرين والأكل'), u);
+    src.notes = P.notes; src.kcal = P.kcal; t.program = src; selDay = null; touch(t); redraw(t, 'train'); redraw(t, 'food'); return toast(_('اتنسخ التمرين والأكل'), u);
   }
   if (a === 'day') { selDay = +v; redraw(t, 'train'); return app.querySelector(`[data-a=day][data-v="${v}"]`).focus(); }
   if (a === 'work') { P.days[selDay] = { title: '', ex: [] }; touch(t); redraw(t, 'train'); return app.querySelector('[data-i=title]').focus(); }

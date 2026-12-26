@@ -50,7 +50,7 @@ function today(t, pv) {
 /* ---------- my health, and photos for the coach's WhatsApp ---------- */
 let shots = [], shotLink = '', illDraft = null;   // chosen photos stay in this page until they are sent
 function extras(t) {
-  return `<div class="me extras"><form class="panel" data-f="ill"><h2>${_('الأمراض اللي عندي')}</h2><p class="muted">${_('الكابتن بيشوفها وهو بيعمل برنامجك. حدّثها لو حاجة اتغيرت.')}</p>
+  return `<section class="panel" id="cal" style="margin-top:20px">${calCard(t)}</section><div class="me extras"><form class="panel" data-f="ill"><h2>${_('الأمراض اللي عندي')}</h2><p class="muted">${_('الكابتن بيشوفها وهو بيعمل برنامجك. حدّثها لو حاجة اتغيرت.')}</p>
       <textarea class="in" name="illness" maxlength="2000" aria-label="${_('الأمراض اللي عندي')}" placeholder="${_('اكتب الأمراض اللي عندك هنا، ولو بتاخد علاج أو عندك حساسية')}">${esc(illDraft ?? t.illness)}</textarea><div class="err" role="alert"></div><button class="b p">${_('احفظ')}</button></form>
     ${ses.get().whatsapp ? `<section class="panel" id="shots">${shotBox()}</section>` : ''}</div>`;
 }
@@ -80,7 +80,7 @@ function myPlan(t) {
   const row = (a, b, n) => `<div class="chk ro"><div><b>${esc(a)}</b>${b ? `<p>${esc(b)}</p>` : ''}</div><span class="n">${n}</span></div>`;
   return `<div class="titled"><h1>${_('برنامجي')}</h1>${hasProg(t) ? `<button class="b" data-a="pdf" data-id="${t.id}" data-v="plan">${_('حمّل PDF')}</button>` : ''}</div><p class="muted" style="margin:4px 0 26px">${hasProg(t) ? weekSum(t) : _('كابتن عبدالله لسه بيجهز برنامجك.')}</p>${hasProg(t) ? `<div class="me"><section class="panel"><h2>${_('تمرين يوم {0}', DAYS[sel])}${x?.title ? ': ' + esc(x.title) : ''}</h2>
       <div class="days" style="margin:16px 0 10px">${WEEK.map(d => dayBtn(t, d, sel)).join('')}</div>${ex.map(e => row(e.n, '', setTxt(e))).join('') || `<p class="muted" style="padding-top:12px">${x ? _('الكابتن لسه مكتبش تمارين اليوم ده.') : _('يوم راحة.')}</p>`}</section>
-    <section class="panel"><h2>${_('الأكل كل يوم')}</h2>${ms.map(m => row(m.n || _('وجبة'), m.f, tm(m.t))).join('') || `<p class="muted">${_('الكابتن لسه مكتبش نظام الأكل.')}</p>`}</section></div>` : ''}`;
+    <section class="panel"><h2>${_('الأكل كل يوم')}</h2>${t.program.kcal ? `<p class="muted" style="margin-top:4px">${_('هدفك من الكابتن')}: ${kcalTxt(t.program.kcal)}</p>` : ''}${ms.map(m => row(m.n || _('وجبة'), m.f, tm(m.t))).join('') || `<p class="muted">${_('الكابتن لسه مكتبش نظام الأكل.')}</p>`}</section></div>` : ''}`;
 }
 function myLog(t) {
   const rs = reports(t);
