@@ -2,11 +2,11 @@
    Always asks the network first, so people get new versions of the site at once;
    the saved copy is only used when there is no connection. Only the site's own
    files are saved: never anything from the database. */
-const CACHE = 'coach-abdullah-v5';
+const CACHE = 'coach-abdullah-v6';
 const FILES = ['index.html', 'login.html', 'join.html', 'coach.html', 'trainee.html', 'manifest.webmanifest',
   'css/base.css', 'css/landing.css', 'css/dashboard.css',
   'js/i18n.js', 'js/app.js', 'js/config.js', 'js/store.js', 'js/ui.js', 'js/login.js', 'js/form.js', 'js/coach.js', 'js/trainee.js', 'js/pdf.js', 'js/pdf-photo.js', 'js/qr.js', 'js/push.js', 'js/calories.js', 'js/vendor/qrcode.js', 'js/landing.js', 'js/vendor/supabase.js',
-  'assets/coach.jpg', 'assets/montserrat.woff2', 'assets/outfit.woff2', 'assets/alexandria.woff2', 'assets/favicon.svg', 'assets/mark.svg', 'assets/icon-192.png'];
+  'assets/coach.jpg', 'assets/montserrat.woff2', 'assets/outfit.woff2', 'assets/alexandria.woff2', 'assets/kettlebell.svg', 'assets/mark.svg', 'assets/kettlebell-192.png'];
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
@@ -28,7 +28,7 @@ self.addEventListener('fetch', e => {
 /* ---------- notifications (what to send is decided in supabase/functions/push) ---------- */
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data.json(); } catch {}
-  e.waitUntil(self.registration.showNotification(d.title || 'كابتن عبدالله', { body: d.body || '', tag: d.tag, renotify: !!d.tag, lang: d.lang || 'ar', dir: d.lang === 'en' ? 'ltr' : 'rtl', icon: 'assets/icon-192.png', badge: 'assets/badge.png', data: { url: d.url || 'login.html' } }));
+  e.waitUntil(self.registration.showNotification(d.title || 'كابتن عبدالله', { body: d.body || '', tag: d.tag, renotify: !!d.tag, lang: d.lang || 'ar', dir: d.lang === 'en' ? 'ltr' : 'rtl', icon: 'assets/kettlebell-192.png', badge: 'assets/badge.png', data: { url: d.url || 'login.html' } }));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();

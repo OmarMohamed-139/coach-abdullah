@@ -64,7 +64,7 @@ async function pushAsk() {
   if (await Notification.requestPermission() !== 'granted') return 'no';
   try {
     const reg = await pushSave(); pushOn = true;
-    reg.showNotification(_('الإشعارات اشتغلت'), { body: _('ده شكل الإشعار اللي هيوصلك.'), icon: 'assets/icon-192.png', lang: EN ? 'en' : 'ar', dir: EN ? 'ltr' : 'rtl', tag: 'welcome' });
+    reg.showNotification(_('الإشعارات اشتغلت'), { body: _('ده شكل الإشعار اللي هيوصلك.'), icon: 'assets/kettlebell-192.png', lang: EN ? 'en' : 'ar', dir: EN ? 'ltr' : 'rtl', tag: 'welcome' });
     return 'yes';
   } catch (e) { console.warn(e); return 'failed'; }
 }
