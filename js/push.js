@@ -57,11 +57,21 @@ app.addEventListener('click', ev => {
   if (ev.target.closest('[data-a=newsok]')) { try { localStorage.setItem('coach-abdullah-news', NEWS.id); } catch {} return ev.target.closest('.alerts').outerHTML = pushCard(); }
   const b = ev.target.closest('[data-a=pushon],[data-a=pushlater]'); if (!b) return;
   if (b.dataset.a === 'pushlater') { try { localStorage.setItem('coach-abdullah-push-later', Date.now() + 7 * 864e5); } catch {} return b.closest('.alerts').remove(); }
-  working(b, async () => {
-    if (await Notification.requestPermission() !== 'granted') return again();
-    try {
-      const reg = await pushSave(); pushOn = true; again();
-      reg.showNotification(_('الإشعارات اشتغلت'), { body: _('ده شكل الإشعار اللي هيوصلك.'), icon: 'assets/icon-192.png', lang: EN ? 'en' : 'ar', dir: EN ? 'ltr' : 'rtl', tag: 'welcome' });
-    } catch (e) { console.warn(e); toastMsg(_('الإشعارات مشتغلتش. جرب تاني.')); }
-  });
+  working(b, async () => { if (await pushAsk() === 'failed') toastMsg(_('الإشعارات مشتغلتش. جرب تاني.')); else again(); });
+});
+/* the browser's own question; notifications start only if the person allows them */
+async function pushAsk() {
+  if (await Notification.requestPermission() !== 'granted') return 'no';
+  try {
+    const reg = await pushSave(); pushOn = true;
+    reg.showNotification(_('الإشعارات اشتغلت'), { body: _('ده شكل الإشعار اللي هيوصلك.'), icon: 'assets/icon-192.png', lang: EN ? 'en' : 'ar', dir: EN ? 'ltr' : 'rtl', tag: 'welcome' });
+    return 'yes';
+  } catch (e) { console.warn(e); return 'failed'; }
+}
+/* on by default: the first tap on a phone brings up that question by itself, once.
+   Browsers want a tap first, and a page change would close the question. */
+app.addEventListener('click', ev => {
+  if (!pushKey || !PUSH_OK || Notification.permission !== 'default' || location.hash.startsWith('#view') || ev.target.closest('[data-a=pushon],[data-a=pushlater],[data-a=lang],[data-a=out],[data-install],a[href*=".html"],a[target]')) return;
+  try { if (localStorage.getItem('coach-abdullah-push-asked')) return; localStorage.setItem('coach-abdullah-push-asked', '1'); } catch { return; }
+  pushAsk().then(r => { if (r === 'yes') app.querySelector('.alerts:not(.news)')?.remove(); });
 });
