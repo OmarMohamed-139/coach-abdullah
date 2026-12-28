@@ -28,7 +28,7 @@ const mail = (phone: string) => `${phone}@phone.invalid`;
 const num = (v: unknown, a: number, b: number) => { const n = Number(v); if (!(n >= a && n <= b)) throw new Fail("bad_form"); return n; };
 function formOf(b: Record<string, unknown>) {
   const name = str(b.name, 80), goal = str(b.goal, 40), plan = str(b.plan, 10);
-  if (!name || !goal || !["", "core", "pro", "elite"].includes(plan)) throw new Fail("bad_form");
+  if (!name || !goal || !["", "food", "train", "both", "follow", "gym", "core", "pro", "elite"].includes(plan)) throw new Fail("bad_form");
   return { name, goal, plan, age: Math.round(num(b.age, 5, 100)), weight: num(b.weight, 20, 350), height: num(b.height, 90, 250),
     want: Math.round(num(b.want, 1, 7)), injuries: str(b.injuries, 2000), illness: str(b.illness, 2000) };
 }

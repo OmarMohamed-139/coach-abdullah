@@ -19,7 +19,9 @@ const iso = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1)
 const DAYS = [_('الأحد'), _('الاثنين'), _('الثلاثاء'), _('الأربعاء'), _('الخميس'), _('الجمعة'), _('السبت')];
 const SHORT = EN ? DAYS.map(d => d.slice(0, 3)) : DAYS;   // for the narrow day boxes
 const WEEK = [6, 0, 1, 2, 3, 4, 5];
-const PLANS = { core: 'Core', pro: 'Pro', elite: 'Elite' };
+const PLANS = { food: 'نظام غذائي', train: 'نظام تدريبي', both: 'النظامين مع بعض', follow: 'النظامين مع المتابعة', gym: 'الجيم' };
+const PRICES = { food: 300, train: 300, both: 500, follow: 800, gym: 1500 };   // EGP. Also written in index.html
+const planName = k => PLANS[k] ? `${_(PLANS[k])} · ${_('{0} ج', PRICES[k])}` : { core: 'Core', pro: 'Pro', elite: 'Elite' }[k] || '';   // the last three are old packages
 const GOALS = ['تخسيس', 'بناء عضل', 'لياقة عامة', 'زيادة وزن'];
 const cnt = (n, one, two, few, many) => n === 0 ? _('مفيش ') + few : n === 1 ? one : n === 2 ? two : n + ' ' + (n % 100 >= 3 && n % 100 <= 10 ? few : many);
 const many = (n, w) => `${n || 'No'} ${w}${n === 1 ? '' : 's'}`;

@@ -19,6 +19,12 @@ function translatePage() {
   document.querySelectorAll('[data-ar-label]').forEach(e => { e.setAttribute('aria-label', e.dataset.arLabel); });
 }
 const WORDS = {
+  "نظام غذائي": "Nutrition plan",
+  "نظام تدريبي": "Training plan",
+  "النظامين مع بعض": "Both plans",
+  "النظامين مع المتابعة": "Both plans with follow-up",
+  "الجيم": "Gym",
+  "{0} ج": "EGP {0}",
   "تحت في صفحة النهارده هتلاقي حاسبة السعرات، وتقدر تبعت صورك للكابتن على واتساب وتكتب الأمراض اللي عندك.": "At the bottom of the Today page there is a calorie calculator, and you can send photos to your coach on WhatsApp and write your medical conditions.",
   "أي استمارة جديدة بقت تستنى موافقتك هنا. وفي ملف كل متدرب، تبويب البرنامج، تقدر تحسب سعراته وتحددله هدف.": "New sign-ups now wait here for your approval. In each trainee's file, under Program, you can work out their calories and set a target.",
   "قليلة: قاعد أغلب اليوم": "Low: sitting most of the day",

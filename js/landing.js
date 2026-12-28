@@ -18,7 +18,7 @@ const easeIO = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 const mix = (a, b, t) => a + (b - a) * t;
 
 /* ---------- reel time <-> film time ----------
-   Reel (24 fps, 9.8 s): fly 0-4.3, hold (zone card) 4.3-6.0, move 6.0-7.0,
+   Reel (24 fps, 9.8 s): fly 0-4.3, hold (why) 4.3-6.0, move (about) 6.0-7.0,
    hold (plans) 7.0-7.6, pull-back 7.6-8.6, hold (overview) 8.6-9.8.
    Film (6.16 s, measured): fly 0-2.7, turn to rack 2.5-3.6, hold 3.6-4.45,
    rise 4.45-5.95, hold. Both card stops play during the hold at the rack. */
@@ -40,7 +40,7 @@ const fx = (x, w, pad = 24) => Math.min(Math.max(x, VX0 + pad), VX0 + VW - w - p
 function layout() {
   S = Math.max(innerWidth / 1600, innerHeight / 900);
   VW = innerWidth / S; VH = innerHeight / S; VX0 = 800 - VW / 2; narrow = VW < 760;
-  plans.classList.toggle('tight', VW < 860); $('training').classList.toggle('tight', narrow);
+  for (const id of ['about', 'plans', 'training', 'why']) $(id).classList.toggle('tight', id === 'about' ? VW < 860 : narrow);
   scene.style.transform = `translate(${-800 * S}px, ${-450 * S}px) scale(${S})`;
 }
 addEventListener('resize', layout); layout();
@@ -110,9 +110,8 @@ function drawFilm(ft) {
 }
 
 /* ---------- elements ---------- */
-const hero = $('hero'), signA = $('signA'), training = $('training'), wall = $('wall'), zone = $('zone');
-const planEls = [...plans.children], s1 = $('s1'), s2 = $('s2'), arrows = $('arrows'), dots = $('dots');
-wall.style.fontSize = '78px'; let wallW = wall.offsetWidth; document.fonts?.ready.then(() => { wallW = wall.offsetWidth; });
+const hero = $('hero'), signA = $('signA'), training = $('training'), why = $('why'), about = $('about');
+const s1 = $('s1'), s2 = $('s2'), arrows = $('arrows'), dots = $('dots');
 const VP = { x: 800, y: 455 };   // vanishing point of the aisle in scene units
 
 /* perspective sign: q = travelled fraction of the distance (0 far .. ~1 at the camera) */
@@ -136,6 +135,13 @@ function show(el, op, extra = '', blur = 0) {
   if (extra) el.style.transform = extra;
 }
 
+/* a panel in the middle of the screen: in from a to b, out from c to d. Shrinks if the screen is small */
+function stop(el, T, a, b, c, d, w) {
+  const i = easeOut(lin(T, a, b)), o = easeIn(lin(T, c, d)), f = Math.min(Math.max(1, 1 / S), (VW - 36) / w, (VH - 100 / S) / (el.offsetHeight || 500));
+  show(el, i * (1 - o), `translate(800px, ${450 + 30 / S + (1 - i) * 40 - o * 60}px) translate(-50%, -50%) scale(${f * mix(.92, 1, i)})`, (1 - i) * 8 + o * 10);
+  el.style.pointerEvents = i > .9 && o < .1 ? 'auto' : 'none';
+}
+
 /* ---------- slides on the overview ---------- */
 let slide = 0, slideManual = null;
 function setDots(n) { [...dots.children].forEach((d, i) => d.classList.toggle('on', i === n)); }
@@ -150,50 +156,34 @@ let target = 0, p = 0, lastDir = 1, last = performance.now();
 function readScroll() { const max = document.documentElement.scrollHeight - innerHeight; target = max > 0 ? clamp(scrollY / max) : 0; }
 addEventListener('scroll', readScroll, { passive: true }); readScroll(); p = target;
 
-/* scroll -> reel time: extra scroll distance on the training stop and the coach + memberships stop */
-const WARP = [[0, 0], [.16, 2.05], [.30, 2.6], [.69, 6.85], [.80, 7.35], [1, REEL]];
+/* scroll -> reel time: extra scroll distance where there is something to read: training, why, about, packages */
+const WARP = [[0, 0], [.13, 2.05], [.24, 2.6], [.35, 4.3], [.49, 5.9], [.55, 6.25], [.68, 6.65], [.73, 7.05], [.86, 7.35], [1, REEL]];
 const warp = (v, a = 0, b = 1) => { for (let i = 1; i < WARP.length; i++) { const A = WARP[i - 1], B = WARP[i]; if (v <= B[a]) return mix(A[b], B[b], lin(v, A[a], B[a])); } return WARP[WARP.length - 1][b]; };
 
 function render(T) {
   drawFilm(filmTime(T));
-  const sec = T < 1.7 ? 0 : T < 3.3 ? 1 : T < 6.2 ? 2 : T < 7.8 ? 3 : 4;
+  const sec = T < 1.7 ? 0 : T < 3.3 ? 1 : T < 6 ? 2 : T < 6.85 ? 3 : 4;
   if (sec !== curSec) { curSec = sec; document.querySelectorAll('.links a, .menu a[data-t]').forEach((a, i) => a.classList.toggle('on', i % 5 === sec)); }
   nav.classList.toggle('solid', T > .4);
 
   /* hero headline: the camera flies past it toward the lower-left (reel 0.3-1.2 s) */
   const h = easeIn(lin(T, .25, 1.2));
   show(hero, 1 - lin(T, .75, 1.2), `translate(${side * -h * 260 * S}px, ${h * 140 * S}px) scale(${1 + h * .9})`, h * 16);
+  hero.style.pointerEvents = T < .5 ? 'auto' : 'none';
 
   /* hanging sign A: far at the vanishing point, passes over the camera ~1.6 s */
-  placeSign(signA, easeIn(lin(T, 0, 1.65)) * .93, { x: 0, y: -70 }, 34, 1);
+  placeSign(signA, easeIn(lin(T, 0, 1.65)) * .93, { x: 0, y: narrow ? -190 : -70 }, 34, 1);
   turn = easeIO(lin(T, 2.8, 4.3));
   /* training panel: comes up the aisle, stops to be read (2.05-2.6), then the camera flies past it */
   const tIn = easeOut(lin(T, 1.45, 2.05)), tOut = easeIn(lin(T, 2.65, 3.2)), th = training.offsetHeight || 420, tw = narrow ? 370 : 1000;
-  const tf = Math.min(1, (VW - 36) / tw, (VH - 130) / th) * mix(.3, 1, tIn) * (1 + tOut * 1.5);
+  const tf = Math.min(Math.max(1, 1 / S), (VW - 36) / tw, (VH - 130) / th) * mix(.3, 1, tIn) * (1 + tOut * 1.5);
   show(training, tIn * (1 - lin(T, 2.75, 3.15)), `translate(${VP.x + turn * 500}px, ${mix(VP.y, 482, tIn)}px) translate(-50%, -50%) scale(${tf})`, (1 - tIn) * 8 + tOut * 14);
   training.style.pointerEvents = T > 1.9 && T < 2.75 ? 'auto' : 'none';
 
-  /* wall slogan on the left timber wall while the camera turns and holds (3.4-6.2) */
-  const wIn = easeOut(lin(T, 3.3, 4.2)), wOut = easeIn(lin(T, 6.0, 6.6));
-  show(wall, wIn * (1 - wOut) * .92, `translate(${fx(1040, wallW) - wOut * 420 + (1 - wIn) * 260}px, 175px) perspective(900px) rotateY(-10deg)`, (1 - wIn) * 6 + wOut * 8);
-  
-
-  /* zone card: sharpens in 4.0-4.3, blurs out with the camera move 6.0-6.3 */
-  const zIn = easeOut(lin(T, 3.95, 4.3)), zOut = lin(T, 5.95, 6.3);
-  show(zone, zIn * (1 - zOut), `translate(${fx(170, 330) - zOut * 160}px, ${narrow ? 390 : 330}px) perspective(1000px) rotateY(16deg) scale(${.94 + .06 * zIn})`, (1 - zIn) * 10 + zOut * 12);
-  zone.style.pointerEvents = zIn * (1 - zOut) > .5 ? 'auto' : 'none';
-
-  /* coach photo 6.15, memberships 6.45; shrink away with the pull-back 7.4-7.9 */
-  const pOut = easeIn(lin(T, 7.35, 7.95)), tight = plans.classList.contains('tight');
-  const pw = tight ? 380 : 820, ph = tight ? 700 : 600, pfit = Math.min(1, (VW - 36) / pw, (VH - 130) / ph);
-  plans.style.transform = `translate(${800 - pw * pfit / 2 - pOut * 40}px, ${482 - ph * pfit / 2 + pOut * 160}px) scale(${pfit * (1 - pOut * .45)})`;
-  plans.style.transformOrigin = '0 0';
-  [6.15, 6.45].forEach((t0, i) => {
-    const k = easeOut(lin(T, t0, t0 + .35));
-    show(planEls[i], k * (1 - lin(T, 7.6, 7.95)), `perspective(1400px) rotateY(${tight ? 0 : i ? -7 : 7}deg) translateY(${(1 - k) * 30}px)`, (1 - k) * 12);
-  });
-  plans.style.pointerEvents = 'none';
-  for (const el of planEls) el.style.pointerEvents = T > 6.4 && T < 7.6 ? 'auto' : 'none';
+  /* the three stops after the turn. Each panel comes in, stays still to be read, then leaves */
+  stop(why, T, 4.0, 4.35, 5.85, 6.1, narrow ? 370 : 1000);
+  stop(about, T, 6.05, 6.27, 6.62, 6.8, about.classList.contains('tight') ? 380 : 900);
+  stop(plans, T, 6.8, 7.05, 7.4, 7.75, narrow ? 370 : 760);
 
   /* overview: headline rushes in blurred 7.75-8.05, then slide 2 by scroll at 8.85-9.3 */
   const oIn = easeOut(lin(T, 7.7, 8.1));
@@ -220,16 +210,12 @@ function tick(now) {
 }
 requestAnimationFrame(tick);
 
-/* hover states */
-zone.addEventListener('mouseenter', () => zone.classList.add('open'));
-zone.addEventListener('mouseleave', () => zone.classList.remove('open'));
-
 /* menu + in-page links: jump to a moment of the fly-through */
 const menu = $('menu'), dot = $('dot'), links = [...document.querySelectorAll('.links a')];
 menu.innerHTML = [...document.querySelectorAll('.links a')].map(a => a.outerHTML).join('') + document.querySelector('.nav .start').outerHTML.replace('pill line ', '') + `<a href="#" class="install" data-install>${EN ? 'Install the app' : 'نزّل التطبيق'}</a>`;
 /* glide through the film instead of jumping; any input from the user takes over */
-let gl = 0; const stop = () => { gl++; };
-['wheel', 'touchstart', 'keydown'].forEach(n => addEventListener(n, stop, { passive: true }));
+let gl = 0; const halt = () => { gl++; };
+['wheel', 'touchstart', 'keydown'].forEach(n => addEventListener(n, halt, { passive: true }));
 function glide(to) {
   if (reduce) return scrollTo(0, to);
   const me = ++gl, from = scrollY, t0 = performance.now(), ms = Math.min(2600, 700 + Math.abs(to - from) * .45);

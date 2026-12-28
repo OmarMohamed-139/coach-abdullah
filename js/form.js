@@ -21,7 +21,7 @@ function form(t, mode, plan) {
       <fieldset><legend>${_('تقدر تنزل كام يوم في الأسبوع؟')}</legend>${radios('want', [1, 2, 3, 4, 5, 6, 7].map(n => [n, n]), t?.want)}</fieldset>
       ${health('injuries', _('عندك إصابات أو كان عندك قبل كده؟'), _('مكان الإصابة، ومن إمتى، ولسه بتوجعك ولا لأ'))}
       ${health('illness', _('عندك أمراض أو كان عندك قبل كده؟'), _('اكتب الأمراض اللي عندك هنا، ولو بتاخد علاج أو عندك حساسية'), true)}
-      <fieldset><legend>${_('الاشتراك')}</legend>${radios('plan', Object.entries(PLANS), t?.plan || plan)}</fieldset>
+      <fieldset><legend>${_('الاشتراك')}</legend>${radios('plan', Object.keys(PLANS).map(k => [k, planName(k)]), t?.plan || plan)}</fieldset>
       <div class="g2">
         <label class="f"><span>${_('رقم الموبايل')}</span><input class="in num" name="phone" inputmode="tel" autocomplete="tel" dir="ltr" value="${v('phone')}" ${mode === 'edit' && ses.get().role !== 'coach' ? 'readonly' : ''}>${mode === 'edit' && ses.get().role !== 'coach' ? `<small class="muted">${_('لتغيير الرقم كلم الكابتن.')}</small>` : ''}</label>
         <label class="f"><span>${mode === 'edit' ? _('كلمة سر جديدة (اختياري)') : _('كلمة سر للدخول')}</span><span class="pw"><input class="in num" dir="ltr" name="pin" type="password" autocomplete="new-password" placeholder="${_('6 حروف أو أرقام على الأقل')}">${eye}</span></label>
@@ -53,7 +53,7 @@ async function submitInfo(f) {
   const phone = phoneKey(d.phone), password = latin(d.pin);
   if (!/^\d{8,15}$/.test(phone)) return fail(WHY.bad_phone, 'phone');
   if ((mode !== 'edit' || password) && password.length < 6) return fail(_('كلمة السر لازم تكون 6 حروف أو أرقام على الأقل.'), 'pin');
-  const rec = { name: d.name.trim().slice(0, 80), age: Math.round(+age), weight: +weight, height: +height, goal: d.goal, want: +d.want, plan: d.plan || '',
+  const rec = { name: d.name.trim().slice(0, 80), age: Math.round(+age), weight: +weight, height: +height, goal: d.goal, want: +d.want, plan: d.plan || old?.plan || '',
     injuries: d.injuriesYn === 'y' ? d.injuries.trim() : '', illness: d.illnessYn === 'y' ? d.illness.trim() : '' };
   f.querySelector('.err').textContent = '';
   await working(f.querySelector('button.p'), async () => {
