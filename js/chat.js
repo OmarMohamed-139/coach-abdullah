@@ -10,6 +10,27 @@ const allNew = () => db.trainees.reduce((n, t) => n + newMsgs(t), 0);
 const lastMsg = t => (outbox[t.id] || []).at(-1) || t.chat.at(-1);
 const newId = () => crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16));
 
+/* ---------- sounds: our own short tones, made by the browser. One when a message is sent,
+   one when it arrives in the open chat, and a longer one when it arrives elsewhere ---------- */
+let audio = null, lastPing = 0, soundOff = false; try { soundOff = localStorage.getItem('coach-abdullah-sound') === 'off'; } catch {}
+const TONES = { sent: [[620, 940, 0, .09, .16]], here: [[760, 560, 0, .1, .2]], ding: [[784, 784, 0, .22, .24], [1175, 1175, .13, .42, .24]] };   // from Hz, to Hz, start, length, loudness
+const wake = () => { try { audio ||= new (window.AudioContext || webkitAudioContext)(); if (audio.state !== 'running') audio.resume(); } catch {} };
+for (const n of ['pointerup', 'keydown']) addEventListener(n, wake, { passive: true });   // browsers allow sound only after a first tap
+async function ping(kind) {
+  if (soundOff || !audio || Date.now() - lastPing < 250) return; lastPing = Date.now();
+  if (audio.state !== 'running') { try { await audio.resume(); } catch { return; } if (Date.now() - lastPing > 800) return; }
+  for (const [from, to, at, len, loud] of TONES[kind]) {
+    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + at + .01;
+    o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + len);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(loud, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + len + .02);
+  }
+}
+const soundBtn = () => { const l = soundOff ? _('صوت الرسايل مقفول') : _('صوت الرسايل شغال');
+  return `<button type="button" class="sound" data-a="sound" aria-pressed="${!soundOff}" aria-label="${l}" title="${l}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/>${soundOff ? '<path d="m16 9.5 5 5m0-5-5 5"/>' : '<path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a8 8 0 0 1 0 11"/>'}</svg></button>`; };
+app.addEventListener('click', ev => { const b = ev.target.closest('[data-a=sound]'); if (!b) return;
+  soundOff = !soundOff; try { localStorage.setItem('coach-abdullah-sound', soundOff ? 'off' : 'on'); } catch {} b.outerHTML = soundBtn(); app.querySelector('.sound').focus(); wake(); ping('ding'); });
+
 /* ---------- what is drawn ---------- */
 function msgList(t) {
   let day = '';
@@ -20,7 +41,7 @@ function msgList(t) {
     return `${head}<div class="msg ${mine ? 'mine' : ''}"><p>${esc(m.body)}</p><small>${m.wait || m.failed ? '' : clock(at)}${state ? ` ${state}` : ''}${m.failed ? `<button type="button" class="b t" data-chatagain="${m.id}">${_('متبعتتش. جرب تاني')}</button>` : ''}</small></div>`; }).join('');
 }
 function chatBox(t) {
-  return `<section class="panel chat" data-id="${t.id}"><h2>${session.role === 'coach' ? esc(t.name) : _('كابتن عبدالله')}</h2><div class="msgs" role="log" aria-label="${_('الرسايل')}" tabindex="0">${msgList(t)}</div>
+  return `<section class="panel chat" data-id="${t.id}"><header><h2>${session.role === 'coach' ? esc(t.name) : _('كابتن عبدالله')}</h2>${soundBtn()}</header><div class="msgs" role="log" aria-label="${_('الرسايل')}" tabindex="0">${msgList(t)}</div>
     <form data-f="chat"><textarea class="in" name="body" rows="1" maxlength="2000" aria-label="${_('اكتب رسالة')}" placeholder="${_('اكتب رسالة')}">${esc(chatText[t.id] || '')}</textarea><button class="b p">${_('ابعت')}</button></form></section>`;
 }
 /* coach: every conversation, latest first */
@@ -59,7 +80,12 @@ function chatRead() {
   sb.rpc('read_messages', { p_trainee: t.id }).then(({ error }) => { if (error) { console.warn(error); fresh.forEach(m => { m.read_at = null; }); } });
 }
 /* a message arrived, or was read on the other side */
-function onMessage(r) { const t = find(r.trainee_id); if (!t) return; putMsg(r); drawChat(); chatRead(); }
+function onMessage(r) {
+  const t = find(r.trainee_id); if (!t) return;
+  const fresh = !mineMsg(r) && !r.read_at && !t.chat.some(m => m.id === r.id); putMsg(r);
+  if (fresh && !(document.hidden && pushOn)) ping(!document.hidden && openChat() === t ? 'here' : 'ding');   // hidden, with notifications on: the phone's own sound is enough
+  drawChat(); chatRead();
+}
 addEventListener('visibilitychange', () => { if (!document.hidden) chatRead(); });
 
 /* ---------- sending ---------- */
@@ -69,7 +95,7 @@ async function sendMsg(t, m) {
     const { data, error } = await sb.from('messages').insert({ id: m.id, trainee_id: t.id, from_coach: m.from_coach, body: m.body }).select();
     if (error && error.code !== '23505') throw error;         // 23505: it had arrived, only the answer was lost
     outbox[t.id] = outbox[t.id].filter(x => x !== m);
-    putMsg(data?.[0] || { ...m, trainee_id: t.id, created_at: new Date().toISOString(), read_at: null });
+    putMsg(data?.[0] || { ...m, trainee_id: t.id, created_at: new Date().toISOString(), read_at: null }); ping('sent');
   } catch (e) { console.warn(e); m.wait = false; m.failed = true; }
   drawChat(true);
 }

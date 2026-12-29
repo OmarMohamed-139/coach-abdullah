@@ -19,9 +19,10 @@ const mix = (a, b, t) => a + (b - a) * t;
 
 /* ---------- reel time <-> film time ----------
    Reel (24 fps, 9.8 s): fly 0-4.3, hold (why) 4.3-6.0, move (about) 6.0-7.0,
-   hold (plans) 7.0-7.6, pull-back 7.6-8.6, hold (overview) 8.6-9.8.
+   hold 7.0-7.6, pull-back 7.6-8.6, hold (overview) 8.6-9.8.
    Film (6.16 s, measured): fly 0-2.7, turn to rack 2.5-3.6, hold 3.6-4.45,
-   rise 4.45-5.95, hold. Both card stops play during the hold at the rack. */
+   rise 4.45-5.95, hold. The card stops play during the hold at the rack.
+   Packages and questions follow the film as ordinary sections (#flow). */
 const REEL = 9.8;
 const KEYS = [[0, 0], [4.3, 3.62], [6.0, 3.95], [7.0, 4.3], [7.6, 4.45], [8.6, 5.96], [9.8, 6.12]];
 function filmTime(T) {
@@ -33,14 +34,14 @@ function filmTime(T) {
 }
 
 /* ---------- scene frame (1600x900 cover, same as film) ---------- */
-const scene = $('scene'), plans = $('plans');
+const scene = $('scene'), track = $('track');
 let S = 1, VX0 = 0, VW = 1600, VH = 900, narrow = false;
 /* keep a scene element of width w inside the visible part of the cover-cropped frame */
 const fx = (x, w, pad = 24) => Math.min(Math.max(x, VX0 + pad), VX0 + VW - w - pad);
 function layout() {
   S = Math.max(innerWidth / 1600, innerHeight / 900);
   VW = innerWidth / S; VH = innerHeight / S; VX0 = 800 - VW / 2; narrow = VW < 760;
-  for (const id of ['about', 'plans', 'training', 'why']) $(id).classList.toggle('tight', id === 'about' ? VW < 860 : narrow);
+  for (const id of ['about', 'training', 'why']) $(id).classList.toggle('tight', id === 'about' ? VW < 860 : narrow);
   scene.style.transform = `translate(${-800 * S}px, ${-450 * S}px) scale(${S})`;
 }
 addEventListener('resize', layout); layout();
@@ -135,10 +136,12 @@ function show(el, op, extra = '', blur = 0) {
   if (extra) el.style.transform = extra;
 }
 
-/* a panel in the middle of the screen: in from a to b, out from c to d. Shrinks if the screen is small */
+/* a panel in the middle of the screen: in from a to b, out from c to d. A panel a little too tall
+   shrinks; one much too tall keeps its readable size and slides up while the visitor scrolls */
 function stop(el, T, a, b, c, d, w) {
-  const i = easeOut(lin(T, a, b)), o = easeIn(lin(T, c, d)), f = Math.min(Math.max(1, 1 / S), (VW - 36) / w, (VH - 100 / S) / (el.offsetHeight || 500));
-  show(el, i * (1 - o), `translate(800px, ${450 + 30 / S + (1 - i) * 40 - o * 60}px) translate(-50%, -50%) scale(${f * mix(.92, 1, i)})`, (1 - i) * 8 + o * 10);
+  const i = easeOut(lin(T, a, b)), o = easeIn(lin(T, c, d)), h = el.offsetHeight || 500, room = VH - 100 / S, wide = Math.min(Math.max(1, 1 / S), (VW - 36) / w), fit = room / h;
+  const long = fit < wide * .88, f = long ? wide : Math.min(wide, fit), more = long ? h * f - room : 0;
+  show(el, i * (1 - o), `translate(800px, ${450 + 30 / S + more * (.5 - lin(T, b, c - (c - b) * .12)) + (1 - i) * 40 - o * 60}px) translate(-50%, -50%) scale(${f * mix(.92, 1, i)})`, (1 - i) * 8 + o * 10);
   el.style.pointerEvents = i > .9 && o < .1 ? 'auto' : 'none';
 }
 
@@ -153,17 +156,18 @@ let slideMix = 0;
 let curSec = -1; const side = EN ? 1 : -1;   // the headline sits on the reading side
 const nav = document.querySelector('.nav');
 let target = 0, p = 0, lastDir = 1, last = performance.now();
-function readScroll() { const max = document.documentElement.scrollHeight - innerHeight; target = max > 0 ? clamp(scrollY / max) : 0; }
+const reel = () => track.offsetHeight - innerHeight;   // scroll distance of the film; the sections come after it
+function readScroll() { const max = reel(); target = max > 0 ? clamp(scrollY / max) : 0; }
 addEventListener('scroll', readScroll, { passive: true }); readScroll(); p = target;
 
-/* scroll -> reel time: extra scroll distance where there is something to read: training, why, about, packages */
-const WARP = [[0, 0], [.13, 2.05], [.24, 2.6], [.35, 4.3], [.49, 5.9], [.55, 6.25], [.68, 6.65], [.73, 7.05], [.86, 7.35], [1, REEL]];
+/* scroll -> reel time: extra scroll distance where there is something to read: training, why, about */
+const WARP = [[0, 0], [.13, 2.05], [.24, 2.6], [.34, 4.3], [.56, 5.9], [.61, 6.25], [.8, 6.65], [.88, 7.7], [1, REEL]];
 const warp = (v, a = 0, b = 1) => { for (let i = 1; i < WARP.length; i++) { const A = WARP[i - 1], B = WARP[i]; if (v <= B[a]) return mix(A[b], B[b], lin(v, A[a], B[a])); } return WARP[WARP.length - 1][b]; };
 
 function render(T) {
   drawFilm(filmTime(T));
-  const sec = T < 1.7 ? 0 : T < 3.3 ? 1 : T < 6 ? 2 : T < 6.85 ? 3 : 4;
-  if (sec !== curSec) { curSec = sec; document.querySelectorAll('.links a, .menu a[data-t]').forEach((a, i) => a.classList.toggle('on', i % 5 === sec)); }
+  const sec = T < 1.7 ? 0 : T < 3.3 ? 1 : T < 6 ? 2 : $('packages').getBoundingClientRect().top > innerHeight * .4 ? 3 : $('faq').getBoundingClientRect().top > innerHeight * .4 && scrollY + innerHeight < document.documentElement.scrollHeight - 4 ? 4 : 5;
+  if (sec !== curSec) { curSec = sec; document.querySelectorAll('.links a, .menu a:is([data-t],[data-to])').forEach((a, i) => a.classList.toggle('on', i % 6 === sec)); }
   nav.classList.toggle('solid', T > .4);
 
   /* hero headline: the camera flies past it toward the lower-left (reel 0.3-1.2 s) */
@@ -183,7 +187,6 @@ function render(T) {
   /* the three stops after the turn. Each panel comes in, stays still to be read, then leaves */
   stop(why, T, 4.0, 4.35, 5.85, 6.1, narrow ? 370 : 1000);
   stop(about, T, 6.05, 6.27, 6.62, 6.8, about.classList.contains('tight') ? 380 : 900);
-  stop(plans, T, 6.8, 7.05, 7.4, 7.75, narrow ? 370 : 760);
 
   /* overview: headline rushes in blurred 7.75-8.05, then slide 2 by scroll at 8.85-9.3 */
   const oIn = easeOut(lin(T, 7.7, 8.1));
@@ -224,8 +227,8 @@ function glide(to) {
 const openMenu = v => { menu.hidden = !v; dot.setAttribute('aria-expanded', v); };
 dot.onclick = e => { e.stopPropagation(); openMenu(menu.hidden); };
 addEventListener('click', e => {
-  const a = e.target.closest('#site a[data-t]');
-  if (a) { e.preventDefault(); glide(warp(+a.dataset.t, 1, 0) * (document.documentElement.scrollHeight - innerHeight)); }
+  const a = e.target.closest('#site a:is([data-t],[data-to])');
+  if (a) { e.preventDefault(); glide(a.dataset.to ? $(a.dataset.to).getBoundingClientRect().top + scrollY - 63 : warp(+a.dataset.t, 1, 0) * reel()); }
   if (!menu.hidden) openMenu(false);
 });
 addEventListener('keydown', e => { if (e.key === 'Escape') openMenu(false); });
