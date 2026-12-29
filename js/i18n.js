@@ -20,8 +20,8 @@ function translatePage() {
 }
 const WORDS = {
   "النت بطيء شوية. لحظة كمان...": "The connection is slow. One more moment...",
-  "بقى فيه شات بينك وبين كل متدرب. افتحه من تبويب الشات، أو من ملف المتدرب.": "You can now chat with each trainee. Open it from the Chat tab or from the trainee's file.",
-  "بقى فيه شات بينك وبين الكابتن. افتح تبويب الشات واسأله عن أي حاجة.": "You can now chat with your coach. Open the Chat tab and ask anything.",
+  "بقى فيه شات بأصوات بينك وبين كل متدرب، وشكل جديد للقوايم وشاشة التحميل.": "You can now chat with each trainee, with message sounds. The menus and loading screen have a new look too.",
+  "بقى فيه شات بأصوات بينك وبين الكابتن، وشكل جديد للقوايم. افتح تبويب الشات واسأله عن أي حاجة.": "You can now chat with your coach, with message sounds, and the menus have a new look. Open the Chat tab and ask anything.",
   "هنبلغك لما متدرب يسجل أو يبعت تقرير أو رسالة.": "We will tell you when a trainee signs up, or sends a report or a message.",
   "هنبلغك لما الكابتن يكلمك أو برنامجك يجهز أو يتعدل.": "We will tell you when your coach writes to you, or your program is ready or changed.",
   "الشات": "Chat",
