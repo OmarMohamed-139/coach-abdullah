@@ -23,19 +23,21 @@ const supabase = (() => {
       trainees: [{ ...person('sample-mona', 'منى (مثال)', '01000000004', 26, 71, 168, 'تخسيس', 3, '', 'ضغط، وباخد علاج يومي', 'both'), accepted_at: null }, person('sample-youssef', 'يوسف (مثال)', '01000000003', 22, 61, 181, 'زيادة وزن', 5, '', '', 'gym'), person('sample-sara', 'سارة (مثال)', '01000000002', 31, 64, 165, 'لياقة عامة', 3, '', 'حساسية صدر، ومعايا البخاخة', 'both'), person(ME, 'كريم (مثال)', '01000000001', 27, 92, 178, 'تخسيس', 4, 'خشونة بسيطة في الركبة اليمين', '', 'follow')].map(t => t.id === ME ? { ...t, sex: 'm', activity: 1.55 } : t),
       programs: [{ trainee_id: ME, days: { [wd(0)]: chest, [wd(-1)]: back, [wd(2)]: legs, [wd(4)]: abs }, meals: food, notes: 'لو حسيت بوجع في الركبة وقف التمرين وكلمني.', kcal: 2300 }, { trainee_id: 'sample-sara', days: { [wd(0)]: abs, [wd(2)]: back, [wd(4)]: legs }, meals: food, notes: 'خلي البخاخة معاكي في التمرين.' }],
       logs: [sent(ME, 1, back, 2, ['55', '45'], [ok, ['other', 'كشري علبة وسط'], ok], { feel: 'صعب', pain: 'شد خفيف في الكتف الشمال', note: 'سبت آخر تمرين عشان الوقت.' }), sent(ME, 2, rest, 0, [], [ok, ok, ok], { moreEx: 'مشي نص ساعة' }), sent(ME, 3, legs, 3, ['60', '120', '40'], [ok, ok, ['skip']], { feel: 'مناسب' }), sent('sample-sara', 0, abs, 3, ['8', '5'], [ok, ok, ok], { feel: 'سهل', moreFood: 'قهوة بسكر' })],
+      messages: [['ركبتي بتوجعني شوية في السكوات، أعمل إيه؟', false, 95, 1], ['قلل الوزن النهارده وانزل لحد 90 درجة بس. لو الوجع زاد وقف وابعتلي.', true, 80, 1], ['تمام يا كابتن، هجرب وأقولك.', false, 12, 0]].map(([body, from_coach, min, read], i) => ({ id: 'g' + i, trainee_id: ME, from_coach, body, created_at: new Date(Date.now() - min * 6e4).toISOString(), read_at: read ? new Date().toISOString() : null })),
       replies: [{ trainee_id: ME, date: day(2), reply: 'ممتاز، كمل على كده.', seen_at: new Date().toISOString() }, { trainee_id: ME, date: day(3), reply: 'أوزانك بتتحسن. متنساش العشا.', seen_at: new Date().toISOString() }], files: {} };
   }
   const read = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
-  let D = read(); if (!D || D.made !== day(0) || !D.trainees.some(t => t.accepted_at)) { D = sample(); }
+  let D = read(); if (!D || D.made !== day(0) || !D.trainees.some(t => t.accepted_at) || !D.messages) { D = sample(); }
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); return null; } catch (e) { return e; } };
   keep();
   window.resetPreview = () => { D = sample(); keep(); location.reload(); };
-  const copy = v => JSON.parse(JSON.stringify(v)), same = (t, a, b) => t === 'trainees' ? a.id === b.id : a.trainee_id === b.trainee_id && a.date === b.date;
+  const copy = v => JSON.parse(JSON.stringify(v)), same = (t, a, b) => t === 'trainees' || t === 'messages' ? a.id === b.id : a.trainee_id === b.trainee_id && a.date === b.date;
   /* answers the same calls the real database client answers */
   function from(t) {
     const tests = []; let act = () => D[t].filter(r => tests.every(f => f(r))), cut = r => r;
     const q = { select: () => q, order: () => q, eq: (k, v) => (tests.push(r => r[k] === v), q), gte: (k, v) => (tests.push(r => r[k] >= v), q), range: (a, b) => (cut = r => r.slice(a, b + 1), q),
       upsert: v => (act = () => [].concat(v).map(n => { let r = D[t].find(x => same(t, x, n)); if (!r) D[t].push(r = t === 'logs' ? { draft: {}, sent: null, sent_at: null } : t === 'replies' ? { reply: '', seen_at: null } : {}); Object.assign(r, copy(n)); if (n.sent) r.sent_at = new Date().toISOString(); return r; }), q),
+      insert: v => (act = () => { const r = { created_at: new Date().toISOString(), read_at: null, ...copy(v) }; D.messages.push(r); return [r]; }, q),
       update: v => { const all = act; act = () => all().map(r => Object.assign(r, copy(v))); return q; },
       then: (ok, no) => Promise.resolve().then(() => { const before = JSON.stringify(D), data = copy(cut(act())); let error = null; if (JSON.stringify(D) !== before && (error = keep())) D = JSON.parse(before); return { data, error }; }).then(ok, no) };
     return q;
@@ -43,7 +45,7 @@ const supabase = (() => {
   const fail = code => ({ data: null, error: { context: { json: async () => ({ error: code }) } } });
   async function accounts(b) {
     const taken = D.trainees.some(t => t.phone === b.phone && t.id !== b.id);
-    if (b.action === 'remove') { D.trainees = D.trainees.filter(t => t.id !== b.id); for (const t of ['programs', 'logs', 'replies']) D[t] = D[t].filter(r => r.trainee_id !== b.id); }
+    if (b.action === 'remove') { D.trainees = D.trainees.filter(t => t.id !== b.id); for (const t of ['programs', 'logs', 'replies', 'messages']) D[t] = D[t].filter(r => r.trainee_id !== b.id); }
     else if (taken) return fail('phone_taken');
     else if (b.action === 'add') { const { action, password, ...row } = b; row.id = 'sample-' + Date.now(); row.created_at = new Date().toISOString(); D.trainees.push(row); keep(); return { data: { id: row.id }, error: null }; }
     else if (b.action === 'credentials') D.trainees.find(t => t.id === b.id).phone = b.phone;
@@ -56,7 +58,7 @@ const supabase = (() => {
   const channel = { on: (_e, f, cb) => { heard[f.table] = cb; return channel; }, subscribe: () => channel };
   const box = { upload: async (p, blob) => { D.files[p] = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(blob); }); const error = keep(); if (error) delete D.files[p]; return { error }; },
     createSignedUrl: async () => ({ data: { signedUrl: location.href }, error: null }), createSignedUrls: async ps => ({ data: ps.map(p => ({ path: p, signedUrl: D.files[p] })) }), remove: async ps => { ps.forEach(p => delete D.files[p]); keep(); return {}; } };
-  return { createClient: () => ({ from, channel: () => channel, storage: { from: () => box }, rpc: async (n, a) => { if (n === 'accept_trainee') { const t = D.trainees.find(x => x.id === a.p_id); t.accepted_at = new Date().toISOString(); keep(); return { data: t.accepted_at, error: null }; } return { data: n === 'is_coach' ? coach() : n === 'coach_whatsapp' ? 'sample' : null, error: null }; }, functions: { invoke: (n, { body }) => accounts(body) },
+  return { createClient: () => ({ from, channel: () => channel, storage: { from: () => box }, rpc: async (n, a) => { if (n === 'accept_trainee') { const t = D.trainees.find(x => x.id === a.p_id); t.accepted_at = new Date().toISOString(); keep(); return { data: t.accepted_at, error: null }; } if (n === 'read_messages') { D.messages.forEach(m => { if (m.trainee_id === a.p_trainee && m.from_coach !== coach()) m.read_at ||= new Date().toISOString(); }); keep(); return { error: null }; } return { data: n === 'is_coach' ? coach() : n === 'coach_whatsapp' ? 'sample' : null, error: null }; }, functions: { invoke: (n, { body }) => accounts(body) },
     auth: { getSession: async () => ({ data: { session: { user: { id: coach() ? 'sample-coach' : ME } } }, error: null }), signOut: async () => ({}), updateUser: async () => ({ error: null }) } }) };
 })();
 

@@ -251,3 +251,18 @@
 #app .tabs:empty{display:none}
 #app #cal{margin-top:20px}#app #cal>.muted{margin-top:12px}#app .cal{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0 6px}#app .cal div{flex:1 1 170px;padding:14px 16px;border:1px solid var(--line);border-radius:12px}#app .cal dt{color:var(--soft);font-size:15px}#app .cal dd{margin:0;font-size:24px;font-weight:700}#app .cal .main{border-color:var(--apricot)}#app .cal .main dd{color:var(--apricot)}
 #app .warn{color:#ffb4a0;margin-top:10px}#app #cal form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-top:16px}#app #cal form .f{flex:0 1 260px}
+/* ---------- chat ---------- */
+#app .chat{display:flex;flex-direction:column;padding:0;overflow:hidden}
+#app .chat h2{padding:16px 20px;font-size:22px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#app .msgs{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:16px 20px;display:flex;flex-direction:column;gap:8px}
+#app .msgs>:first-child{margin-top:auto}#app .msgs .none{margin:auto;text-align:center;max-width:32ch}
+#app .when{align-self:center;color:var(--soft);font-size:14px;padding:8px 0 2px}
+#app .msg{align-self:flex-start;max-width:min(78%,560px);display:grid;gap:2px}#app .msg.mine{align-self:flex-end}
+#app .msg p{padding:10px 14px;border-radius:16px;border-end-start-radius:4px;background:rgba(255,255,255,.08);white-space:pre-wrap;overflow-wrap:anywhere;unicode-bidi:plaintext;text-align:start;line-height:1.6}
+#app .msg.mine p{background:var(--apricot);color:#2a1406;border-radius:16px;border-end-end-radius:4px}
+#app .msg small{color:var(--soft);font-size:13px;padding:0 4px}#app .msg.mine small{text-align:end}#app .msg small .b{color:#ffb4a0;font-size:14px;min-height:36px;padding:0}
+#app .chat form{display:flex;align-items:flex-end;gap:10px;padding:12px;border-top:1px solid var(--line)}#app .chat textarea{flex:1;min-width:0;min-height:46px;height:46px;resize:none;margin:0}
+#app .person[href]{text-decoration:none;color:inherit}#app .chatlist small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;unicode-bidi:plaintext}
+.kb #app:has(.chat) .tabs,.kb #app:has(.chat) .alerts,.kb #app:has(.chat) .back{display:none}
+@media (max-width:900px){#app main:has(.chat){padding-top:14px}}
+@media (max-width:420px){#app .tabs a{font-size:14.5px;gap:5px;white-space:nowrap;padding:0 4px}}

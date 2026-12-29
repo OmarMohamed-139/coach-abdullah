@@ -11,7 +11,7 @@ function people() {
   return l.map(t => `<button class="person" data-a="open" data-v="${t.id}" aria-current="${t.id === lastId}"><b>${esc(t.name)}</b>${badge(t)}<small>${_(esc(t.goal))}${t.injuries || t.illness ? _(' · فيه ملاحظات صحية') : ''}</small></button>`).join('')
     || `<p class="muted" style="padding:12px">${db.trainees.length ? _('مفيش متدرب بالاسم ده.') : _('لسه مفيش متدربين. أول واحد يملا الاستمارة هيظهر هنا.')}</p>`;
 }
-const coachBar = cur => bar([['#coach', _('المتابعة'), unseen().length + reqs().length], ['#trainees', _('المتدربين')]], cur, `<div class="who"><i class="av"></i><span>${_('كابتن عبدالله')}</span></div><button class="b" data-a="out">${_('خروج')}</button>`);
+const coachBar = cur => bar([['#coach', _('المتابعة'), unseen().length + reqs().length], ['#trainees', _('المتدربين')], ['#chats', _('الشات'), allNew()]], cur, `<div class="who"><i class="av"></i><span>${_('كابتن عبدالله')}</span></div><button class="b" data-a="out">${_('خروج')}</button>`);
 
 /* follow-up: what needs the coach now */
 function follow(id) {
@@ -67,7 +67,7 @@ function detail(t, tab) {
   if (!isIn(t)) return `<a class="b t back" href="#trainees">${_('كل المتدربين')}</a><div class="dh"><div><h2 style="font-size:30px">${esc(t.name)}</h2><span class="saved">${_('طلب اشتراك مستني موافقتك. لحد ما تقبله مش هيقدر يستخدم صفحته.')}</span></div>${decide(t)}</div>${body}`;
   return `<a class="b t back" href="#trainees">${_('كل المتدربين')}</a>
   <div class="dh"><div><h2 style="font-size:30px">${esc(t.name)}</h2><span class="saved" id="saved" role="status">${_('{0} · {1} سنة · {2} كجم · {3} سم', _(esc(t.goal)), esc(t.age), esc(t.weight), esc(t.height))}</span></div>
-    ${hasProg(t) || rs.length ? `<button class="b" data-a="pdf" data-id="${t.id}" data-v="${tab}">${_('حمّل PDF')}</button>` : ''}<a class="b" href="#view/${t.id}">${_('شوف صفحة المتدرب')}</a><button class="b" data-a="del">${_('حذف')}</button></div>
+    ${hasProg(t) || rs.length ? `<button class="b" data-a="pdf" data-id="${t.id}" data-v="${tab}">${_('حمّل PDF')}</button>` : ''}<a class="b" href="#chats/${t.id}">${_('الشات')}</a><a class="b" href="#view/${t.id}">${_('شوف صفحة المتدرب')}</a><button class="b" data-a="del">${_('حذف')}</button></div>
   <nav class="sub" aria-label="${_('ملف المتدرب')}">${[['log', _('التقارير')], ['plan', _('البرنامج')], ['info', _('الاستمارة')]].map(([k, l]) => `<a href="#trainees/${t.id}/${k}" ${k === tab ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</nav>${body}`;
 }
 function train(t) {

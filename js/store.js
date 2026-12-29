@@ -66,13 +66,19 @@ const arr = v => (Array.isArray(v) ? v : []).filter(x => x && typeof x === 'obje
 const text = v => typeof v === 'string' ? v : '';
 const cleanDraft = d => ({ ex: obj(d.ex), meals: obj(d.meals), pics: obj(d.pics), moreEx: text(d.moreEx), moreFood: text(d.moreFood), feel: text(d.feel), pain: text(d.pain), note: text(d.note) });
 const put = {
-  trainees(r) { const t = find(r.id), row = { ...r, plan: r.plan || '' }; if (t) Object.assign(t, row); else db.trainees.unshift({ program: emptyProg(), log: {}, ...row }); },
+  trainees(r) { const t = find(r.id), row = { ...r, plan: r.plan || '' }; if (t) Object.assign(t, row); else db.trainees.unshift({ program: emptyProg(), log: {}, chat: [], ...row }); },
   programs(r) { const t = find(r.trainee_id); if (!t) return; const days = {}; for (const [d, x] of Object.entries(obj(r.days))) if (x) days[d] = { title: text(x.title), ex: arr(x.ex) };
     t.program = { days, meals: arr(r.meals).map(m => ({ ...m, f: text(m.f), t: text(m.t) })), notes: r.notes, kcal: r.kcal || null }; },
   logs(r) { const t = find(r.trainee_id); if (!t) return; const l = t.log[r.date] || {}, plan = obj(r.sent?.plan);
     t.log[r.date] = { ...l, ...cleanDraft(obj(r.draft)), sent: r.sent ? { ...cleanDraft(r.sent), plan: { title: text(plan.title), ex: arr(plan.ex), meals: arr(plan.meals) }, at: r.sent_at } : undefined }; mark(t.log[r.date]); },
   replies(r) { const t = find(r.trainee_id); if (!t) return; const l = t.log[r.date] ||= blank(); l.reply = r.reply; l.seenAt = r.seen_at; mark(l); }
 };
+/* a chat message: added in its place, or updated when it is read */
+function putMsg(r) {
+  const c = find(r.trainee_id)?.chat; if (!c) return;
+  const old = c.find(m => m.id === r.id); if (old) return Object.assign(old, r, { read_at: r.read_at || old.read_at });
+  c.push(r); c.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+}
 /* what is on screen, as text: used to tell whether anything really changed */
 const look = () => canon(db.trainees.map(t => ({ ...t, log: Object.fromEntries(Object.entries(t.log).map(([d, { seenAt, ...l }]) => [d, l])) })));
 /* a report is new until the coach opens it, and new again if it is sent again */
@@ -84,6 +90,7 @@ async function rows(query) { // the server returns at most 1000 rows per request
   for (let i = 0; ; i += 1000) { const { data, error } = await query().range(i, i + 999); if (error) throw error; all.push(...data); if (data.length < 1000) return all; }
 }
 const COACH_DAYS = 60;       // how far back the coach's page loads reports
+const CHAT_DAYS = 180;       // and chat messages
 async function load() {
   const { data: { session: s }, error } = await sb.auth.getSession();
   if (error) throw error;
@@ -93,11 +100,13 @@ async function load() {
   const role = who.data ? 'coach' : ts.some(t => t.id === s.user.id) ? 'trainee' : '';
   if (!role) { await sb.auth.signOut({ scope: 'local' }); session = {}; db = { trainees: [] }; return hint(''); }
   const since = role === 'coach' ? ago(COACH_DAYS) : '2000-01-01';
-  const [ps, ls, rs] = await Promise.all([rows(() => sb.from('programs').select('*').order('trainee_id')),
+  const chatFrom = role === 'coach' ? ago(CHAT_DAYS) : '2000-01-01';
+  const [ps, ls, rs, ms] = await Promise.all([rows(() => sb.from('programs').select('*').order('trainee_id')),
     rows(() => sb.from('logs').select('*').gte('date', since).order('date').order('trainee_id')),
-    rows(() => sb.from('replies').select('*').gte('date', since).order('date').order('trainee_id'))]);
+    rows(() => sb.from('replies').select('*').gte('date', since).order('date').order('trainee_id')),
+    rows(() => sb.from('messages').select('*').gte('created_at', chatFrom).order('created_at').order('id'))]);
   session = { role, id: s.user.id }; db = { trainees: [] };
-  ts.forEach(put.trainees); ps.forEach(put.programs); ls.forEach(put.logs); rs.forEach(put.replies);
+  ts.forEach(put.trainees); ps.forEach(put.programs); ls.forEach(put.logs); rs.forEach(put.replies); ms.forEach(putMsg);
   if (role === 'trainee') session.whatsapp = (await sb.rpc('coach_whatsapp')).data || '';
   hint(role); await signPics();
 }
@@ -187,6 +196,7 @@ function live(changed) {
   };
   const ch = sb.channel('site');
   Object.keys(put).forEach(table => ch.on('postgres_changes', { event: '*', schema: 'public', table }, p => { const r = p.eventType === 'DELETE' ? p.old : p.new; if (r && (r.id || r.trainee_id)) pull(table, r); }));
+  ch.on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, p => { if (p.new?.id) window.onMessage?.(p.new); });
   ch.subscribe();
   /* phones cut the connection while asleep: read everything again on return */
   let hid = 0;

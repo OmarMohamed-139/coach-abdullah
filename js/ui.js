@@ -12,8 +12,8 @@ const LOGO = '<a class="logo" href="index.html">Coach<span>Abdullah</span></a>';
    Each file registers its screens in `pages`. The part after # picks the
    screen, e.g. coach.html#trainees/ID/plan */
 const pages = {};
-const FILE = { login: 'login.html', join: 'join.html', coach: 'coach.html', trainees: 'coach.html', add: 'coach.html', view: 'coach.html', me: 'trainee.html' };
-if (window.PREVIEW) Object.assign(FILE, { login: 'index.html', coach: 'preview-coach.html', trainees: 'preview-coach.html', add: 'preview-coach.html', view: 'preview-coach.html', me: 'preview-trainee.html' });
+const FILE = { login: 'login.html', join: 'join.html', coach: 'coach.html', trainees: 'coach.html', chats: 'coach.html', add: 'coach.html', view: 'coach.html', me: 'trainee.html' };
+if (window.PREVIEW) Object.assign(FILE, { login: 'index.html', coach: 'preview-coach.html', trainees: 'preview-coach.html', chats: 'preview-coach.html', add: 'preview-coach.html', view: 'preview-coach.html', me: 'preview-trainee.html' });
 const HOME = document.body.dataset.page;
 async function go(h, replace) {
   const file = FILE[h.slice(1).split('/')[0]];
@@ -98,7 +98,8 @@ const typing = () => app.contains(document.activeElement) && document.activeElem
 /* something changed on another phone: redraw, but never under someone's fingers */
 function changed() {
   if (session.role === 'trainee' && !find(session.id)) return signOut().then(() => go('#login'));
-  if (!/^#(me|view|coach|trainees)/.test(location.hash)) return;
+  if (app.querySelector('.chat')) { drawChat(); return chatRead(); }   // the open chat redraws only its messages
+  if (!/^#(me|view|coach|trainees|chats)/.test(location.hash)) return;
   /* a window is open (QR code, PDF): keep it, and redraw once it closes */
   const open = app.querySelector('dialog[open]'); if (open) return open.addEventListener('close', () => again(), { once: true });
   if (!typing()) return again();

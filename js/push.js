@@ -9,13 +9,13 @@ let pushKey = '';   // the site's public key; empty until the database side is r
 let pushOn = PUSH_OK && Notification.permission === 'granted';
 
 /* what is new: shown once on each phone, to people who were here before the update */
-const NEWS = { id: '2026-12-26', since: '2026-12-26T21:40:00Z' };
+const NEWS = { id: '2026-12-29', since: '2026-12-29T00:20:00Z' };
 function newsCard() {
   let seen = ''; try { seen = localStorage.getItem('coach-abdullah-news'); } catch { return ''; }
   const coach = session.role === 'coach', t = find(session.id);
   if (seen === NEWS.id || (!coach && (!t || !isIn(t) || new Date(t.created_at) > new Date(NEWS.since)))) return '';
-  return `<section class="alerts news"><div><b>${_('التطبيق اتحدث')}</b><p>${coach ? _('أي استمارة جديدة بقت تستنى موافقتك هنا. وفي ملف كل متدرب، تبويب البرنامج، تقدر تحسب سعراته وتحددله هدف.')
-    : _('تحت في صفحة النهارده هتلاقي حاسبة السعرات، وتقدر تبعت صورك للكابتن على واتساب وتكتب الأمراض اللي عندك.')}</p></div><div class="acts"><button class="b p" type="button" data-a="newsok">${_('تمام')}</button></div></section>`;
+  return `<section class="alerts news"><div><b>${_('التطبيق اتحدث')}</b><p>${coach ? _('بقى فيه شات بينك وبين كل متدرب. افتحه من تبويب الشات، أو من ملف المتدرب.')
+    : _('بقى فيه شات بينك وبين الكابتن. افتح تبويب الشات واسأله عن أي حاجة.')}</p></div><div class="acts"><button class="b p" type="button" data-a="newsok">${_('تمام')}</button></div></section>`;
 }
 /* the card under the header; hidden once notifications work, or for a week after "Not now" */
 function pushCard() {
@@ -27,7 +27,7 @@ function pushCard() {
   if (pushOn || (!PUSH_OK && !iphone) || Date.now() < later) return '';
   const blocked = PUSH_OK && Notification.permission === 'denied', coach = session.role === 'coach';
   return `<section class="alerts"><div><b>${_('شغّل الإشعارات')}</b><p>${iphone ? _('على iPhone نزّل التطبيق الأول، وافتحه من الأيقونة، وشغّل الإشعارات من هنا.') : blocked ? _('الإشعارات مقفولة للموقع ده. افتحها من إعدادات المتصفح، وبعدها حدّث الصفحة.')
-    : coach ? _('هنبلغك لما متدرب يسجل أو يبعت تقرير.') : _('هنبلغك لما الكابتن يرد عليك أو برنامجك يجهز أو يتعدل.')}</p></div>
+    : coach ? _('هنبلغك لما متدرب يسجل أو يبعت تقرير أو رسالة.') : _('هنبلغك لما الكابتن يكلمك أو برنامجك يجهز أو يتعدل.')}</p></div>
     <div class="acts">${iphone ? `<button class="b p install" type="button" data-install>${_('نزّل التطبيق')}</button>` : blocked ? '' : `<button class="b p" type="button" data-a="pushon">${_('شغّلها')}</button>`}<button class="b" type="button" data-a="pushlater">${_('مش دلوقتي')}</button></div></section>`;
 }
 

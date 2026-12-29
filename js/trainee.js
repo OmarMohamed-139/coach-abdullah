@@ -3,19 +3,20 @@
    coach.html also loads this file for "see the trainee's page".
    ===================================================================== */
 let meDay = null, back = 0;
-const meTabs = b => [[b, _('النهارده')], [b + '/plan', _('برنامجي')], [b + '/log', _('تقاريري')]];
+const meTabs = (b, pv) => [[b, _('النهارده')], [b + '/plan', _('برنامجي')], [b + '/log', _('تقاريري')], ...(pv ? [] : [[b + '/chat', _('الشات'), allNew()]])];
 function me(tab) { trainee(find(ses.get().id), tab, false); }
 function view(id, tab) { trainee(find(id), tab, true); }
 const lastW = (t, n, date) => { for (const d of reports(t)) if (d < date) { const s = t.log[d].sent, e = s.plan.ex.find(x => x.n === n && s.ex[x.id]?.w); if (e) return s.ex[e.id].w; } return ''; };
 function trainee(t, tab, pv) {
-  const base = pv ? '#view/' + t.id : '#me', cur = tab === 'plan' || tab === 'log' ? tab : '';
+  const base = pv ? '#view/' + t.id : '#me', cur = tab === 'plan' || tab === 'log' || (tab === 'chat' && !pv) ? tab : '';
   document.title = _('صفحتي | كابتن عبدالله');
   if (!pv && !isIn(t)) return app.innerHTML = `${bar([], '', `<a class="b" href="#edit">${_('بياناتي')}</a><button class="b" data-a="out">${_('خروج')}</button>`)}
     <main class="wrap"><div class="hi"><div><h1>${_('طلبك وصل يا {0}', esc(t.name))}</h1><p class="muted" style="font-size:18px;margin-top:8px">${_('كابتن عبدالله هيراجع استمارتك. أول ما يقبلها، صفحتك هتفتح هنا لوحدها.')}</p>
       <button class="b install" type="button" data-install>${_('نزّل التطبيق')}</button></div><div class="pic" role="img" aria-label="${_('صورة كابتن عبدالله')}">${_('كابتن عبدالله صلاح بهيج')}</div></div></main>`;
   app.innerHTML = `${pv ? `<div class="prev">${_('دي الصفحة زي ما {0} شايفها.', esc(t.name))} <a href="#trainees/${t.id}">${_('ارجع للوحة الكابتن')}</a></div>` : ''}
-    ${bar(meTabs(base), base + (cur && '/' + cur), pv ? '' : `<a class="b" href="#edit">${_('بياناتي')}</a><button class="b" data-a="out">${_('خروج')}</button>`)}
-    <main class="wrap">${cur === 'plan' ? myPlan(t) : cur === 'log' ? myLog(t) : today(t, pv)}</main>`;
+    ${bar(meTabs(base, pv), base + (cur && '/' + cur), pv ? '' : `<a class="b" href="#edit">${_('بياناتي')}</a><button class="b" data-a="out">${_('خروج')}</button>`)}
+    <main class="wrap">${cur === 'plan' ? myPlan(t) : cur === 'log' ? myLog(t) : cur === 'chat' ? chatBox(t) : today(t, pv)}</main>`;
+  if (cur === 'chat') chatShown();
 }
 function today(t, pv) {
   const d = ago(back), p = planOf(t, d), l = getLog(t, d), dn = p.ex.filter(e => l.ex[e.id]?.done).length, mn = p.meals.filter(m => l.meals[m.id]?.st).length;
