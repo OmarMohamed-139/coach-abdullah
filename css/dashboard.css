@@ -61,11 +61,11 @@
 #app .cols{display:grid;grid-template-columns:320px minmax(0,1fr);gap:26px;align-items:start}
 #app .list{position:sticky;top:20px;max-height:calc(100vh - 40px);display:flex;flex-direction:column;gap:12px}
 #app .people{overflow:auto;display:grid;gap:4px;margin:0 -10px;padding:2px}
-#app .person{display:grid;grid-template-columns:1fr auto;gap:0 10px;text-align:start;padding:11px 12px;border-radius:12px;border:1px solid transparent;background:none;cursor:pointer;width:100%}
+#app .person{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 12px;text-align:start;padding:11px 12px;border-radius:12px;border:1px solid transparent;background:none;cursor:pointer;width:100%}
 #app .person:hover{background:rgba(232,180,138,.08)}
 #app .person[aria-current=true]{background:rgba(232,180,138,.16);border-color:var(--line)}
 #app .person b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#app .person small{font-size:14px;color:var(--soft);grid-column:1/-1}
+#app .person small{font-size:14px;color:var(--soft);grid-column:2/-1}
 #app .tag{font-size:13px;font-weight:500;padding:1px 10px;border-radius:999px;border:1px solid var(--line);color:var(--apricot);white-space:nowrap;align-self:center}
 #app .tag.new{background:var(--apricot);color:#2a1406;border-color:var(--apricot)}
 #app .detail{display:grid;gap:20px;min-width:0}
@@ -205,13 +205,13 @@
   #app .bar{gap:10px}#app .bar .end{margin-inline-start:auto}
   #app .tabs{position:fixed;inset:auto 0 0;margin:0;background:#2b1307;border-top:1px solid var(--line);padding:7px 12px calc(7px + env(safe-area-inset-bottom));z-index:30}
   #app .tabs a{flex:1;padding:0 6px}
-  #app .wrap{padding-bottom:120px}#app .toast{bottom:78px}
+  #app .wrap{padding-bottom:120px}#app .toast{bottom:92px}
   #app .hi{grid-template-columns:minmax(0,1fr)}#app .hi .pic{height:260px}
   #app .two,#app .send{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:560px){#app .strip{gap:4px}#app .strip b{font-size:12.5px}#app .strip small{font-size:12px}#app .strip span{padding-inline:0}#app .act{padding-inline-start:0}#app .sub{justify-content:space-between;gap:10px}}
 #app .b:disabled{opacity:.55;cursor:default}@media (max-width:560px){#app .strip b{font-size:11px}#app .strip small{font-size:11px}}
-#app .boot{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:18px;font-size:19px;text-align:center;padding:20px}
+#app .boot{min-height:100vh;min-height:100dvh;display:grid;place-content:center;justify-items:center;gap:18px;font-size:19px;text-align:center;padding:20px}
 #app .sure{display:flex;flex-wrap:wrap;gap:10px}
 #app .b.danger{background:#ffb4a0;border-color:#ffb4a0;color:#2a1406;font-weight:600}
 #app .in[readonly]{opacity:.7}
@@ -266,4 +266,30 @@
 #app .person[href]{text-decoration:none;color:inherit}#app .chatlist small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;unicode-bidi:plaintext}
 .kb #app:has(.chat) .tabs,.kb #app:has(.chat) .alerts,.kb #app:has(.chat) .back{display:none}
 @media (max-width:900px){#app main:has(.chat){padding-top:14px}}
-@media (max-width:420px){#app .tabs a{font-size:14.5px;gap:5px;white-space:nowrap;padding:0 4px}}
+/* ---------- loading screen: the logo swings like a kettlebell and fills up ---------- */
+#app .boot{gap:0;animation:show .35s both}
+.boot .lift{position:relative;width:112px;height:112px;transform-origin:50% 8%;animation:swing 1.5s ease-in-out infinite alternate}
+.boot .lift::before,.boot .lift::after{content:"";position:absolute;inset:0;background:url(../assets/mark.svg) center/contain no-repeat}
+.boot .lift::before{opacity:.2}.boot .lift::after{animation:fill 3s cubic-bezier(.65,0,.35,1) infinite}
+#app .boot strong{direction:ltr;margin-top:26px;font:800 25px/.95 "Montserrat",sans-serif;text-transform:uppercase;letter-spacing:-.01em}.boot strong span{display:block;color:var(--apricot)}
+#app .boot .lift~p{margin-top:20px;min-height:1.65em;font-size:16px;color:var(--soft)}
+#app .boot>p+.b{margin-top:18px}
+#app.shown main{animation:show .4s both}
+@keyframes show{from{opacity:0}}
+@keyframes swing{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+@keyframes fill{0%{clip-path:inset(100% 0 0)}50%,62%{clip-path:inset(0)}100%{clip-path:inset(0 0 100%)}}
+@media (prefers-reduced-motion:reduce){#app .boot,#app.shown main,.boot .lift,.boot .lift::after{animation:none}}
+/* ---------- tabs with icons, and people with their first letter ---------- */
+#app .tabs a{position:relative;transition:color .2s}#app .tabs svg{width:21px;height:21px;flex:none}
+#app .tabs a[aria-current] svg{color:var(--apricot)}
+#app .ava{grid-row:1/3;align-self:center;flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#5a2f16;color:var(--apricot);font-size:19px;font-weight:600;line-height:1}
+#app .person[aria-current=true] .ava{background:var(--apricot);color:#2a1406}
+#app .row .ava+span{flex:1;min-width:0}
+@media (max-width:900px){
+  #app .tabs{gap:0;padding:8px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(10,5,2,.45)}
+  #app .tabs a{flex:1 1 0;min-width:0;flex-direction:column;gap:3px;min-height:54px;padding:0;border-radius:14px;font-size:13.5px;line-height:1.4;white-space:nowrap}
+  #app .tabs svg{box-sizing:content-box;width:24px;height:24px;padding:3px 15px;border-radius:99px;transition:background .25s,color .25s}
+  #app .tabs a[aria-current]{background:none;font-weight:600}#app .tabs a[aria-current] svg{background:var(--apricot);color:#2a1406}
+  #app .tabs i{position:absolute;top:-3px;inset-inline-start:calc(50% + 10px);min-width:20px;height:20px;line-height:20px;padding:0 5px;font-size:12px;box-shadow:0 0 0 2px #2b1307}
+  #app .people{gap:0}#app .people .person{padding-block:13px;border-radius:14px}
+}

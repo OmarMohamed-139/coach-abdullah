@@ -19,6 +19,7 @@ function translatePage() {
   document.querySelectorAll('[data-ar-label]').forEach(e => { e.setAttribute('aria-label', e.dataset.arLabel); });
 }
 const WORDS = {
+  "النت بطيء شوية. لحظة كمان...": "The connection is slow. One more moment...",
   "بقى فيه شات بينك وبين كل متدرب. افتحه من تبويب الشات، أو من ملف المتدرب.": "You can now chat with each trainee. Open it from the Chat tab or from the trainee's file.",
   "بقى فيه شات بينك وبين الكابتن. افتح تبويب الشات واسأله عن أي حاجة.": "You can now chat with your coach. Open the Chat tab and ask anything.",
   "هنبلغك لما متدرب يسجل أو يبعت تقرير أو رسالة.": "We will tell you when a trainee signs up, or sends a report or a message.",

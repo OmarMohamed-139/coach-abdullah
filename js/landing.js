@@ -216,6 +216,9 @@ requestAnimationFrame(tick);
 /* menu + in-page links: jump to a moment of the fly-through */
 const menu = $('menu'), dot = $('dot'), links = [...document.querySelectorAll('.links a')];
 menu.innerHTML = [...document.querySelectorAll('.links a')].map(a => a.outerHTML).join('') + document.querySelector('.nav .start').outerHTML.replace('pill line ', '') + `<a href="#" class="install" data-install>${EN ? 'Install the app' : 'نزّل التطبيق'}</a>`;
+const ICONS = ['<path d="M4 11.200 12 4.500l8 6.700V19a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19zM9.500 20.500v-6h5v6"/>', '<path d="M7 6.500v11M3.500 9v6M17 6.500v11M20.500 9v6M7 12h10"/>', '<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
+  '<circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.5-4 3.500-6.500 7.500-6.500s7 2.500 7.500 6.500"/>', '<path d="M12.600 3.500H20.500v7.900l-9 9a1.500 1.500 0 0 1-2.100 0l-5.800-5.800a1.500 1.500 0 0 1 0-2.100z"/><path d="M16.300 7.700h.01"/>', '<circle cx="12" cy="12" r="8.800"/><path d="M9.500 9.500a2.600 2.600 0 1 1 3.800 2.300c-.9.500-1.300 1-1.300 2M12 16.800h.01"/>'];
+[...menu.children].forEach((a, i) => { if (ICONS[i]) a.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[i]}</svg>${a.innerHTML}`; });
 /* glide through the film instead of jumping; any input from the user takes over */
 let gl = 0; const halt = () => { gl++; };
 ['wheel', 'touchstart', 'keydown'].forEach(n => addEventListener(n, halt, { passive: true }));

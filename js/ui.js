@@ -2,7 +2,7 @@
    SHARED by all dashboard pages: moving between pages, header, toast,
    and the report card that both the coach and the trainee see.
    ===================================================================== */
-const app = document.getElementById('app');
+const app = document.getElementById('app'), BOOT = app.innerHTML;   // BOOT: the loading screen, written in each page so it shows before any script runs
 const X = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 3 10 10M13 3 3 13"/></svg>';
 const langBtn = `<button class="b lang" data-a="lang" lang="${EN ? 'ar' : 'en'}" aria-label="${EN ? _('العربية') : 'English'}">${EN ? _('ع') : 'EN'}</button>`;
 const eye = `<button class="eye" type="button" data-a="eye">${_('إظهار')}</button>`;   // shows or hides the password beside it
@@ -41,8 +41,20 @@ function again(key) {
 /* ---------- layout ---------- */
 const split = (title, main) => `<div class="split"><main class="main"><div class="top">${LOGO}${langBtn}</div>${main}</main><div class="side" role="img" aria-label="${_('كابتن عبدالله في الجيم')}"><h2>${title}</h2></div></div>`;
 
+/* icons for the tabs, picked by the last part of the address */
+const ICON = {
+  today: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 2.800V6.500M16 2.800V6.500M9 15.200l2.2 2.2 4-4.2"/>',
+  plan: '<path d="M7 6.500v11M3.5 9v6M17 6.500v11M20.5 9v6M7 12h10"/>',
+  log: '<path d="M4 20.500h16M6.5 16.500v-4M12 16.500v-9M17.5 16.500v-12"/>',
+  chat: '<path d="M20.5 11.500c0 4-3.8 7.2-8.5 7.2-1 0-2-.1-2.9-.4L4.5 20.500l1.2-3.900c-1.4-1.3-2.2-3.1-2.2-5.1 0-4 3.8-7.2 8.5-7.200s8.5 3.2 8.5 7.200Z"/>',
+  coach: '<path d="M3 12.500h4l2.5-7 4.5 13 2.5-6H21"/>',
+  trainees: '<circle cx="9" cy="8" r="3.7"/><path d="M2.5 20c.4-3.8 3-6 6.5-6s6.1 2.2 6.5 6M16 4.700a3.7 3.7 0 0 1 0 6.600M18 14.600c2 .8 3.2 2.7 3.5 5.4"/>' };
+const icon = h => { const k = h.split('/').at(-1).replace('#', ''); return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k === 'chats' ? 'chat' : k] || ICON.today}</svg>`; };
+/* a person's first letter in a circle, for the lists */
+const ava = t => `<span class="ava" aria-hidden="true">${esc([...t.name.trim()][0]?.toUpperCase() || '')}</span>`;
+
 /* shared header: tabs sit in the bar on wide screens and at the bottom on phones */
-const bar = (tabs, cur, end) => `<header class="bar">${LOGO}<nav class="tabs" aria-label="${_('أقسام اللوحة')}">${tabs.map(([h, l, n]) => `<a href="${h}" ${h === cur ? 'aria-current="page"' : ''}>${l}${n ? `<i>${n}</i>` : ''}</a>`).join('')}</nav><div class="end">${langBtn}${end}</div></header>${window.pushCard ? pushCard() : ''}`;
+const bar = (tabs, cur, end) => `<header class="bar">${LOGO}<nav class="tabs" aria-label="${_('أقسام اللوحة')}">${tabs.map(([h, l, n]) => `<a href="${h}" ${h === cur ? 'aria-current="page"' : ''}>${icon(h)}<span>${l}</span>${n ? `<i>${n}</i>` : ''}</a>`).join('')}</nav><div class="end">${langBtn}${end}</div></header>${window.pushCard ? pushCard() : ''}`;
 
 /* ---------- program and report pieces ---------- */
 const setTxt = e => [e.s && _('{0} مجموعات', esc(e.s)), e.r && `${esc(e.r)}${/^\d+$/.test(digits(e.r)) ? _(' عدة') : ''}`].filter(Boolean).join(' × ');
@@ -106,12 +118,15 @@ function changed() {
   const p = app.querySelector('.people'); if (p) p.innerHTML = people();
 }
 async function start() {
-  app.innerHTML = `<div class="boot" role="status">${_('بيحمّل...')}</div>`;
+  if (!app.querySelector('.boot .lift')) app.innerHTML = BOOT;
+  const say = t => { const p = app.querySelector('.boot .lift ~ p'); if (p) p.textContent = t; }, slow = setTimeout(() => say(_('النت بطيء شوية. لحظة كمان...')), 7000);
+  say(_('بيحمّل...'));
   try { await load(); } catch (e) {
     console.warn(e); app.innerHTML = `<div class="boot"><p>${why(e)}</p><button class="b p" type="button">${_('جرب تاني')}</button></div>`;
     return app.querySelector('.boot button').onclick = start;
-  }
-  route(); if (session.role && !start.on) { start.on = true; live(changed); window.pushSync?.(); }
+  } finally { clearTimeout(slow); }
+  route(); app.classList.add('shown'); setTimeout(() => app.classList.remove('shown'), 500);
+  if (session.role && !start.on) { start.on = true; live(changed); window.pushSync?.(); }
 }
 addEventListener('hashchange', () => { if (!app.querySelector('.boot')) route(); });
 addEventListener('DOMContentLoaded', start);

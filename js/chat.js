@@ -48,7 +48,7 @@ function chatBox(t) {
 function chatList(cur) {
   const l = db.trainees.filter(isIn), at = t => { const m = lastMsg(t); return m ? m.created_at || '9' : ''; };
   return l.sort((a, b) => at(b).localeCompare(at(a))).map(t => { const m = lastMsg(t), n = newMsgs(t);
-    return `<a class="person" href="#chats/${t.id}" ${t.id === cur ? 'aria-current="true"' : ''}><b>${esc(t.name)}</b>${n ? `<span class="tag new">${n}</span>` : m?.created_at ? `<span class="tag">${iso(new Date(m.created_at)) === iso() ? clock(m.created_at) : dateTxt(iso(new Date(m.created_at)))}</span>` : ''}<small>${m ? (mineMsg(m) ? _('إنت: ') : '') + esc(m.body.slice(0, 80)) : _('مفيش رسايل')}</small></a>`; }).join('')
+    return `<a class="person" href="#chats/${t.id}" ${t.id === cur ? 'aria-current="true"' : ''}>${ava(t)}<b>${esc(t.name)}</b>${n ? `<span class="tag new">${n}</span>` : m?.created_at ? `<span class="tag">${iso(new Date(m.created_at)) === iso() ? clock(m.created_at) : dateTxt(iso(new Date(m.created_at)))}</span>` : ''}<small>${m ? (mineMsg(m) ? _('إنت: ') : '') + esc(m.body.slice(0, 80)) : _('مفيش رسايل')}</small></a>`; }).join('')
     || `<p class="muted" style="padding:12px">${_('لما تقبل أول متدرب، هتقدر تكلمه من هنا.')}</p>`;
 }
 function chats(id) {

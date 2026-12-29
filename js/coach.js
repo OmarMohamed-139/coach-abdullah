@@ -8,7 +8,7 @@ const badge = t => !isIn(t) ? `<span class="tag new">${_('طلب جديد')}</sp
 function people() {
   const k = q.trim().toLowerCase(), l = db.trainees.filter(t => !k || t.name.toLowerCase().includes(k) || (digits(k).replace(/\D/g, '') && t.phone.includes(digits(k).replace(/\D/g, ''))));
   l.sort((a, b) => isIn(a) - isIn(b) || hasProg(a) - hasProg(b));
-  return l.map(t => `<button class="person" data-a="open" data-v="${t.id}" aria-current="${t.id === lastId}"><b>${esc(t.name)}</b>${badge(t)}<small>${_(esc(t.goal))}${t.injuries || t.illness ? _(' · فيه ملاحظات صحية') : ''}</small></button>`).join('')
+  return l.map(t => `<button class="person" data-a="open" data-v="${t.id}" aria-current="${t.id === lastId}">${ava(t)}<b>${esc(t.name)}</b>${badge(t)}<small>${_(esc(t.goal))}${t.injuries || t.illness ? _(' · فيه ملاحظات صحية') : ''}</small></button>`).join('')
     || `<p class="muted" style="padding:12px">${db.trainees.length ? _('مفيش متدرب بالاسم ده.') : _('لسه مفيش متدربين. أول واحد يملا الاستمارة هيظهر هنا.')}</p>`;
 }
 const coachBar = cur => bar([['#coach', _('المتابعة'), unseen().length + reqs().length], ['#trainees', _('المتدربين')], ['#chats', _('الشات'), allNew()]], cur, `<div class="who"><i class="av"></i><span>${_('كابتن عبدالله')}</span></div><button class="b" data-a="out">${_('خروج')}</button>`);
@@ -18,7 +18,7 @@ function follow(id) {
   if (id) return go('#trainees/' + id);
   document.title = _('المتابعة | كابتن عبدالله');
   const nw = unseen(), wait = db.trainees.filter(t => isIn(t) && !hasProg(t)), ask = reqs(), late = db.trainees.filter(t => hasProg(t) && !t.log[iso()]?.sent), read = db.trainees.filter(t => t.log[iso()]?.sent && t.log[iso()].seen);
-  const row = (t, sub, end, tab) => `<a class="row" href="#trainees/${t.id}/${tab}"><span><b>${esc(t.name)}</b><small>${sub}</small></span>${end}</a>`;
+  const row = (t, sub, end, tab) => `<a class="row" href="#trainees/${t.id}/${tab}">${ava(t)}<span><b>${esc(t.name)}</b><small>${sub}</small></span>${end}</a>`;
   app.innerHTML = `${coachBar('#coach')}<main class="wrap"><div class="titled"><h1>${_('المتابعة')}</h1><div class="acts"><button class="b" type="button" data-a="qr">${_('QR الاشتراك')}</button><button class="b install" type="button" data-install>${_('نزّل التطبيق')}</button></div></div><p class="muted" style="margin:4px 0 26px">${DAYS[new Date().getDay()]} ${new Date().getDate()}/${new Date().getMonth() + 1}</p>
     ${ask.length ? `<section class="panel asks"><h2>${_('طلبات اشتراك جديدة')}</h2><div class="rows">${ask.map(t => `<div class="ask"><a href="#trainees/${t.id}/info"><b>${esc(t.name)}</b><small>${_('{0} · {1} سنة · {2} كجم · {3} سم', _(esc(t.goal)), esc(t.age), esc(t.weight), esc(t.height))}</small>${t.plan ? `<small>${_('الاشتراك')}: ${_(PLANS[t.plan] || '')}</small>` : ''}${t.injuries ? `<em>${_('إصابات')}: ${esc(t.injuries)}</em>` : ''}${t.illness ? `<em>${_('أمراض')}: ${esc(t.illness)}</em>` : ''}</a>${decide(t)}</div>`).join('')}</div></section>` : ''}
     <div class="me"><section class="panel"><h2>${_('تقارير جديدة')}</h2><div class="rows">${nw.map(([t, d]) => { const r = t.log[d].sent; return row(t, `${dateTxt(d)} · ${repSum(r)}${r.pain ? `<em>${_('وجع: {0}', esc(r.pain))}</em>` : ''}`, `<span class="tag new">${_('جديد')}</span>`, 'log'); }).join('') || `<p class="muted">${_('شفت كل التقارير. أي تقرير جديد هيظهر هنا.')}</p>`}</div>
