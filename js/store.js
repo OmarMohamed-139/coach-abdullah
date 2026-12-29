@@ -20,8 +20,9 @@ const DAYS = [_('الأحد'), _('الاثنين'), _('الثلاثاء'), _('ا
 const SHORT = EN ? DAYS.map(d => d.slice(0, 3)) : DAYS;   // for the narrow day boxes
 const WEEK = [6, 0, 1, 2, 3, 4, 5];
 const PLANS = { core: 'باقة الأساس (Core)', pro: 'باقة التطور الشامل (Pro)', elite: 'باقة الرعاية المكثفة (Elite)', food: 'نظام غذائي', train: 'نظام تدريبي', both: 'النظامين مع بعض', follow: 'النظامين مع المتابعة', gym: 'الجيم' };
-const PRICES = { food: 300, train: 300, both: 500, follow: 800, gym: 1500 };   // EGP. Also written in index.html
-const planName = k => !PLANS[k] ? '' : _(PLANS[k]) + (PRICES[k] ? ` · ${_('{0} ج', PRICES[k])}` : '');   // the first three have no price yet
+const PRICES = { core: '750', pro: '1,800', elite: '3,000', food: '300', train: '300', both: '500', follow: '800', gym: '1,500' };   // EGP. The first three are also written in index.html
+const OLD_PLANS = ['food', 'train', 'both', 'follow', 'gym'];   // no longer offered; kept for people who signed up with them
+const planName = k => !PLANS[k] ? '' : `${_(PLANS[k])} · ${_('{0} ج', PRICES[k])}` + (OLD_PLANS.includes(k) ? '' : ` / ${k === 'core' ? _('شهر') : _('3 أشهر')}`);
 const GOALS = ['تخسيس', 'بناء عضل', 'لياقة عامة', 'زيادة وزن'];
 const cnt = (n, one, two, few, many) => n === 0 ? _('مفيش ') + few : n === 1 ? one : n === 2 ? two : n + ' ' + (n % 100 >= 3 && n % 100 <= 10 ? few : many);
 const many = (n, w) => `${n || 'No'} ${w}${n === 1 ? '' : 's'}`;

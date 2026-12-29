@@ -51,6 +51,8 @@ const WORDS = {
   "النظامين مع المتابعة": "Both plans with follow-up",
   "الجيم": "Gym",
   "{0} ج": "EGP {0}",
+  "شهر": "month",
+  "3 أشهر": "3 months",
   "قليلة: قاعد أغلب اليوم": "Low: sitting most of the day",
   "خفيفة: تمرين 1-3 أيام": "Light: training 1-3 days",
   "متوسطة: تمرين 3-5 أيام": "Medium: training 3-5 days",
