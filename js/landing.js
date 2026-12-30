@@ -41,7 +41,7 @@ makeBody($('body'), { bone: rgbOf('#E3E9FA'), muscle: rgbOf(cssVar('--brand')), 
   body = b; new IntersectionObserver(e => { seen = e[0].isIntersecting; wake(); }).observe(film);
   document.addEventListener('visibilitychange', wake); if (still) for (const n of ['scroll', 'resize']) addEventListener(n, wake, { passive: true });
   wake(); $('body').classList.add('on');
-}).catch(e => console.warn(e));                                          // without 3D the page keeps its dark background
+}).catch(e => { console.warn(e); film.classList.add('flat'); });          // no 3D on this device: a still picture instead
 
 /* ---------- menu ---------- */
 const nav = document.querySelector('.nav'), menu = $('menu'), dot = $('dot'), links = [...document.querySelectorAll('.links a')];

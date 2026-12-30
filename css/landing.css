@@ -34,6 +34,7 @@ h2{font-size:clamp(30px,3.9vw,52px);font-weight:700;line-height:1.3}h2 em,h1 em,
 [dir=ltr] .film{--glow-x:75%}
 .behind{position:absolute;inset:0}.stage{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden}
 #body{display:block;width:100%;height:100%;-webkit-mask:linear-gradient(#000 84%,transparent);mask:linear-gradient(#000 84%,transparent);opacity:0;transition:opacity .8s}#body.on{opacity:1}
+.flat .stage{background:url(../assets/body.webp) 14% 100%/auto 88% no-repeat}[dir=ltr] .flat .stage{background-position:86% 100%}.flat #body{display:none}
 .film section{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-height:100vh;min-height:100lvh;padding:110px clamp(18px,5vw,84px) 70px}
 .film h1 em,.film h2 em{color:var(--pop)}
 .hero h1{font-size:clamp(44px,6.9vw,104px);font-weight:700;line-height:1.16;letter-spacing:-.01em;max-width:11ch}.hero h1 span{display:block}[dir=ltr] .hero h1{text-transform:none;line-height:1.04;max-width:12ch}
@@ -74,7 +75,7 @@ h2{font-size:clamp(30px,3.9vw,52px);font-weight:700;line-height:1.3}h2 em,h1 em,
 .foot .big{font-family:"Montserrat","Alexandria",sans-serif;font-size:clamp(38px,6vw,84px);font-weight:700;line-height:1.25;margin:26px 0 44px}.foot .big em{color:var(--pop)}
 .cred{border-top:1px solid var(--night-line);padding-top:18px;font-size:14px;line-height:1.75;color:var(--on-night-2);text-align:start}.cred a{color:inherit}
 
-@media (max-width:1180px) and (min-width:981px){.nav .start{display:none}.links{gap:16px}.links a{font-size:15.5px}}
+@media (max-width:1180px) and (min-width:981px){.hero p{max-width:40ch}.flat .stage{background-position:5% 100%}[dir=ltr] .flat .stage{background-position:95% 100%}.nav .start{display:none}.links{gap:16px}.links a{font-size:15.5px}}
 @media (max-width:980px){
   .links{display:none}.burger{display:block}.navr{gap:4px}.nav{padding-inline-end:8px;height:66px}.menu{top:70px}.nav .pill{min-height:42px;padding:0 17px}
   .film section{padding-inline:18px}.hero{justify-content:flex-end!important;padding-bottom:42px!important}
@@ -84,5 +85,6 @@ h2{font-size:clamp(30px,3.9vw,52px);font-weight:700;line-height:1.3}h2 em,h1 em,
   .about,.lib,#faq{grid-template-columns:minmax(0,1fr)}.coach{aspect-ratio:1/1.08}
   .packs{grid-template-columns:minmax(0,1fr);gap:18px}.pack{display:block}.pack dl{display:block}.pack .pill{width:100%}
 }
+@media (max-width:980px){.flat .stage,[dir=ltr] .flat .stage{background-position:50% 70px;background-size:auto 62%}}
 @media (max-width:980px) and (min-width:640px){.beat>div{width:min(620px,100%)}.hero h1{font-size:72px}}
 @media (max-width:480px){.nav .start{display:none}.nav .logo{font-size:18px}.pack{padding:22px 18px 18px}.libs{gap:8px}.libs a{padding:10px 6px 12px;border-radius:16px}.libs b{font-size:17px}.libs small{display:none}.go .pill{flex:1 1 auto}}
