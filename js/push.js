@@ -9,13 +9,13 @@ let pushKey = '';   // the site's public key; empty until the database side is r
 let pushOn = PUSH_OK && Notification.permission === 'granted';
 
 /* what is new: shown once on each phone, to people who were here before the update */
-const NEWS = { id: '2026-12-29b', since: '2026-12-29T14:00:00Z' };
+const NEWS = { id: '2026-12-31', since: '2026-12-31T01:00:00Z' };
 function newsCard() {
   let seen = ''; try { seen = localStorage.getItem('coach-abdullah-news'); } catch { return ''; }
   const coach = session.role === 'coach', t = find(session.id);
   if (seen === NEWS.id || (!coach && (!t || !isIn(t) || new Date(t.created_at) > new Date(NEWS.since)))) return '';
-  return `<section class="alerts news"><div><b>${_('التطبيق اتحدث')}</b><p>${coach ? _('بقى فيه شات بأصوات بينك وبين كل متدرب، وشكل جديد للقوايم وشاشة التحميل.')
-    : _('بقى فيه شات بأصوات بينك وبين الكابتن، وشكل جديد للقوايم. افتح تبويب الشات واسأله عن أي حاجة.')}</p></div><div class="acts"><button class="b p" type="button" data-a="newsok">${_('تمام')}</button></div></section>`;
+  return `<section class="alerts news"><div><b>${_('التطبيق اتحدث')}</b><p>${coach ? _('بقى فيه مكتبة تمارين للمتدربين بالرسومات والأدوات، وألوان جديدة للموقع كله.')
+    : _('بقى عندك مكتبة تمارين: اختار العضلة والأداة وإنت في الجيم. افتح تبويب التمارين.')}</p></div><div class="acts"><button class="b p" type="button" data-a="newsok">${_('تمام')}</button></div></section>`;
 }
 /* the card under the header; hidden once notifications work, or for a week after "Not now" */
 function pushCard() {

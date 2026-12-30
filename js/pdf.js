@@ -4,7 +4,8 @@
    then the pages are wrapped into one PDF file. No outside service is used.
    ===================================================================== */
 const PDF = { W: 1240, H: 1754, M: 84, scale: 1.5 };
-const INK = { paper: '#FCF8F3', ink: '#2A1608', soft: '#7A6353', line: '#E6D6C6', dark: '#2B1307', copper: '#A8541F', apricot: '#E8B48A', tint: '#F6EADD', warn: '#A33A1C' };
+const inkOf = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const INK = { paper: '#FFFFFF', ink: inkOf('--ink'), soft: inkOf('--soft'), line: inkOf('--line'), dark: inkOf('--night'), dark2: inkOf('--night-2'), copper: inkOf('--brand'), apricot: inkOf('--pop'), tint: inkOf('--mist'), warn: inkOf('--warn') };
 
 const roundRect = (c, x, y, w, h, r) => c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h);   // older phones get square corners
 
@@ -55,12 +56,12 @@ class Sheet {
     const m = PDF.M + k + s * .35; this.text('COACH', m, y, { s, w: 800, head: 1, c: '#fff' }); this.text('ABDULLAH', m, y + s * .92, { s, w: 800, head: 1, c: INK.apricot });
   }
   cover() {
-    const c = this.c, H = 372, g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#4A220D'); g.addColorStop(1, INK.dark);
+    const c = this.c, H = 372, g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, INK.dark2); g.addColorStop(1, INK.dark);
     c.fillStyle = g; c.fillRect(0, 0, PDF.W, H);
     if (this.photo) {
       const w = H * this.photo.width / this.photo.height, x = this.px(PDF.W - w, w); c.drawImage(this.photo, x, 0, w, H);
       const f = EN ? c.createLinearGradient(x - 1, 0, x + w * .5, 0) : c.createLinearGradient(x + w + 1, 0, x + w * .5, 0);
-      f.addColorStop(0, '#3A1A0A'); f.addColorStop(1, 'rgba(58,26,10,0)'); c.fillStyle = f; c.fillRect(x - 2, 0, w + 4, H);
+      f.addColorStop(0, INK.dark2); f.addColorStop(1, INK.dark2 + '00'); c.fillStyle = f; c.fillRect(x - 2, 0, w + 4, H);
     }
     this.logo(78, 30);
     let s = 52; while (s > 34 && this.width(this.title, { s, w: 800, head: 1 }) > 720) s -= 2;
@@ -190,7 +191,7 @@ async function drawReports(p, t, dates) {
     if (!r.plan.meals.length && !r.moreFood) row(_('مكتبش أكل'), '', '', INK.soft);
     p.y += 20;
     if (r.feel) { p.need(60); p.text(_('التمرين كان') + ': ' + _(r.feel), PDF.M, p.y + 24, { s: 22, w: 500 }); p.y += 48; }
-    if (r.pain) noteBox(p, _('وجع أو تعب'), r.pain, '#F9DDD2', INK.warn);
+    if (r.pain) noteBox(p, _('وجع أو تعب'), r.pain, inkOf('--warn-bg'), INK.warn);
     if (r.note) noteBox(p, _('ملاحظة المتدرب'), r.note);
     if (l.reply) noteBox(p, _('رد الكابتن'), l.reply, INK.dark, '#fff');
     p.y += 34;

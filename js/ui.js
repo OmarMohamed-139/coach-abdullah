@@ -45,6 +45,7 @@ const split = (title, main) => `<div class="split"><main class="main"><div class
 const ICON = {
   today: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 2.800V6.500M16 2.800V6.500M9 15.200l2.2 2.2 4-4.2"/>',
   plan: '<path d="M7 6.500v11M3.5 9v6M17 6.500v11M20.5 9v6M7 12h10"/>',
+  moves: '<path d="M5 4.5h11.500A2.5 2.5 0 0 1 19 7v13H7.500A2.5 2.5 0 0 1 5 17.500zM5 17.500A2.5 2.5 0 0 1 7.5 15H19M9.5 9.500h5"/>',
   log: '<path d="M4 20.500h16M6.5 16.500v-4M12 16.500v-9M17.5 16.500v-12"/>',
   chat: '<path d="M20.5 11.500c0 4-3.8 7.2-8.5 7.2-1 0-2-.1-2.9-.4L4.5 20.500l1.2-3.900c-1.4-1.3-2.2-3.1-2.2-5.1 0-4 3.8-7.2 8.5-7.200s8.5 3.2 8.5 7.200Z"/>',
   coach: '<path d="M3 12.500h4l2.5-7 4.5 13 2.5-6H21"/>',
@@ -114,6 +115,7 @@ function changed() {
   if (!/^#(me|view|coach|trainees|chats)/.test(location.hash)) return;
   /* a window is open (QR code, PDF): keep it, and redraw once it closes */
   const open = app.querySelector('dialog[open]'); if (open) return open.addEventListener('close', () => again(), { once: true });
+  if (app.querySelector('.moves')) return;                          // the exercise library is open: nothing in it changes
   if (!typing()) return again();
   const p = app.querySelector('.people'); if (p) p.innerHTML = people();
 }

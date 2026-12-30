@@ -18,7 +18,55 @@ function translatePage() {
   document.querySelectorAll('[data-ar]').forEach(e => { e.innerHTML = e.dataset.ar; });
   document.querySelectorAll('[data-ar-label]').forEach(e => { e.setAttribute('aria-label', e.dataset.arLabel); });
 }
+/* ---------- colours: blue is the site's own; ?theme=petrol tries the second version on this phone ---------- */
+(() => {
+  let t = new URLSearchParams(location.search).get('theme');
+  try { if (t) localStorage.setItem('coach-abdullah-theme', t); else t = localStorage.getItem('coach-abdullah-theme'); } catch {}
+  if (t === 'petrol') { document.documentElement.dataset.theme = t; document.querySelector('meta[name=theme-color]')?.setAttribute('content', '#04242A'); }
+})();
+
 const WORDS = {
+  "مكتبة التمارين": "Exercise library",
+  "مكتبة التمارين | كابتن عبدالله": "Exercise library | Coach Abdullah",
+  "اختار العضلة، وبعدين الأداة الفاضية قدامك في الجيم.": "Choose the muscle, then whichever tool is free in the gym.",
+  "دوس على العضلة، أو لف الجسم بصباعك": "Tap a muscle, or drag to turn the body",
+  "العضلات": "Muscles",
+  "اختار الأداة": "Choose the tool",
+  "الأداة": "Tool",
+  "الكل": "All",
+  "خد بالك": "Watch out:",
+  "دور على تمرين": "Search exercises",
+  "دور: بنش، Lat Pulldown، سكوات...": "Search: bench press, lat pulldown...",
+  "مفيش تمرين بالاسم ده. جرب اسم العضلة أو الأداة.": "No exercise by that name. Try the muscle or the tool.",
+  "مفيش تمارين بالأداة دي للعضلة دي. جرب أداة تانية.": "No exercises with this tool for this muscle. Try another tool.",
+  "شوف كل التمارين": "Show all exercises",
+  "برنامج الكابتن هو الأساس. لو حسيت بوجع حاد في مفصل، وقف التمرين وكلم الكابتن.": "Your coach's program comes first. If you feel sharp pain in a joint, stop and tell your coach.",
+  "الرسومات": "Drawings",
+  "الجسم": "Body",
+  "الاتنين متعدلين للموقع.": "Both adapted for this site.",
+  "التمارين": "Exercises",
+  "لوحتي": "My dashboard",
+  "اشترك": "Join",
+  "التطبيق نزل": "The app is installed",
+  "هتلاقي أيقونته على شاشة الموبايل أو وسط التطبيقات. افتحه منها.": "You will find its icon on your home screen or among your apps. Open it from there.",
+  "اللينك اتنسخ": "Link copied",
+  "الصفحة مفتوحة جوه تطبيق تاني، والتنزيل محتاج المتصفح نفسه.": "This page is open inside another app. Installing needs the browser itself.",
+  "دوس على النقط أو زرار المشاركة واختار \"افتح في Safari\".": "Tap the dots or the share button and choose \"Open in Safari\".",
+  "من هناك دوس \"نزّل التطبيق\" تاني.": "From there, tap \"Install the app\" again.",
+  "افتح في Chrome": "Open in Chrome",
+  "دوس زرار المشاركة في المتصفح (مربع وسهم لفوق).": "Tap the browser's share button (a square with an arrow up).",
+  "انزل واختار \"إضافة إلى الشاشة الرئيسية\".": "Scroll down and choose \"Add to Home Screen\".",
+  "دوس \"إضافة\"، وافتح التطبيق من أيقونته.": "Tap \"Add\", then open the app from its icon.",
+  "لو نزلته قبل كده، هتلاقيه وسط تطبيقات الموبايل.": "If you installed it before, look for it among your apps.",
+  "دوس على التلات نقط ⋮ في المتصفح.": "Tap the three dots ⋮ in the browser.",
+  "اختار \"تثبيت التطبيق\" أو \"إضافة إلى الشاشة الرئيسية\".": "Choose \"Install app\" or \"Add to Home screen\".",
+  "دوس \"تثبيت\".": "Tap \"Install\".",
+  "لو نزلته قبل كده، هتلاقيه وسط برامج الجهاز.": "If you installed it before, look for it among your programs.",
+  "افتح الموقع في Chrome أو Edge.": "Open the site in Chrome or Edge.",
+  "دوس على علامة التثبيت في آخر شريط العنوان.": "Click the install icon at the end of the address bar.",
+  "على الموبايل: افتح نفس اللينك ودوس \"نزّل التطبيق\".": "On your phone, open the same link and tap \"Install the app\".",
+  "بقى فيه مكتبة تمارين للمتدربين بالرسومات والأدوات، وألوان جديدة للموقع كله.": "Trainees now have an illustrated exercise library, and the whole site has new colours.",
+  "بقى عندك مكتبة تمارين: اختار العضلة والأداة وإنت في الجيم. افتح تبويب التمارين.": "You now have an exercise library: choose the muscle and the tool while you train. Open the Exercises tab.",
   "النت بطيء شوية. لحظة كمان...": "The connection is slow. One more moment...",
   "بقى فيه شات بأصوات بينك وبين كل متدرب، وشكل جديد للقوايم وشاشة التحميل.": "You can now chat with each trainee, with message sounds. The menus and loading screen have a new look too.",
   "بقى فيه شات بأصوات بينك وبين الكابتن، وشكل جديد للقوايم. افتح تبويب الشات واسأله عن أي حاجة.": "You can now chat with your coach, with message sounds, and the menus have a new look. Open the Chat tab and ask anything.",

@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Coach Abdullah</title>
-<link rel="icon" href="assets/kettlebell.svg" type="image/svg+xml">
-<meta name="theme-color" content="#2b1307">
+<link rel="icon" href="assets/app.svg" type="image/svg+xml">
+<meta name="theme-color" content="#060A1E">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="assets/kettlebell-apple.png">
+<link rel="apple-touch-icon" href="assets/app-apple.png">
 <meta name="apple-mobile-web-app-title" content="كابتن عبدالله">
 <meta name="description" content="كابتن عبدالله صلاح بهيج: برنامج تدريب وأكل ليك إنت، ومتابعة يومية. Personal training and meal programs with Coach Abdullah Salah Bahig.">
 <script src="js/i18n.js"></script>
@@ -16,94 +16,85 @@
 <link rel="stylesheet" href="css/landing.css">
 </head>
 <body>
-<div id="site">
-<div class="stage" aria-hidden="false">
-  <div id="plate"></div>
-  <canvas id="film" width="1280" height="720"></canvas>
-  <div class="vignette"></div>
-  <div class="scene" id="scene">
-    <div class="sign" id="signA" data-ar="عبدالله&lt;small&gt;كابتن&lt;/small&gt;">Abdullah<small>Performance</small></div>
-    <div class="training glass hit" id="training">
-      <h2 data-ar="تمرينك من أول يوم">Your training, start to finish</h2>
+<header class="nav">
+  <a class="logo" href="#top">Coach<span>Abdullah</span></a>
+  <ul class="links">
+    <li><a href="#training" data-ar="التدريب">Training</a></li>
+    <li><a href="#why" data-ar="ليه نظامي مختلف">Why me</a></li>
+    <li><a href="#about" data-ar="من أنا">About</a></li>
+    <li><a href="#moves" data-ar="التمارين">Exercises</a></li>
+    <li><a href="#packages" data-ar="الباقات">Packages</a></li>
+    <li><a href="#faq" data-ar="الأسئلة الشائعة">Questions</a></li>
+  </ul>
+  <div class="navr">
+    <button class="lang" id="lang"></button>
+    <a class="pill line start" href="join.html" data-ar="اشترك">Join</a>
+    <a class="pill pop dash" href="login.html" data-ar="دخول">Sign in</a>
+    <button class="burger" id="dot" aria-label="Menu" data-ar-label="القائمة" aria-expanded="false" aria-controls="menu"></button>
+  </div>
+</header>
+<nav class="menu" id="menu" hidden></nav>
+
+<main id="top">
+<!-- the dark opening: the 3D body stays behind these three blocks and moves with the scroll (js/landing.js) -->
+<div class="film" id="film">
+  <div class="behind" aria-hidden="true"><div class="stage"><canvas id="body"></canvas></div></div>
+  <section class="hero" id="hero">
+    <h1><span data-ar="القوة الحقيقية">Stronger Starts</span> <span data-ar="&lt;em&gt;تبدأ بالعلم.&lt;/em&gt;"><em>With Science.</em></span></h1>
+    <p class="tag" data-ar="برنامجك التدريبي والغذائي مصمم وفق علم التشريح والميكانيكا الحيوية.. ومفصّل لطبيعة جسمك ونمط حياتك.">Evidence-based training and nutrition—engineered around your anatomy, biomechanics, and lifestyle.</p>
+    <p data-ar="نُخطط كل تمرين وكل وجبة بناءً على تحليل حركة مفاصلك، أهدافك، وتاريخك الصحي؛ لضمان أعلى كفاءة في البناء العضلي وخسارة الدهون بأمان تام وبدون حرمان.">Every exercise, angle, and macro target is tailored to your joint mechanics, goals, and injury history—maximizing hypertrophy and fat loss safely, with zero guesswork.</p>
+    <div class="go"><a class="pill pop" href="join.html" data-ar="ابدأ تقييمك الشخصي الآن">Start Your Assessment</a><button class="pill line install" type="button" data-install data-ar="نزّل التطبيق">Install the app</button></div>
+  </section>
+  <section class="beat" id="training"><div><h2 data-ar="تمرينك &lt;em&gt;من أول يوم&lt;/em&gt;">Your training, <em>start to finish</em></h2>
       <ol>
         <li><h3 data-ar="برنامج ليك إنت">A program for you</h3><p data-ar="كابتن عبدالله يحدد أيامك وتمارينك وأكلك حسب هدفك وإصاباتك.">Coach Abdullah sets your days, exercises and meals around your goal and injuries.</p></li>
         <li><h3 data-ar="سجل يومك">Log your day</h3><p data-ar="علّم على اللي عملته، واكتب أوزانك وأكلك، وابعت التقرير.">Tick what you did, add your weights and food, and send the report.</p></li>
         <li><h3 data-ar="تابع تقدمك">See your progress</h3><p data-ar="الكابتن يرد على كل يوم، وتقدر تحمّل برنامجك وتقاريرك PDF.">Your coach replies to each day, and you can download it all as a PDF.</p></li>
       </ol>
-      <a class="pill copper btn start" href="join.html" data-ar="ابدأ تمرينك">Start training</a>
-    </div>
-    <div class="training glass hit" id="why">
-      <h2 data-ar="لماذا نظامي مختلف؟">Why is my system different?</h2>
+      <a class="pill pop start" href="join.html" data-ar="ابدأ تمرينك">Start training</a></div></section>
+  <section class="beat" id="why"><div><h2 data-ar="لماذا نظامي &lt;em&gt;مختلف؟&lt;/em&gt;">Why is my system <em>different?</em></h2>
       <ol>
         <li><h3 data-ar="تخصيص تشريحي دقيق">Built on your anatomy</h3><p data-ar="اختيار التمارين وزوايا الحركة بناءً على أطوال عظامك، مرونة مفاصلك، وأي إصابات سابقة لتجنب الإجهاد وتحقيق أقصى تفعيل عضلي.">Exercises and movement angles chosen for your bone lengths, joint mobility and any past injuries, to avoid strain and get the most from every muscle.</p></li>
         <li><h3 data-ar="تغذية محسوبة تدعم الأداء والاستشفاء">Performance &amp; Recovery-Driven Nutrition</h3><p data-ar="نحسب احتياجك اليومي من الطاقة (TDEE) والمغذيات الكبرى (Macros) بدقة وفق معدل نشاطك واستجابة جسمك الأيضية، مع توفير بدائل مرنة من طعامك اليومي لضمان الاستمرارية، الحفاظ على الكتلة العضلية، وتعزيز الاستشفاء دون حرمان.">Daily energy expenditure (TDEE) and macronutrient targets are calibrated to your metabolic response and lifestyle—offering flexible food substitutions from your everyday meals to sustain fat loss, muscle retention, and recovery without restriction.</p></li>
         <li><h3 data-ar="نظام توثيق رقمي وتدرّج علمي في الأحمال">Data-Driven Tracking &amp; Progressive Overload</h3><p data-ar="تسجل أوزانك، تكراراتك، ومؤشرات استشفائك يوميًا في حسابك؛ لأقوم بتحليل بياناتك وتطبيق مبدأ التدرج في الحمل (Progressive Overload) وتعديل خطتك أسبوعيًا بناءً على استجابة جسمك الفعلية، مع إمكانية تصدير تقرير تطورك بصيغة PDF.">Log your training loads, reps, and recovery markers daily inside your dashboard. I analyze your data to guide weekly progressive overload and nutritional adjustments based on real biofeedback—complete with downloadable PDF progress reports.</p></li>
-      </ol>
-    </div>
-    <div class="about" id="about">
-      <div class="coach hit" role="img" aria-label="Coach Abdullah Salah Bahig in the gym" data-ar-label="كابتن عبدالله صلاح بهيج في الجيم"><div><h3 data-ar="عبدالله&lt;br&gt;صلاح بهيج">Abdullah<br>Salah Bahig</h3><div class="facts" data-ar="31 سنة · خبرة سنتين ونص">31 years old · 2.5 years of experience</div></div></div>
-      <div class="bio glass hit"><h2 data-ar="من أنا">About me</h2>
+      </ol></div></section>
+</div>
+
+<section class="about" id="about">
+  <div class="coach" role="img" aria-label="Coach Abdullah Salah Bahig in the gym" data-ar-label="كابتن عبدالله صلاح بهيج في الجيم"><div><h3 data-ar="عبدالله صلاح بهيج">Abdullah Salah Bahig</h3><p data-ar="31 سنة · خبرة سنتين ونص">31 years old · 2.5 years of experience</p></div></div>
+  <div class="bio"><h2 data-ar="من أنا">About me</h2>
         <p class="who" data-ar="كوتش عبدالله بهيج — مدرب لياقة بدنية وتغذية رياضية">Coach Abdullah Bahig — Strength, Hypertrophy &amp; Nutrition Specialist</p>
         <p data-ar="أعتمد في تدريبي على الدمج بين علم التشريح التطبيقي، الميكانيكا الحيوية، والتغذية المبنية على الدليل العلمي لتصميم خطط تناسب طبيعة كل جسم على حدة.">My coaching methodology bridges applied anatomy, biomechanics, and evidence-based nutrition to build individualized programs that respect how your body is built to move.</p>
         <p data-ar="فلسفتي بسيطة وواضحة: لا يوجد برنامج واحد يناسب الجميع. التدريب الاحترافي يجب أن يحترم حدود مفاصلك، يطور كفاءتك الحركية، ويتكامل بسلاسة مع ظروف عملك وحياتك اليومية. هدفي هو أن أكون مرشدك العلمي الذي يختصر عليك سنوات من التجربة العشوائية، ويقودك لنتائج مستدامة بثقة وأمان.">My philosophy is simple: one-size-fits-all templates don’t work. Effective training should enhance joint integrity, optimize movement efficiency, and fit realistically into your daily routine. My role is to replace guesswork with scientific precision—guiding you toward sustainable results with confidence and clarity.</p></div>
-    </div>
+</section>
+
+<section class="lib" id="moves">
+  <div class="libt"><h2 data-ar="تمرينك &lt;em&gt;قدامك في الجيم&lt;/em&gt;">Your exercises, <em>beside you in the gym</em></h2>
+    <p data-ar="كل عضلة بتمارينها، وكل تمرين بأشكاله. الماكينة مشغولة؟ شوف نفس التمرين بالدامبل أو الكابل.">Every muscle with its exercises, and every exercise in all its forms. Machine taken? See the same move with dumbbells or cables.</p>
+    <a class="pill brand" href="exercises.html" data-ar="افتح مكتبة التمارين">Open the exercise library</a></div>
+  <div class="libs">
+    <a href="exercises.html#chest"><img src="assets/moves/0055.svg" alt="" loading="lazy" width="220" height="220"><b data-ar="دامبل">Dumbbell</b><small lang="en" dir="ltr">Dumbbell Bench Press</small></a>
+    <a href="exercises.html#chest"><img src="assets/moves/0066.svg" alt="" loading="lazy" width="220" height="220"><b data-ar="ماكينة">Machine</b><small lang="en" dir="ltr">Machine Chest Press</small></a>
+    <a href="exercises.html#chest"><img src="assets/moves/0057.svg" alt="" loading="lazy" width="220" height="220"><b data-ar="كابل">Cable</b><small lang="en" dir="ltr">Flat Bench Cable Fly</small></a>
   </div>
-</div>
+</section>
 
-<header class="nav">
-  <a class="logo" href="#" data-t="0">Coach<span>Abdullah</span></a>
-  <ul class="links">
-    <li><a href="#" data-t="0" data-ar="الرئيسية">Home</a></li>
-    <li><a href="#" data-t="2.35" data-ar="التدريب">Training</a></li>
-    <li><a href="#" data-t="5" data-ar="ليه نظامي مختلف">Why me</a></li>
-    <li><a href="#" data-t="6.45" data-ar="من أنا">About</a></li>
-    <li><a href="#packages" data-to="packages" data-ar="الباقات">Packages</a></li>
-    <li><a href="#faq" data-to="faq" data-ar="الأسئلة الشائعة">Questions</a></li>
-  </ul>
-  <div class="navr">
-    <button class="lang" id="lang" lang="ar" aria-label="العربية">ع</button>
-    <a class="pill line start" href="join.html" data-ar="اشترك">Join</a>
-    <a class="pill copper dash" href="login.html" data-ar="دخول">Sign in</a>
-    <button class="burger" id="dot" aria-label="Menu" data-ar-label="القائمة" aria-expanded="false" aria-controls="menu"></button>
-  </div>
-</header>
-
-<div class="hero" id="hero">
-  <h1><span data-ar="القوة الحقيقية">Stronger Starts</span> <span data-ar="تبدأ بالعلم.">With Science.</span></h1>
-  <p class="tag" data-ar="برنامجك التدريبي والغذائي مصمم وفق علم التشريح والميكانيكا الحيوية.. ومفصّل لطبيعة جسمك ونمط حياتك.">Evidence-based training and nutrition—engineered around your anatomy, biomechanics, and lifestyle.</p>
-  <p data-ar="نُخطط كل تمرين وكل وجبة بناءً على تحليل حركة مفاصلك، أهدافك، وتاريخك الصحي؛ لضمان أعلى كفاءة في البناء العضلي وخسارة الدهون بأمان تام وبدون حرمان.">Every exercise, angle, and macro target is tailored to your joint mechanics, goals, and injury history—maximizing hypertrophy and fat loss safely, with zero guesswork.</p>
-  <a class="pill copper" href="join.html" data-ar="ابدأ تقييمك الشخصي الآن">Start Your Assessment</a>
-</div>
-<button class="pill copper install float" data-install data-ar="نزّل التطبيق">Install the app</button>
-
-<div class="over" id="over">
-  <div class="slide" id="s1"><h2 data-ar="اتفوق&lt;br&gt;على امبارح">Outwork<br>yesterday.</h2><a class="pill line" href="join.html" data-ar="ابدأ تقييمك الشخصي الآن">Start Your Assessment</a></div>
-  <div class="slide" id="s2"><div class="lead" data-ar="تدريب على مقاس جسمك،&lt;br&gt;وأكل من يومك العادي.">Training made for your body,<br>food from your everyday life.</div><div class="big" data-ar="ابدأ النهارده">Start today</div><a class="pill copper" href="#packages" data-to="packages" data-ar="شوف الباقات">See the packages</a></div>
-</div>
-<div class="arrows" id="arrows">
-  <button id="prev" aria-label="Previous" data-ar-label="السابق"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 3 5 8l5 5"/></svg></button>
-  <button id="next" aria-label="Next" data-ar-label="التالي"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 3 5 5-5 5"/></svg></button>
-</div>
-<div class="dots" id="dots"><i class="on"></i><i></i></div>
-
-<nav class="menu glass" id="menu" hidden></nav>
-<div id="track"></div>
-<main class="flow" id="flow">
+<div class="flow">
   <section id="packages">
     <h2 data-ar="الباقات">Packages</h2>
     <div class="packs">
     <article class="pack core"><header><h3 data-ar="باقة الأساس (Core)">Core package</h3><p data-ar="خطة علمية مخصصة ومتابعة أسبوعية لبناء قاعدة قوية.">A personalized, science-based plan with weekly follow-up to build a strong base.</p></header>
       <dl><div><dt data-ar="البرنامج التدريبي">Training program</dt><dd data-ar="مصمم وفق ميكانيكا جسمك وإصاباتك + مكتبة شرح التمارين.">Designed around your body mechanics and injuries, plus an exercise tutorial library.</dd></div><div><dt data-ar="النظام الغذائي">Nutrition</dt><dd data-ar="حساب دقيق للسعرات والماكروز + دليل بدائل الطعام.">Precise calories and macros, plus a food substitution guide.</dd></div><div><dt data-ar="المتابعة والتقييم">Follow-up and reviews</dt><dd data-ar="تقييم أسبوعي شامل (Weekly Check-in) + تقرير PDF.">A full weekly check-in, plus a PDF report.</dd></div><div><dt data-ar="تصحيح الأداء (Form Check)">Form check</dt><dd data-ar="مراجعة حتى فيديوهين أسبوعيًا لتصحيح زوايا الحركة.">Up to two videos reviewed each week to correct your movement angles.</dd></div><div><dt data-ar="قنوات التواصل">Contact</dt><dd data-ar="عبر لوحة التحكم وواتساب (رد خلال 24 ساعة).">Through the dashboard and WhatsApp (reply within 24 hours).</dd></div></dl>
       <div class="cost"><small data-ar="بعد خصم الافتتاح">After the launch discount</small><div><b data-ar="750 ج">EGP 750</b> <span data-ar="/ شهر">/ month</span> <s data-ar="950 ج" aria-label="Before: EGP 950" data-ar-label="قبل الخصم: 950 ج">EGP 950</s></div></div>
-      <a class="pill btn line" href="join.html#join/core" data-ar="اشترك" aria-label="Join: Core package" data-ar-label="اشترك في باقة الأساس (Core)">Join</a></article>
+      <a class="pill line" href="join.html#join/core" data-ar="اشترك" aria-label="Join: Core package" data-ar-label="اشترك في باقة الأساس (Core)">Join</a></article>
     <article class="pack pro"><header><h3 data-ar="باقة التطور الشامل (Pro)">Pro package</h3><em data-ar="الأكثر اختيارًا">Most chosen</em><p data-ar="متابعة يومية لتحليل البيانات وضمان التدرج المستمر في النتائج.">Daily follow-up that analyzes your data and keeps your results progressing.</p></header>
       <dl><div><dt data-ar="البرنامج التدريبي">Training program</dt><dd data-ar="مصمم بالكامل + بروتوكول إحماء وحماية مفاصل + تحديث شهري.">Fully designed for you, plus a warm-up and joint protection protocol and a monthly update.</dd></div><div><dt data-ar="النظام الغذائي">Nutrition</dt><dd data-ar="حساب السعرات والماكروز + معايرة أسبوعية حسب استجابة الجسم.">Calories and macros, plus weekly calibration to your body’s response.</dd></div><div><dt data-ar="المتابعة والتقييم">Follow-up and reviews</dt><dd data-ar="مراجعة يومية لسجل التدريب والتغذية + تقييم أسبوعي مفصل.">Daily review of your training and nutrition log, plus a detailed weekly review.</dd></div><div><dt data-ar="تصحيح الأداء (Form Check)">Form check</dt><dd data-ar="مراجعة غير محدودة لفيديوهات التمارين لحماية المفاصل.">Unlimited exercise video reviews to protect your joints.</dd></div><div><dt data-ar="قنوات التواصل">Contact</dt><dd data-ar="أولوية الرد عبر واتساب (خلال 12 ساعة).">Priority WhatsApp replies (within 12 hours).</dd></div></dl>
       <div class="cost"><small data-ar="بعد خصم الافتتاح">After the launch discount</small><div><b data-ar="1,800 ج">EGP 1,800</b> <span data-ar="/ 3 أشهر">/ 3 months</span> <s data-ar="2,700 ج" aria-label="Before: EGP 2,700" data-ar-label="قبل الخصم: 2,700 ج">EGP 2,700</s></div><p data-ar="600 ج في الشهر، وبتوفر 900 ج.">EGP 600 a month. You save EGP 900.</p></div>
-      <a class="pill copper" href="join.html#join/pro" data-ar="اشترك" aria-label="Join: Pro package" data-ar-label="اشترك في باقة التطور الشامل (Pro)">Join</a></article>
+      <a class="pill pop" href="join.html#join/pro" data-ar="اشترك" aria-label="Join: Pro package" data-ar-label="اشترك في باقة التطور الشامل (Pro)">Join</a></article>
     <article class="pack elite"><header><h3 data-ar="باقة الرعاية المكثفة (Elite)">Elite package</h3><p data-ar="إشراف شامل وتعديلات لحظية لأعلى مستوى من الالتزام والأداء.">Full supervision and on-the-spot adjustments for the highest level of commitment and performance.</p></header>
       <dl><div><dt data-ar="البرنامج التدريبي">Training program</dt><dd data-ar="تفصيل كامل + تعديل ديناميكي مستمر حسب الإجهاد والاستشفاء.">Fully tailored, with continuous adjustment to your fatigue and recovery.</dd></div><div><dt data-ar="النظام الغذائي">Nutrition</dt><dd data-ar="تخطيط غذائي شامل + تعديل فوري حسب ظروف السفر والعمل.">Complete nutrition planning, with immediate changes for travel and work.</dd></div><div><dt data-ar="المتابعة والتقييم">Follow-up and reviews</dt><dd data-ar="متابعة يومية لصيقة + مكالمة فيديو شهرية لتحليل الأداء.">Close daily follow-up, plus a monthly video call to analyze your performance.</dd></div><div><dt data-ar="تصحيح الأداء (Form Check)">Form check</dt><dd data-ar="مراجعة أولوية فورية للفيديوهات أثناء الحصة التدريبية.">Immediate, top-priority video reviews during your training session.</dd></div><div><dt data-ar="قنوات التواصل">Contact</dt><dd data-ar="خط تواصل مباشر وسريع على مدار اليوم.">A direct, fast line of contact throughout the day.</dd></div></dl>
       <div class="cost"><small data-ar="بعد خصم الافتتاح">After the launch discount</small><div><b data-ar="3,000 ج">EGP 3,000</b> <span data-ar="/ 3 أشهر">/ 3 months</span> <s data-ar="4,200 ج" aria-label="Before: EGP 4,200" data-ar-label="قبل الخصم: 4,200 ج">EGP 4,200</s></div><p data-ar="1,000 ج في الشهر، وبتوفر 1,200 ج.">EGP 1,000 a month. You save EGP 1,200.</p></div>
-      <a class="pill btn line" href="join.html#join/elite" data-ar="اشترك" aria-label="Join: Elite package" data-ar-label="اشترك في باقة الرعاية المكثفة (Elite)">Join</a></article>
+      <a class="pill line" href="join.html#join/elite" data-ar="اشترك" aria-label="Join: Elite package" data-ar-label="اشترك في باقة الرعاية المكثفة (Elite)">Join</a></article>
     </div>
   </section>
   <section id="faq">
@@ -112,13 +103,18 @@
       <details open><summary><span data-ar="هل البرامج مناسبة للمبتدئين أو لمن لديهم إصابات سابقة؟">Are the programs suitable for beginners or people with past injuries?</span></summary><p data-ar="نعم؛ نبدأ بتقييم شامل للتاريخ الصحي والمدى الحركي للمفاصل، ونختار تمارين آمنة ذات ثبات عالٍ (High Stability) لبناء القوة العضلية وحماية الأوتار والمفاصل تدريجيًا دون أي مخاطرة.">Yes. We start with a full review of your health history and joint range of motion, then choose safe, high-stability exercises that build strength and protect your tendons and joints gradually, without any risk.</p></details>
       <details><summary><span data-ar="كيف يتم تحديد السعرات والنظام الغذائي؟">How are the calories and nutrition plan set?</span></summary><p data-ar="لا نعتمد على أنظمة التجويع أو القوالب الجاهزة؛ بل نحسب احتياجك الفعلي من السعرات والبروتين والكربوهيدرات والدهون الصحية، ونصمم وجبات مرنة من الأطعمة المتاحة في منزلك مع توفير بدائل متعددة لكل صنف.">We don’t use starvation diets or ready-made templates. We calculate your actual needs for calories, protein, carbohydrates and healthy fats, then design flexible meals from the food you have at home, with several substitutes for each item.</p></details>
       <details><summary><span data-ar="متى أستلم خطتي بعد الاشتراك؟">When do I get my plan after joining?</span></summary><p data-ar="فور إتمام الاشتراك، يصلك استبيان التقييم الشامل؛ وبمجرد ملئه، أعمل على تحليل بياناتك وتصميم برنامجك وإرساله لك مرفقًا بفيديو شرح مفصل خلال 48 ساعة كحد أقصى.">As soon as you join, you receive the full assessment questionnaire. Once you fill it in, I analyze your data, design your program and send it to you with a detailed explanation video within 48 hours at most.</p></details>
-      <a class="pill copper" href="join.html" data-ar="ابدأ تقييمك الشخصي الآن">Start Your Assessment</a>
+      <a class="pill brand" href="join.html" data-ar="ابدأ تقييمك الشخصي الآن">Start Your Assessment</a>
     </div>
   </section>
-</main>
 </div>
+</main>
+
+<footer class="foot"><a class="logo" href="#top">Coach<span>Abdullah</span></a>
+  <p class="big" data-ar="اتفوق &lt;em&gt;على امبارح.&lt;/em&gt;">Outwork <em>yesterday.</em></p>
+  <p class="cred" lang="en" dir="ltr">3D body: BodyParts3D, © The Database Center for Life Science, licensed under <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en" target="_blank" rel="noopener">CC BY-SA 2.1 Japan</a>. Exercise drawings: <a href="https://github.com/everkinetic/data" target="_blank" rel="noopener">Everkinetic</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Both adapted for this site.</p></footer>
 
 <script>translatePage();</script>
+<script src="js/body.js"></script>
 <script src="js/landing.js"></script>
 </body>
 </html>

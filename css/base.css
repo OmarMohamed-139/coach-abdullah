@@ -2,22 +2,36 @@
 @font-face{font-family:"Montserrat";src:url(../assets/montserrat.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"Outfit";src:url(../assets/outfit.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"Alexandria";src:url(../assets/alexandria.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF}
+/* ---------- colours. Everything on the site takes its colour from here ----------
+   brand: buttons and links · night: dark sections · pop: the one bright highlight */
 :root{
   --coach:url(../assets/coach.jpg);
-  --stage:#150B04;--wall:#311508;--wood:#774424;--copper:#C06B35;--apricot:#E8B48A;--text:#fff;
-  --ease:cubic-bezier(.22,1,.36,1);
+  --bg:#FFFFFF;--mist:#F1F4FF;--ink:#0A0F24;--soft:#4A5163;--line:#DCE2F5;
+  --brand:#2E4BFF;--brand-2:#1F37D6;--brand-ink:#FFFFFF;--tint:#E4E9FF;
+  --night:#060A1E;--night-2:#141D4F;--on-night:#FFFFFF;--on-night-2:#B9C1DA;--night-line:#26305F;
+  --pop:#C8F03C;--pop-ink:#1C2400;--warn:#B3261E;--warn-bg:#FDEBE9;
+  --ease:cubic-bezier(.22,1,.36,1);color-scheme:light;
+}
+/* the second version: white, petrol and coral. Open any page with ?theme=petrol, and ?theme=blue to go back */
+:root[data-theme=petrol]{
+  --mist:#EEF6F6;--ink:#06191C;--soft:#45585B;--line:#D2E3E4;
+  --brand:#0B6470;--brand-2:#084C55;--tint:#DCEEEF;
+  --night:#04242A;--night-2:#0A4650;--on-night-2:#B4CDD0;--night-line:#1B4F57;
+  --pop:#FF9A6C;--pop-ink:#2E1103;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{background:var(--stage);color:var(--text)}
+html,body{background:var(--bg);color:var(--ink)}
 body{font-family:"Outfit","Alexandria",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-.logo{font-family:"Montserrat";font-weight:800;text-transform:uppercase;font-size:21px;line-height:.88;letter-spacing:-.01em;text-decoration:none;color:#fff;white-space:nowrap}
-.logo{position:relative;padding-inline-start:2.15em;display:inline-block}.logo::before{content:"";position:absolute;left:0;top:50%;width:1.85em;height:1.85em;transform:translateY(-52%);background:url(../assets/mark.svg) center/contain no-repeat}
-.logo span{display:block;color:var(--apricot)}
+.logo{font-family:"Montserrat";font-weight:800;text-transform:uppercase;font-size:21px;line-height:.88;letter-spacing:-.01em;text-decoration:none;color:inherit;white-space:nowrap;position:relative;padding-left:2.15em;display:inline-block;direction:ltr;text-align:left}
+.logo::before{content:"";position:absolute;left:0;top:50%;width:1.85em;height:1.85em;transform:translateY(-52%);background:var(--mark,var(--brand));-webkit-mask:url(../assets/mark.svg) center/contain no-repeat;mask:url(../assets/mark.svg) center/contain no-repeat}
+.logo span{display:block;color:var(--mark,var(--brand))}
 @media (prefers-reduced-motion:reduce){*{transition:none !important}}
-/* install button: only when this browser can install the app (see js/app.js) */
+/* install button: hidden only inside the installed app, and in the previews (see js/app.js) */
 html:not(.can-install) .install{display:none !important}
-.install-help{margin:auto;width:min(440px,calc(100vw - 28px));border:1px solid rgba(232,180,138,.3);border-radius:18px;background:#2b1307;color:#fff;padding:26px;font-size:17px;line-height:1.6}
-.install-help::backdrop{background:rgba(10,5,2,.72)}
-.install-help h2{font-size:22px;line-height:1.35}
-.install-help ol{margin:14px 0 20px;padding-inline-start:24px;display:grid;gap:8px}
-.install-help button{min-height:44px;padding:0 26px;border:0;border-radius:999px;background:var(--apricot);color:#2a1406;font:600 16px "Outfit","Alexandria",sans-serif;cursor:pointer}
+.install-help{margin:auto;width:min(460px,calc(100vw - 28px));max-height:calc(100dvh - 40px);overflow:auto;border:0;border-radius:20px;background:var(--bg);color:var(--ink);padding:26px;font-size:17px;line-height:1.65;box-shadow:0 30px 80px rgba(6,10,30,.35)}
+.install-help::backdrop{background:rgba(6,10,30,.62)}
+.install-help h2{font-size:23px;line-height:1.35}.install-help p{color:var(--soft);margin-top:8px}
+.install-help ol{margin:16px 0 0;padding-inline-start:24px;display:grid;gap:10px}
+.install-help .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.install-help :is(button,a){display:inline-flex;align-items:center;min-height:46px;padding:0 24px;border:1px solid var(--line);border-radius:999px;background:none;color:var(--ink);font:600 16px "Outfit","Alexandria",sans-serif;text-decoration:none;cursor:pointer}
+.install-help .p{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}

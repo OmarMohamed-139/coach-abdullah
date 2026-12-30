@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مكتبة التمارين | كابتن عبدالله</title>
+<link rel="icon" href="assets/app.svg" type="image/svg+xml">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/app-apple.png">
+<meta name="apple-mobile-web-app-title" content="كابتن عبدالله">
+<meta name="description" content="مكتبة تمارين كابتن عبدالله: كل عضلة بتمارينها على الدامبل والماكينة والكابل والبار، برسومات متحركة. Exercise library by muscle and equipment.">
+<script src="js/i18n.js"></script>
+<script src="js/app.js"></script>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/moves.css">
+</head>
+<body>
+<header class="libbar"><a class="logo" href="index.html">Coach<span>Abdullah</span></a><div><button type="button" id="lang"></button><a class="p" id="mine" href="login.html"></a></div></header>
+<main class="lib" id="lib"></main>
+<script src="js/body.js"></script>
+<script src="js/moves-data.js"></script>
+<script src="js/moves.js"></script>
+<script>
+document.title = _('مكتبة التمارين | كابتن عبدالله');
+{ const l = document.getElementById('lang'), a = document.getElementById('mine'); let role = ''; try { role = localStorage.getItem('coach-abdullah-role') || ''; } catch {}
+  l.textContent = EN ? 'ع' : 'EN'; l.setAttribute('aria-label', EN ? 'العربية' : 'English'); l.onclick = switchLang;
+  a.href = { coach: 'coach.html', trainee: 'trainee.html' }[role] || 'join.html'; a.textContent = role ? _('لوحتي') : _('اشترك'); }
+showMoves(document.getElementById('lib'));
+</script>
+</body>
+</html>

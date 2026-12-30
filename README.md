@@ -47,3 +47,10 @@ python3 -m http.server 8000
 
 - امسح `preview-coach.html` و`preview-trainee.html` و`js/preview.js` لو مش عايز الزوار يشوفوا المعاينة.
 - صور وفيديو الصفحة التعريفية محملين من روابط خارجية مكتوبة في أول `js/landing.js`. الأضمن تتنقل لفولدر `assets`.
+
+## Credits
+- 3D body (`assets/body.bin`): BodyParts3D, © The Database Center for Life Science, licensed under CC Attribution-Share Alike 2.1 Japan. Simplified and packed for the web; this file is shared under the same licence.
+- Exercise drawings (`assets/moves/`): [Everkinetic](https://github.com/everkinetic/data), CC BY-SA 4.0. Recoloured and animated; these files are shared under the same licence.
+
+## Colours
+All colours are variables in `css/base.css`. `?theme=petrol` on any page shows the second version on that device, `?theme=blue` goes back.

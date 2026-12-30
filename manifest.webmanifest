@@ -8,28 +8,66 @@
   "start_url": "login.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#2b1307",
-  "theme_color": "#2b1307",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "categories": [
     "fitness",
     "health"
   ],
   "icons": [
     {
-      "src": "assets/kettlebell-192.png",
+      "src": "assets/app-192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "assets/kettlebell-512.png",
+      "src": "assets/app-512.png",
       "sizes": "512x512",
       "type": "image/png"
     },
     {
-      "src": "assets/kettlebell-maskable-512.png",
+      "src": "assets/app-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "assets/shot-1.png",
+      "sizes": "780x1600",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "مكتبة التمارين"
+    },
+    {
+      "src": "assets/shot-2.png",
+      "sizes": "780x1600",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "يومك وبرنامجك"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "التمارين",
+      "url": "trainee.html#me/moves",
+      "icons": [
+        {
+          "src": "assets/app-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "الشات",
+      "url": "trainee.html#me/chat",
+      "icons": [
+        {
+          "src": "assets/app-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }
