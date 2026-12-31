@@ -11,8 +11,8 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* ---------- the walk through the dark gym ----------
    A film of FRAMES pictures, rendered beforehand (assets/walk). The scroll moves it:
    t follows the three dark blocks: 0 the headline, 1 training, 2 why me.
-   Phones get narrower pictures (m000...). The last ones say START in English (e092...). */
-const FRAMES = 121, SIGN_FROM = 92, SCROLL = [[0, 0], [1, .46], [2, .93], [2.5, 1]];
+   Phones get narrower pictures (m000...). The last ones say START in English (e024...). */
+const FRAMES = 121, SIGN_FROM = 24, SCROLL = [[0, 0], [1, .46], [2, .93], [2.5, 1]];
 const film = $('film'), blocks = [$('hero'), $('training'), $('why')], screen = $('gym'), pen = screen.getContext('2d'), narrow = innerWidth <= 620, WIDE = narrow ? 768 : 1600, TALL = 900;
 const files = [], ready = new Map(); let now = 0, seen = true, last = 0, drawn = '';
 function where() {
