@@ -60,3 +60,13 @@ html:has(#app .boot){background:var(--night)}
 @media (prefers-reduced-motion:reduce){.boot *,#app .boot .lift~p::after{animation:none!important}#app .boot .lift~p::after{clip-path:inset(0 40% 0 0)}}
 /* on the home page it covers the first moment, and leaves by itself if anything goes wrong */
 .intro .boot{animation:gone .5s 7s forwards}.intro.out .boot{animation:gone .5s forwards}.again .intro{display:none}@keyframes gone{to{opacity:0;visibility:hidden}}
+
+.by .lk{display:flex;justify-content:center;gap:20px;font-style:normal}
+/* the rest timer: outside #app, so redrawing a page does not stop it */
+.restbar{position:fixed;z-index:40;inset-inline:12px;bottom:16px;margin:auto;width:min(460px,calc(100vw - 24px));display:flex;align-items:center;gap:8px;padding:9px 16px;padding-inline-end:9px;border-radius:18px;overflow:hidden;background:var(--night);color:#fff;font-family:"Outfit","Alexandria",sans-serif;box-shadow:0 14px 40px rgba(6,10,30,.35)}
+.restbar i{position:absolute;inset:auto 0 0;height:4px;background:var(--pop);transform:scaleX(var(--p,1));transform-origin:0 0;transition:transform .25s linear}[dir=rtl] .restbar i{transform-origin:100% 0}
+.restbar b{flex:1;font-size:24px;font-weight:700;color:var(--pop);font-variant-numeric:tabular-nums}.restbar.done b{font-size:18px}.restbar span{color:var(--on-night-2)}.restbar.done span{display:none}
+.restbar button,.restbar select{min-height:44px;padding:0 12px;border:1px solid var(--night-line);border-radius:12px;background:var(--night-2);color:#fff;font:600 15px "Outfit","Alexandria",sans-serif;cursor:pointer}.restbar select{width:76px;padding:0 6px}
+.restbar :focus-visible{outline:2px solid var(--pop);outline-offset:1px}
+@media (max-width:900px){.restbar{bottom:calc(84px + env(safe-area-inset-bottom))}}
+.resting #app .toast{bottom:92px}@media (max-width:900px){.resting #app .toast{bottom:calc(158px + env(safe-area-inset-bottom))}}

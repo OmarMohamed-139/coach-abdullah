@@ -286,3 +286,20 @@
 #app .panel{box-shadow:0 1px 2px rgba(6,10,30,.04)}#app .split .main{background:var(--bg)}#app .bar .logo{--mark:var(--brand)}
 
 @media (min-width:901px) and (max-width:1240px){#app .tabs a{padding-inline:11px}#app .tabs a svg{display:none}#app .bar .end .b{padding-inline:14px}}
+
+/* ---------- subscriptions, passwords, body progress ---------- */
+#app .due{margin-bottom:20px;border-color:var(--brand)}#app .due>p{margin-top:6px}#app .due .acts,#app .subs .acts,#app .body .acts,#app .passbox .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+#app .nudge{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin-bottom:20px}#app .nudge>div{flex:1 1 230px}
+#app .payl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:10px 0;border-bottom:1px solid var(--line)}#app .payl:last-of-type{border:0}#app .payl span{color:var(--soft);min-width:104px}#app .payl b{flex:1;font-size:18px;overflow-wrap:anywhere}[dir=rtl] #app .payl b{text-align:right}
+#app .subs h3{margin-top:18px}#app .subs .big{font-size:27px;font-weight:700;margin-top:8px}#app .over{color:var(--warn)}#app .tag.over{border-color:var(--warn)}
+#app .ask .acts{display:flex;flex-wrap:wrap;gap:10px}#app .passbox{flex:1 1 320px}#app .passbox b{font-size:22px;letter-spacing:.06em}
+#app .nopay{margin-top:12px}#app .nopay summary,#app .body summary{cursor:pointer;color:var(--brand);font-weight:600;min-height:44px;display:flex;align-items:center}
+#app .body form{margin-top:18px;padding-top:18px;border-top:1px solid var(--line);display:grid;gap:12px;justify-items:start}#app .body form .more{width:100%}#app .body .w .in{max-width:220px;font-size:21px;font-weight:600}
+#app .g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}@media (max-width:560px){#app .g4{grid-template-columns:1fr 1fr}}
+#app .body .thumbs{margin:12px 0 0}#app .body dd small{font-size:15px;color:var(--soft);font-weight:500}
+#app .wline{display:block;width:100%;max-width:760px;height:auto;margin-top:16px;direction:ltr;font:500 14px "Outfit",sans-serif;font-variant-numeric:tabular-nums}#app .wline text{fill:var(--soft)}#app .wline .end{fill:var(--ink);font-size:18px;font-weight:700}#app .wline .gr{stroke:var(--line);fill:none}#app .wline .ln{stroke:var(--brand);stroke-width:2.5;fill:none;stroke-linejoin:round;stroke-linecap:round}#app .wline circle{fill:var(--brand);stroke:var(--bg);stroke-width:2}
+@media (max-width:560px){#app .wline{font-size:21px}#app .wline .end{font-size:26px}}
+#app .ba{display:flex;flex-wrap:wrap;gap:16px;margin-top:18px}#app .ba figure{margin:0}#app .ba figure div{display:flex;gap:8px}#app .ba img{width:auto;height:230px;max-width:44vw;object-fit:cover;border-radius:12px}#app .ba figcaption{color:var(--soft);margin-top:6px}
+#app dialog .g2{gap:12px}
+#app [data-f=pay] .g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}#app [data-f=pay] .in{min-width:0}@media (max-width:560px){#app [data-f=pay] .g3>:first-child{grid-column:1/-1}}
+#app .passbox p b{display:inline}@media (max-width:560px){#app .payl span{flex:1 0 100%}#app .payl b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}

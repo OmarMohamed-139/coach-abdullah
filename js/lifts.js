@@ -35,7 +35,7 @@ function liftForm(id, start) {
   const kind = unitOf(id), step = (k, label, by, mode) => `<div class="lfn"><label for="lf${k}${esc(id)}">${label}</label><div><button type="button" data-lf="-${by}" data-k2="${k}" aria-label="${_('قلل')} ${label}">−</button><input id="lf${k}${esc(id)}" data-li="${k}" inputmode="${mode}" autocomplete="off" maxlength="6" value="${esc(v[k])}" placeholder="${k === 'w' ? '0' : ''}"><button type="button" data-lf="${by}" data-k2="${k}" aria-label="${_('زود')} ${label}">+</button></div></div>`;
   return `<div class="lf" data-lift="${esc(id)}"><div class="lfh"><h5>${_('سجل تمرينك')}</h5>${last ? `<p>${_('آخر مرة ({0}):', dateTxt(past[0][0]))} ${last.s.map(s => liftSet(s, id)).join(EN ? ', ' : '، ')}${best ? ` · ${_('أعلى وزن:')} <b>${best}${_(' كجم')}</b>` : ''}</p>` : ''}</div>
     ${now ? `<ol class="lfs">${now.s.map((s, i) => `<li><span>${_('مجموعة {0}', i + 1)}</span><b>${liftSet(s, id)}</b><button type="button" data-lfdel="${i}" aria-label="${_('امسح مجموعة {0}', i + 1)}">${X}</button></li>`).join('')}</ol>` : ''}
-    <div class="lfr">${step('r', { min: _('دقايق'), sec: _('ثواني'), reps: _('عدات') }[kind], kind === 'reps' ? 1 : 5, 'numeric')}${kind === 'min' ? '' : step('w', _('الوزن (كجم)'), 2.5, 'decimal')}<button type="button" class="lfgo" data-lfadd>${_('سجل المجموعة {0}', (now?.s.length || 0) + 1)}</button></div><p class="lfe" role="alert"></p>
+    <div class="lfr">${step('r', { min: _('دقايق'), sec: _('ثواني'), reps: _('عدات') }[kind], kind === 'reps' ? 1 : 5, 'numeric')}${kind === 'min' ? '' : step('w', _('الوزن (كجم)'), 2.5, 'decimal')}<button type="button" class="lfgo" data-lfadd>${_('سجل المجموعة {0}', (now?.s.length || 0) + 1)}</button></div><p class="lfe" role="alert"></p>${restOff() ? `<button class="b t" type="button" data-reston>${_('شغّل عداد الراحة')}</button>` : ''}
     ${past.length > 1 ? `<details><summary>${_('كل المرات اللي فاتت')}</summary><ul>${past.slice(0, 12).map(([d, x]) => `<li><span>${dateTxt(d)}</span><b>${x.s.map(s => liftSet(s, x.id)).join(EN ? ', ' : '، ')}</b></li>`).join('')}</ul></details>` : ''}</div>`;
 }
 /* the line on top of the library: what is written down today */
@@ -76,6 +76,7 @@ function liftProgress(t, sentOnly) {
   return `<section class="panel lfprog"><h2>${sentOnly ? _('تقدم المتدرب في التمارين') : _('تقدمك في التمارين')}</h2><ul>${list.slice(0, 6).map(row).join('')}</ul>${list.length > 6 ? `<details><summary>${_('شوف الباقي ({0})', list.length - 6)}</summary><ul>${list.slice(6).map(row).join('')}</ul></details>` : ''}</section>`;
 }
 
+app.addEventListener('click', e => { const b = e.target.closest('[data-reston]'); if (b) { restOn(); b.remove(); toastMsg(_('العداد هيشتغل لوحده بعد كل مجموعة تسجلها.')); } });
 app.addEventListener('input', e => { const k = e.target.dataset.li; if (k) liftIn[e.target.closest('[data-lift]').dataset.lift][k] = e.target.value; });
 app.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.li) { e.preventDefault(); e.target.closest('[data-lift]').querySelector('[data-lfadd]').click(); } });
 app.addEventListener('click', e => {
@@ -105,6 +106,6 @@ app.addEventListener('click', e => {
   const past = Math.max(0, ...liftPast(t, id).flatMap(([, x]) => x.s.map(s => +s.w || 0))), today = Math.max(0, ...(old?.s || []).map(s => +s.w || 0));
   const m = MOVE[id] || { name: id.slice(2), ar: '', tool: '' };
   l.lifts = old ? l.lifts.map(x => x === old ? { ...x, s: [...x.s, { r, w }] } : x) : [...l.lifts, { id, n: m.name, a: m.ar, k: m.tool, s: [{ r, w }] }];
-  v.r = r; v.w = w === '0' ? '' : w; syncPlan(t, d, l); saveDraft(t, d, drafted); draw('[data-lfadd]');
+  v.r = r; v.w = w === '0' ? '' : w; syncPlan(t, d, l); saveDraft(t, d, drafted); if (unitOf(id) !== 'min') restStart(); draw('[data-lfadd]');
   if (past && +w > past && +w > today) toastMsg(_('رقم جديد ليك: {0} كجم!', w));
 });

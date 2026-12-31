@@ -78,6 +78,13 @@ const actions: Record<string, (b: Record<string, unknown>, req: Request, ip: str
     if ((await admin.rpc("srv_claim_coach", { p_code: code, p_user: id })).data !== true) { await admin.auth.admin.deleteUser(id); throw new Fail("bad_code", 403); }
     return { id };
   },
+  // public: "I forgot my password". Says the same thing whether the number is registered or not.
+  async forgot(b, _req, ip) {
+    const phone = phoneOf(b.phone); await limit("forgot", ip, 6); await limit("forgot", "all", 100);
+    const { data } = await admin.from("trainees").select("id").eq("phone", phone).maybeSingle();
+    if (data) await admin.from("resets").upsert({ trainee_id: data.id }, { onConflict: "trainee_id", ignoreDuplicates: true });
+    return { ok: true };
+  },
   // coach only
   async add(b, req) { await mustBeCoach(req); return newTrainee(b); },
   async credentials(b, req) {
@@ -94,6 +101,7 @@ const actions: Record<string, (b: Record<string, unknown>, req: Request, ip: str
       if (error) throw new Fail(ch.email ? "phone_taken" : "bad_password", 409);
       if (ch.email) { const { error: e } = await admin.from("trainees").update({ phone }).eq("id", t.id); if (e) { await admin.auth.admin.updateUserById(t.id, { email: mail(t.phone), email_confirm: true }); throw new Fail("server", 500); } }
     }
+    if (ch.password) await admin.from("resets").delete().eq("trainee_id", t.id);
     return { ok: true };
   },
   async remove(b, req) {

@@ -34,7 +34,7 @@ function today(t, pv) {
       ${t.program.notes.trim() ? `<div class="note"><b>${_('تعليمات الكابتن')}</b><br>${esc(t.program.notes)}</div>` : ''}
       ${reply ? `<div class="note"><b>${_('رد الكابتن على تقرير {0}', dateTxt(reply))}</b><br>${esc(t.log[reply].reply)}</div>` : ''}<button class="b install" type="button" data-install>${_('نزّل التطبيق')}</button></div>
       <div class="pic" role="img" aria-label="${_('صورة كابتن عبدالله')}">${_('كابتن عبدالله صلاح بهيج')}</div></div>
-    <div class="seg" role="group" aria-label="${_('يوم التقرير')}">${[0, 1].map(n => `<button data-a="back" data-v="${n}" data-k="b${n}" aria-pressed="${back === n}">${n ? _('امبارح') : _('النهارده')}</button>`).join('')}</div>
+    ${pv ? '' : subAlert(t) + checkNudge(t)}<div class="seg" role="group" aria-label="${_('يوم التقرير')}">${[0, 1].map(n => `<button data-a="back" data-v="${n}" data-k="b${n}" aria-pressed="${back === n}">${n ? _('امبارح') : _('النهارده')}</button>`).join('')}</div>
     <fieldset ${pv ? 'disabled' : ''}><div class="me"><section class="panel"><div class="ph2"><h2>${p.title ? _('التمرين') + ': ' + esc(p.title) : _('التمرين')}</h2>${p.ex.length ? `<span class="muted">${_('خلّصت {0} من {1}', dn, p.ex.length)}</span>` : ''}</div>
         ${ex || `<p class="muted">${hasProg(t) ? _('اليوم ده راحة.') : _('لسه مفيش تمارين متسجلة.')}</p>`}
         ${liftList(l, pv, p)}
@@ -53,7 +53,7 @@ let shots = [], shotLink = '', illDraft = null;   // chosen photos stay in this 
 function extras(t) {
   return `<section class="panel" id="cal" style="margin-top:20px">${calCard(t)}</section><div class="me extras"><form class="panel" data-f="ill"><h2>${_('الأمراض اللي عندي')}</h2><p class="muted">${_('الكابتن بيشوفها وهو بيعمل برنامجك. حدّثها لو حاجة اتغيرت.')}</p>
       <textarea class="in" name="illness" maxlength="2000" aria-label="${_('الأمراض اللي عندي')}" placeholder="${_('اكتب الأمراض اللي عندك هنا، ولو بتاخد علاج أو عندك حساسية')}">${esc(illDraft ?? t.illness)}</textarea><div class="err" role="alert"></div><button class="b p">${_('احفظ')}</button></form>
-    ${ses.get().whatsapp ? `<section class="panel" id="shots">${shotBox()}</section>` : ''}</div>`;
+    ${ses.get().whatsapp ? `<section class="panel" id="shots">${shotBox()}</section>` : ''}${subCard(t)}</div>`;
 }
 function shotBox() {
   return `<h2>${_('صور للكابتن')}</h2><p class="muted">${_('صور جسمك أو تقدمك، لحد 4 صور. بتتبعت للكابتن على واتساب.')}</p>
@@ -87,7 +87,7 @@ function myPlan(t) {
 const pvLog = () => session.role === 'coach';
 function myLog(t) {
   const rs = reports(t);
-  return `<div class="titled"><h1>${_('تقاريري')}</h1>${rs.length ? `<button class="b" data-a="pdf" data-id="${t.id}" data-v="log">${_('حمّل PDF')}</button>` : ''}</div><p class="muted" style="margin:4px 0 22px">${_('كل يوم بعته للكابتن، ورده عليه.')}</p><div class="stack" style="gap:18px">${strip(t)}${pvLog() ? '' : liftWaiting(t)}${liftProgress(t, pvLog())}${rs.map((d, i) => report(t, d, 'me', i === 0)).join('') || `<div class="panel rest"><h2>${_('لسه مبعتش تقارير')}</h2><p class="muted">${_('خلّص يومك وابعته من صفحة النهارده.')}</p></div>`}</div>`;
+  return `<div class="titled"><h1>${_('تقاريري')}</h1>${rs.length ? `<button class="b" data-a="pdf" data-id="${t.id}" data-v="log">${_('حمّل PDF')}</button>` : ''}</div><p class="muted" style="margin:4px 0 22px">${_('كل يوم بعته للكابتن، ورده عليه.')}</p><div class="stack" style="gap:18px">${strip(t)}${pvLog() ? bodyProgress(t, true) : liftWaiting(t) + bodyProgress(t, false)}${liftProgress(t, pvLog())}${rs.map((d, i) => report(t, d, 'me', i === 0)).join('') || `<div class="panel rest"><h2>${_('لسه مبعتش تقارير')}</h2><p class="muted">${_('خلّص يومك وابعته من صفحة النهارده.')}</p></div>`}</div>`;
 }
 /* shrink a meal photo so it fits in storage */
 const shrink = file => new Promise((ok, no) => { const u = URL.createObjectURL(file), im = new Image(); im.onload = () => { const k = Math.min(1, 900 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * k; c.height = im.height * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(b => b ? ok(b) : no(), 'image/jpeg', .75); }; im.onerror = no; im.src = u; });

@@ -68,13 +68,16 @@ const text = v => typeof v === 'string' ? v : '';
 const cleanLifts = v => arr(v).map(x => ({ id: String(x.id), n: x.n, a: text(x.a), k: text(x.k), s: (Array.isArray(x.s) ? x.s : []).map(s => ({ r: String(s?.r ?? ''), w: String(s?.w ?? '') })) })).filter(x => x.s.length);
 const cleanDraft = d => ({ ex: obj(d.ex), meals: obj(d.meals), pics: obj(d.pics), lifts: cleanLifts(d.lifts), moreEx: text(d.moreEx), moreFood: text(d.moreFood), feel: text(d.feel), pain: text(d.pain), note: text(d.note) });
 const put = {
-  trainees(r) { const t = find(r.id), row = { ...r, plan: r.plan || '' }; if (t) Object.assign(t, row); else db.trainees.unshift({ program: emptyProg(), log: {}, chat: [], ...row }); },
+  trainees(r) { const t = find(r.id), row = { ...r, plan: r.plan || '' }; if (t) Object.assign(t, row); else db.trainees.unshift({ program: emptyProg(), log: {}, chat: [], pays: [], checks: [], reset: null, ...row }); },
   programs(r) { const t = find(r.trainee_id); if (!t) return; const days = {}; for (const [d, x] of Object.entries(obj(r.days))) if (x) days[d] = { title: text(x.title), ex: arr(x.ex) };
     t.program = { days, meals: arr(r.meals).map(m => ({ ...m, f: text(m.f), t: text(m.t) })), notes: r.notes, kcal: r.kcal || null }; },
   logs(r) { const t = find(r.trainee_id); if (!t) return; const l = t.log[r.date] || {}, plan = obj(r.sent?.plan);
     t.log[r.date] = { ...l, ...cleanDraft(obj(r.draft)), sent: r.sent ? { ...cleanDraft(r.sent), plan: { title: text(plan.title), ex: arr(plan.ex), meals: arr(plan.meals) }, at: r.sent_at } : undefined }; mark(t.log[r.date]); },
   replies(r) { const t = find(r.trainee_id); if (!t) return; const l = t.log[r.date] ||= blank(); l.reply = r.reply; l.seenAt = r.seen_at; mark(l); }
 };
+const nums = (r, ks) => Object.fromEntries(ks.filter(k => r[k] != null).map(k => [k, +r[k]]));
+const putPay = r => find(r.trainee_id)?.pays.push({ ...r, amount: +r.amount });
+const putCheck = r => find(r.trainee_id)?.checks.push({ ...r, ...nums(r, ['weight', 'waist', 'chest', 'hips', 'arm']), pics: (Array.isArray(r.pics) ? r.pics : []).filter(p => typeof p === 'string' && p.startsWith(r.trainee_id + '/')).slice(0, 2) });
 /* a chat message: added in its place, or updated when it is read */
 function putMsg(r) {
   const c = find(r.trainee_id)?.chat; if (!c) return;
@@ -103,12 +106,15 @@ async function load() {
   if (!role) { await sb.auth.signOut({ scope: 'local' }); session = {}; db = { trainees: [] }; return hint(''); }
   const since = role === 'coach' ? ago(COACH_DAYS) : '2000-01-01';
   const chatFrom = role === 'coach' ? ago(CHAT_DAYS) : '2000-01-01';
-  const [ps, ls, rs, ms] = await Promise.all([rows(() => sb.from('programs').select('*').order('trainee_id')),
+  const [ps, ls, rs, ms, pay, chk, rst] = await Promise.all([rows(() => sb.from('programs').select('*').order('trainee_id')),
     rows(() => sb.from('logs').select('*').gte('date', since).order('date').order('trainee_id')),
     rows(() => sb.from('replies').select('*').gte('date', since).order('date').order('trainee_id')),
-    rows(() => sb.from('messages').select('*').gte('created_at', chatFrom).order('created_at').order('id'))]);
+    rows(() => sb.from('messages').select('*').gte('created_at', chatFrom).order('created_at').order('id')),
+    rows(() => sb.from('payments').select('*').order('ends').order('id')), rows(() => sb.from('checkins').select('*').order('date').order('trainee_id')), role === 'coach' ? rows(() => sb.from('resets').select('*').order('asked_at').order('trainee_id')) : []]);
   session = { role, id: s.user.id }; db = { trainees: [] };
-  ts.forEach(put.trainees); ps.forEach(put.programs); ls.forEach(put.logs); rs.forEach(put.replies); ms.forEach(putMsg);
+  ts.forEach(put.trainees); ps.forEach(put.programs); ls.forEach(put.logs); rs.forEach(put.replies); ms.forEach(putMsg); pay.forEach(putPay); chk.forEach(putCheck);
+  rst.forEach(r => { const t = find(r.trainee_id); if (t) t.reset = r.asked_at; });
+  session.pay = (await sb.rpc('pay_info')).data || null;
   if (role === 'trainee') session.whatsapp = (await sb.rpc('coach_whatsapp')).data || '';
   hint(role); await signPics();
 }
@@ -118,7 +124,7 @@ const hint = role => { if (window.PREVIEW) return; try { role ? localStorage.set
 /* ---------- meal photos (private; shown through temporary links) ---------- */
 const picURL = {};
 async function signPics() {
-  const need = [...new Set(db.trainees.flatMap(t => Object.values(t.log).flatMap(l => [...Object.values(l.pics || {}), ...Object.values(l.sent?.pics || {})])))].filter(p => typeof p === 'string' && !picURL[p]);
+  const need = [...new Set(db.trainees.flatMap(t => Object.values(t.log).flatMap(l => [...Object.values(l.pics || {}), ...Object.values(l.sent?.pics || {})]).concat(t.checks.flatMap(c => c.pics))))].filter(p => typeof p === 'string' && !picURL[p]);
   for (let i = 0; i < need.length; i += 200) {
     const { data } = await sb.storage.from('meals').createSignedUrls(need.slice(i, i + 200), 12 * 3600);
     (data || []).forEach(x => { if (x.signedUrl) picURL[x.path] = x.signedUrl; });
@@ -199,6 +205,9 @@ function live(changed) {
   const ch = sb.channel('site');
   Object.keys(put).forEach(table => ch.on('postgres_changes', { event: '*', schema: 'public', table }, p => { const r = p.eventType === 'DELETE' ? p.old : p.new; if (r && (r.id || r.trainee_id)) pull(table, r); }));
   ch.on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, p => { if (p.new?.id) window.onMessage?.(p.new); });
+  /* payments, weigh-ins and password requests change rarely: read everything again */
+  let again_ = 0; const all = () => { clearTimeout(again_); again_ = setTimeout(async () => { if (busy()) return all(); const before = look(); try { await load(); } catch { return; } if (look() !== before) changed(); }, 700); };
+  ['payments', 'checkins', 'resets'].forEach(table => ch.on('postgres_changes', { event: '*', schema: 'public', table }, all));
   ch.subscribe();
   /* phones cut the connection while asleep: read everything again on return */
   let hid = 0;

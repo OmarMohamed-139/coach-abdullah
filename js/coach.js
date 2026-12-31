@@ -11,7 +11,8 @@ function people() {
   return l.map(t => `<button class="person" data-a="open" data-v="${t.id}" aria-current="${t.id === lastId}">${ava(t)}<b>${esc(t.name)}</b>${badge(t)}<small>${_(esc(t.goal))}${t.injuries || t.illness ? _(' · فيه ملاحظات صحية') : ''}</small></button>`).join('')
     || `<p class="muted" style="padding:12px">${db.trainees.length ? _('مفيش متدرب بالاسم ده.') : _('لسه مفيش متدربين. أول واحد يملا الاستمارة هيظهر هنا.')}</p>`;
 }
-const coachBar = cur => bar([['#coach', _('المتابعة'), unseen().length + reqs().length], ['#trainees', _('المتدربين')], ['#plans', _('الجداول')], ['#chats', _('الشات'), allNew()]], cur, `<div class="who"><i class="av"></i><span>${_('كابتن عبدالله')}</span></div><button class="b" data-a="out">${_('خروج')}</button>`);
+const todo = () => unseen().length + reqs().length + db.trainees.filter(t => t.reset).length;
+const coachBar = cur => bar([['#coach', _('المتابعة'), todo()], ['#trainees', _('المتدربين')], ['#plans', _('الجداول')], ['#chats', _('الشات'), allNew()]], cur, `<div class="who"><i class="av"></i><span>${_('كابتن عبدالله')}</span></div><button class="b" data-a="out">${_('خروج')}</button>`);
 
 /* follow-up: what needs the coach now */
 function follow(id) {
@@ -21,9 +22,10 @@ function follow(id) {
   const row = (t, sub, end, tab) => `<a class="row" href="#trainees/${t.id}/${tab}">${ava(t)}<span><b>${esc(t.name)}</b><small>${sub}</small></span>${end}</a>`;
   app.innerHTML = `${coachBar('#coach')}<main class="wrap"><div class="titled"><h1>${_('المتابعة')}</h1><div class="acts"><button class="b" type="button" data-a="qr">${_('QR الاشتراك')}</button><button class="b install" type="button" data-install>${_('نزّل التطبيق')}</button></div></div><p class="muted" style="margin:4px 0 26px">${DAYS[new Date().getDay()]} ${new Date().getDate()}/${new Date().getMonth() + 1}</p>
     ${ask.length ? `<section class="panel asks"><h2>${_('طلبات اشتراك جديدة')}</h2><div class="rows">${ask.map(t => `<div class="ask"><a href="#trainees/${t.id}/info"><b>${esc(t.name)}</b><small>${_('{0} · {1} سنة · {2} كجم · {3} سم', _(esc(t.goal)), esc(t.age), esc(t.weight), esc(t.height))}</small>${t.plan ? `<small>${_('الاشتراك')}: ${_(PLANS[t.plan] || '')}</small>` : ''}${t.injuries ? `<em>${_('إصابات')}: ${esc(t.injuries)}</em>` : ''}${t.illness ? `<em>${_('أمراض')}: ${esc(t.illness)}</em>` : ''}</a>${decide(t)}</div>`).join('')}</div></section>` : ''}
-    <div class="me"><section class="panel"><h2>${_('تقارير جديدة')}</h2><div class="rows">${nw.map(([t, d]) => { const r = t.log[d].sent; return row(t, `${dateTxt(d)} · ${repSum(r)}${r.pain ? `<em>${_('وجع: {0}', esc(r.pain))}</em>` : ''}`, `<span class="tag new">${_('جديد')}</span>`, 'log'); }).join('') || `<p class="muted">${_('شفت كل التقارير. أي تقرير جديد هيظهر هنا.')}</p>`}</div>
+    ${forgotPanel()}<div class="me"><section class="panel"><h2>${_('تقارير جديدة')}</h2><div class="rows">${nw.map(([t, d]) => { const r = t.log[d].sent; return row(t, `${dateTxt(d)} · ${repSum(r)}${r.pain ? `<em>${_('وجع: {0}', esc(r.pain))}</em>` : ''}`, `<span class="tag new">${_('جديد')}</span>`, 'log'); }).join('') || `<p class="muted">${_('شفت كل التقارير. أي تقرير جديد هيظهر هنا.')}</p>`}</div>
       ${read.length ? `<h3 style="margin-top:26px">${_('تقارير النهارده اللي شفتها')}</h3><div class="rows">${read.map(t => row(t, repSum(t.log[iso()].sent), '', 'log')).join('')}</div>` : ''}</section>
     <div class="stack" style="gap:20px"><section class="panel"><h2>${_('مستنيين برنامج')}</h2><div class="rows">${wait.map(t => row(t, _('{0} · يقدر ينزل {1}', _(esc(t.goal)), nDays(+t.want)), `<span class="tag">${_('اعمل البرنامج')}</span>`, 'plan')).join('') || `<p class="muted">${_('كل المتدربين عندهم برامج.')}</p>`}</div></section>
+      ${duePanel()}
       <section class="panel"><h2>${_('لسه مبعتوش تقرير النهارده')}</h2><div class="rows">${late.map(t => row(t, t.program.days[new Date().getDay()] ? _('عليه تمرين النهارده') : _('يوم راحة'), '', 'log')).join('') || `<p class="muted">${_('مفيش حد متأخر.')}</p>`}</div></section></div></div></main>`;
 }
 function coach(id, tab) {
@@ -46,30 +48,32 @@ function seenNow(t) {
   const fresh = reports(t).filter(d => !t.log[d].seen); if (!fresh.length) return;
   fresh.forEach(d => { t.log[d].seen = true; });
   markSeen(t, fresh).catch(e => { console.warn(e); fresh.forEach(d => { t.log[d].seen = false; }); });
-  const b = app.querySelector('.tabs i'), n = unseen().length + reqs().length; if (b) n ? b.textContent = n : b.remove();
+  const b = app.querySelector('.tabs i'), n = todo(); if (b) n ? b.textContent = n : b.remove();
   app.querySelector('.people').innerHTML = people();
 }
 function detail(t, tab) {
   if (!isIn(t)) tab = 'info';
-  if (!['log', 'plan', 'info'].includes(tab)) tab = reports(t).length ? 'log' : hasProg(t) ? 'plan' : 'info';
+  if (!['log', 'plan', 'info', 'pay'].includes(tab)) tab = reports(t).length ? 'log' : hasProg(t) ? 'plan' : 'info';
   const h = (l, v) => `<div class="${v ? 'has' : ''}"><b>${l}</b><p>${esc(v) || _('مفيش')}</p></div>`;
   const f = (l, v) => `<div><dt>${l}</dt><dd>${v || _('مش محدد')}</dd></div>`;
   const others = db.trainees.filter(x => x.id !== t.id && hasProg(x)), rs = reports(t);
   const health = `<div class="health">${h(_('إصابات'), t.injuries)}${h(_('أمراض'), t.illness)}</div>`;
   const body = {
-    log: () => `${strip(t)}${liftProgress(t, true)}${rs.map((d, i) => report(t, d, 'coach', i === 0 || !t.log[d].seen)).join('') || `<div class="panel rest"><h2>${_('لسه مفيش تقارير')}</h2><p class="muted">${_('أول ما {0} يبعت تقرير يومه، هتلاقي هنا أكل إيه واتمرن إيه.', esc(t.name))}</p></div>`}`,
+    log: () => `${strip(t)}${bodyProgress(t, true)}${liftProgress(t, true)}${rs.map((d, i) => report(t, d, 'coach', i === 0 || !t.log[d].seen)).join('') || `<div class="panel rest"><h2>${_('لسه مفيش تقارير')}</h2><p class="muted">${_('أول ما {0} يبعت تقرير يومه، هتلاقي هنا أكل إيه واتمرن إيه.', esc(t.name))}</p></div>`}`,
     plan: () => `${t.injuries || t.illness ? health : ''}${others.length ? `<div class="copy"><label for="cp">${_('ابدأ من برنامج متدرب تاني:')}</label><select class="in" id="cp">${others.map(o => `<option value="${o.id}">${esc(o.name)}</option>`).join('')}</select><button class="b" data-a="copy">${_('انسخ البرنامج')}</button></div>` : ''}
       <div class="copy"><span>${_('ابدأ من جدول جاهز، وعدله زي ما تحب:')}</span><button class="b p" type="button" data-give data-who="${t.id}">${_('الجداول الجاهزة')}</button></div>
       <div class="edit"><section class="panel" id="train">${train(t)}</section><section class="panel" id="food">${food(t)}</section></div><section class="panel" id="cal">${calCard(t)}</section>`,
     info: () => `<section class="panel"><div class="ph2" style="margin:0"><h2>${_('استمارة المتدرب')}</h2><a class="b t" href="#edit/${t.id}">${_('تعديل')}</a></div>
       <dl class="facts">${f(_('السن'), esc(t.age) + _(' سنة'))}${f(_('الوزن'), esc(t.weight) + _(' كجم'))}${f(_('الطول'), esc(t.height) + _(' سم'))}${f(_('الهدف'), _(esc(t.goal)))}${f(_('يقدر ينزل'), nDays(+t.want))}${f(_('الاشتراك'), _(PLANS[t.plan] || ''))}${f(_('الموبايل'), t.phone && `<bdi>${esc(t.phone)}</bdi>`)}</dl>${health}</section>
-      ${hasProg(t) || !isIn(t) ? '' : `<div><a class="b p" href="#trainees/${t.id}/plan">${_('اعمل البرنامج')}</a></div>`}`
+      ${hasProg(t) || !isIn(t) ? '' : `<div><a class="b p" href="#trainees/${t.id}/plan">${_('اعمل البرنامج')}</a></div>`}
+      ${isIn(t) ? `<section class="panel"><h2>${_('كلمة السر')}</h2><p class="muted" style="margin:6px 0 14px">${_('لو نسيها، اعمله واحدة جديدة وابعتها على رقمه المسجل. القديمة هتقف على طول.')}</p>${passBox(t)}</section>` : ''}`,
+    pay: () => payTab(t)
   }[tab]();
   if (!isIn(t)) return `<a class="b t back" href="#trainees">${_('كل المتدربين')}</a><div class="dh"><div><h2 style="font-size:30px">${esc(t.name)}</h2><span class="saved">${_('طلب اشتراك مستني موافقتك. لحد ما تقبله مش هيقدر يستخدم صفحته.')}</span></div>${decide(t)}</div>${body}`;
   return `<a class="b t back" href="#trainees">${_('كل المتدربين')}</a>
   <div class="dh"><div><h2 style="font-size:30px">${esc(t.name)}</h2><span class="saved" id="saved" role="status">${_('{0} · {1} سنة · {2} كجم · {3} سم', _(esc(t.goal)), esc(t.age), esc(t.weight), esc(t.height))}</span></div>
     ${hasProg(t) || rs.length ? `<button class="b" data-a="pdf" data-id="${t.id}" data-v="${tab}">${_('حمّل PDF')}</button>` : ''}<a class="b" href="#chats/${t.id}">${_('الشات')}</a><a class="b" href="#view/${t.id}">${_('شوف صفحة المتدرب')}</a><button class="b" data-a="del">${_('حذف')}</button></div>
-  <nav class="sub" aria-label="${_('ملف المتدرب')}">${[['log', _('التقارير')], ['plan', _('البرنامج')], ['info', _('الاستمارة')]].map(([k, l]) => `<a href="#trainees/${t.id}/${k}" ${k === tab ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</nav>${body}`;
+  <nav class="sub" aria-label="${_('ملف المتدرب')}">${[['log', _('التقارير')], ['plan', _('البرنامج')], ['info', _('الاستمارة')], ['pay', _('الاشتراك')]].map(([k, l]) => `<a href="#trainees/${t.id}/${k}" ${k === tab ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</nav>${body}`;
 }
 function train(t) {
   if (selDay === null) selDay = activeDays(t)[0] ?? 6;

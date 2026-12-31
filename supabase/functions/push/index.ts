@@ -25,6 +25,9 @@ function message(i: Item, en: boolean) {
     update: ["التطبيق اتحدث", "افتحه وشوف الجديد.", "The app was updated", "Open it to see what is new.", "login.html"],
     message: i.self ? ["رسالة من الكابتن", "كابتن عبدالله بعتلك رسالة.", "Message from your coach", "Coach Abdullah sent you a message.", "trainee.html#me/chat"]
       : ["رسالة جديدة", `وصلتك رسالة من ${i.name}.`, "New message", `${i.name} sent you a message.`, `coach.html#chats/${i.trainee}`],
+    forgot: ["نسي كلمة السر", `${i.name} محتاج كلمة سر جديدة.`, "Forgotten password", `${i.name} needs a new password.`, "coach.html#coach"],
+    renew: i.self ? ["اشتراكك قرب يخلص", "افتح التطبيق وشوف طريقة التجديد.", "Your subscription is ending", "Open the app to see how to renew.", "trainee.html#me"]
+      : ["اشتراك قرب يخلص", `اشتراك ${i.name} محتاج تجديد.`, "Subscription ending", `${i.name} is due to renew.`, coach("pay")],
     reply: ["رد من الكابتن", "كابتن عبدالله رد على تقريرك.", "Your coach replied", "Coach Abdullah replied to your report.", "trainee.html#me/log"],
     program: i.first ? ["برنامجك جاهز", "كابتن عبدالله كتب برنامجك.", "Your program is ready", "Coach Abdullah wrote your program.", "trainee.html#me/plan"]
       : ["برنامجك اتعدل", "كابتن عبدالله عدّل برنامجك.", "Your program changed", "Coach Abdullah updated your program.", "trainee.html#me/plan"],

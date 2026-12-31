@@ -29,7 +29,8 @@ function form(t, mode, plan) {
     </div>
     <div class="err" role="alert"></div>
     <div style="display:flex;gap:10px;margin-top:22px;flex-wrap:wrap"><button class="b p">${{ join: _('ابعت الاستمارة'), add: _('ضيف المتدرب'), edit: _('احفظ التعديل') }[mode]}</button>
-    <a class="b" href="${mode === 'join' ? 'login.html' : mode === 'add' ? '#trainees' : ses.get().role === 'coach' ? '#trainees/' + t.id : '#me'}">${mode === 'join' ? _('عندي حساب') : _('رجوع')}</a></div></form>`);
+    <a class="b" href="${mode === 'join' ? 'login.html' : mode === 'add' ? '#trainees' : ses.get().role === 'coach' ? '#trainees/' + t.id : '#me'}">${mode === 'join' ? _('عندي حساب') : _('رجوع')}</a></div>
+    ${mode === 'join' ? `<p class="muted" style="margin-top:18px">${_('بياناتك الصحية بتوصل للكابتن عشان برنامجك بس.')} <a class="b t" style="padding:0" href="privacy.html">${_('سياسة الخصوصية')}</a></p>` : ''}</form>`);
 }
 const join = plan => form(null, 'join', plan);
 const add = () => form(null, 'add');
