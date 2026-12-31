@@ -57,7 +57,7 @@ function detail(t, tab) {
   const others = db.trainees.filter(x => x.id !== t.id && hasProg(x)), rs = reports(t);
   const health = `<div class="health">${h(_('إصابات'), t.injuries)}${h(_('أمراض'), t.illness)}</div>`;
   const body = {
-    log: () => `${strip(t)}${rs.map((d, i) => report(t, d, 'coach', i === 0 || !t.log[d].seen)).join('') || `<div class="panel rest"><h2>${_('لسه مفيش تقارير')}</h2><p class="muted">${_('أول ما {0} يبعت تقرير يومه، هتلاقي هنا أكل إيه واتمرن إيه.', esc(t.name))}</p></div>`}`,
+    log: () => `${strip(t)}${liftProgress(t, true)}${rs.map((d, i) => report(t, d, 'coach', i === 0 || !t.log[d].seen)).join('') || `<div class="panel rest"><h2>${_('لسه مفيش تقارير')}</h2><p class="muted">${_('أول ما {0} يبعت تقرير يومه، هتلاقي هنا أكل إيه واتمرن إيه.', esc(t.name))}</p></div>`}`,
     plan: () => `${t.injuries || t.illness ? health : ''}${others.length ? `<div class="copy"><label for="cp">${_('ابدأ من برنامج متدرب تاني:')}</label><select class="in" id="cp">${others.map(o => `<option value="${o.id}">${esc(o.name)}</option>`).join('')}</select><button class="b" data-a="copy">${_('انسخ البرنامج')}</button></div>` : ''}
       <div class="edit"><section class="panel" id="train">${train(t)}</section><section class="panel" id="food">${food(t)}</section></div><section class="panel" id="cal">${calCard(t)}</section>`,
     info: () => `<section class="panel"><div class="ph2" style="margin:0"><h2>${_('استمارة المتدرب')}</h2><a class="b t" href="#edit/${t.id}">${_('تعديل')}</a></div>

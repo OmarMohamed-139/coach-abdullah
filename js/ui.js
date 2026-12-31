@@ -77,8 +77,9 @@ function report(t, d, who, open) {
   const line = (k, v) => v ? `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>` : '';
   return `<details class="panel rep" ${open ? 'open' : ''}><summary><span><b>${dateTxt(d)}${r.plan.title ? ': ' + esc(r.plan.title) : ''}</b><small>${repSum(r)}</small></span>${fresh ? `<span class="tag new">${_('جديد')}</span>` : `<span class="muted">${clock(r.at)}</span>`}</summary>
     ${r.pain ? `<div class="pain"><b>${_('وجع أو تعب')}</b><p>${esc(r.pain)}</p></div>` : ''}
-    <div class="two"><section><h3>${_('التمرين')}</h3><ul class="res">${ex || (r.lifts?.length ? '' : `<li><span>${_('يوم راحة')}</span></li>`)}${liftRows(r)}${r.moreEx ? `<li class="alt"><b>${_('زيادة')}</b><p>${esc(r.moreEx)}</p></li>` : ''}</ul></section>
+    <div class="two"><section><h3>${_('التمرين')}</h3><ul class="res">${ex || `<li><span>${_('يوم راحة')}</span></li>`}${r.moreEx ? `<li class="alt"><b>${_('زيادة')}</b><p>${esc(r.moreEx)}</p></li>` : ''}</ul></section>
       <section><h3>${_('الأكل')}</h3><ul class="res">${ml}${r.moreFood ? `<li class="alt"><b>${ml ? _('زيادة') : _('أكل اليوم')}</b><p>${esc(r.moreFood)}</p></li>` : ''}${!ml && !r.moreFood ? `<li><span>${_('مكتبش أكل')}</span></li>` : ''}</ul></section></div>
+    ${liftRows(r)}
     ${r.feel || r.note ? `<dl class="ext">${line(_('التمرين كان'), r.feel && _(r.feel))}${line(_('ملاحظة المتدرب'), r.note)}</dl>` : ''}
     <p class="dayfile"><button class="b t" data-a="pdfday" data-id="${t.id}" data-v="${d}">${_('حمّل تقرير اليوم ده PDF')}</button></p>
     ${who === 'coach' ? `<form class="reply" data-f="reply" data-id="${t.id}" data-d="${d}"><label class="f"><span>${_('ردك على {0}', esc(t.name))}</span><textarea class="in" name="reply" placeholder="${_('اكتب تعليقك على اليوم')}">${esc(l.reply)}</textarea></label><button class="b p">${l.reply ? _('عدّل الرد') : _('ابعت الرد')}</button></form>`

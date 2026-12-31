@@ -85,9 +85,10 @@ function myPlan(t) {
       <div class="days" style="margin:16px 0 10px">${WEEK.map(d => dayBtn(t, d, sel)).join('')}</div>${ex.map(e => row(e.n, '', setTxt(e))).join('') || `<p class="muted" style="padding-top:12px">${x ? _('الكابتن لسه مكتبش تمارين اليوم ده.') : _('يوم راحة.')}</p>`}</section>
     <section class="panel"><h2>${_('الأكل كل يوم')}</h2>${t.program.kcal ? `<p class="muted" style="margin-top:4px">${_('هدفك من الكابتن')}: ${kcalTxt(t.program.kcal)}</p>` : ''}${ms.map(m => row(m.n || _('وجبة'), m.f, tm(m.t))).join('') || `<p class="muted">${_('الكابتن لسه مكتبش نظام الأكل.')}</p>`}</section></div>` : ''}`;
 }
+const pvLog = () => session.role === 'coach';
 function myLog(t) {
   const rs = reports(t);
-  return `<div class="titled"><h1>${_('تقاريري')}</h1>${rs.length ? `<button class="b" data-a="pdf" data-id="${t.id}" data-v="log">${_('حمّل PDF')}</button>` : ''}</div><p class="muted" style="margin:4px 0 22px">${_('كل يوم بعته للكابتن، ورده عليه.')}</p><div class="stack" style="gap:18px">${strip(t)}${rs.map((d, i) => report(t, d, 'me', i === 0)).join('') || `<div class="panel rest"><h2>${_('لسه مبعتش تقارير')}</h2><p class="muted">${_('خلّص يومك وابعته من صفحة النهارده.')}</p></div>`}</div>`;
+  return `<div class="titled"><h1>${_('تقاريري')}</h1>${rs.length ? `<button class="b" data-a="pdf" data-id="${t.id}" data-v="log">${_('حمّل PDF')}</button>` : ''}</div><p class="muted" style="margin:4px 0 22px">${_('كل يوم بعته للكابتن، ورده عليه.')}</p><div class="stack" style="gap:18px">${strip(t)}${pvLog() ? '' : liftWaiting(t)}${liftProgress(t, pvLog())}${rs.map((d, i) => report(t, d, 'me', i === 0)).join('') || `<div class="panel rest"><h2>${_('لسه مبعتش تقارير')}</h2><p class="muted">${_('خلّص يومك وابعته من صفحة النهارده.')}</p></div>`}</div>`;
 }
 /* shrink a meal photo so it fits in storage */
 const shrink = file => new Promise((ok, no) => { const u = URL.createObjectURL(file), im = new Image(); im.onload = () => { const k = Math.min(1, 900 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * k; c.height = im.height * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(b => b ? ok(b) : no(), 'image/jpeg', .75); }; im.onerror = no; im.src = u; });
