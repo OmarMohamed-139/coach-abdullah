@@ -97,3 +97,6 @@ h2{font-size:clamp(30px,3.9vw,52px);font-weight:700;line-height:1.3}h2 em,h1 em,
 
 /* on phones: heading, muscles, body, then the exercises, so the body stays beside its buttons */
 @media (max-width:980px){.lib{gap:0}.libt{display:contents}.libt>*,.libb{grid-column:1}.libt h2{order:1}.libt p{order:2;margin:10px 0 18px}.libm{order:3;margin-bottom:14px}.libb{order:4;margin-bottom:14px}.libs{order:5}.libt .pill{order:6}}
+
+/* ---------- the way to the calorie calculator ---------- */
+.flow>.calcband{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px 40px;margin-top:clamp(70px,8vw,120px);padding:clamp(28px,4vw,52px);border-radius:28px;background:var(--night);color:#fff}.calcband>div{flex:1 1 380px}.calcband h2{color:#fff;margin:0}.calcband em{color:var(--pop)}.calcband p{margin-top:10px;max-width:54ch;font-size:17.5px;line-height:1.8;color:var(--on-night-2)}@media (max-width:600px){.calcband .pill{width:100%}}

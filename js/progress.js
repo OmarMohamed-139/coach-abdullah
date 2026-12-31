@@ -22,10 +22,25 @@ function bodyProgress(t, coach) {
   const l = checksOf(t), a = l[0], z = l.at(-1); if (coach && !l.length) return '';
   const parts = Object.keys(SIZES).map(k => [k, l.filter(c => c[k])]).filter(([, x]) => x.length), withPics = l.filter(c => checkPics(c)), p0 = withPics[0], p1 = withPics.at(-1);
   return `<section class="panel body" id="body"><div class="ph2"><h2>${coach ? _('وزن المتدرب') : _('وزنك وقياساتك')}</h2>${z ? `<span class="muted">${_('آخر مرة: {0}', dateTxt(z.date))}</span>` : ''}</div>
-    ${z ? `<dl class="cal"><div class="main"><dt>${_('الوزن دلوقتي')}</dt><dd>${kg(z.weight)}</dd></div>${l.length > 1 ? `<div><dt>${_('من {0}', dateTxt(a.date))}</dt><dd>${change(a.weight, z.weight)}</dd></div>` : ''}${parts.map(([k, x]) => `<div><dt>${_(SIZES[k])}</dt><dd>${+x.at(-1)[k]}${_(' سم')}${x.length > 1 ? ` <small>${change(x[0][k], x.at(-1)[k])}</small>` : ''}</dd></div>`).join('')}</dl>${l.length > 1 ? weightLine(l) : ''}` : `<p class="muted">${_('سجل وزنك مرة كل أسبوع، والخط هيوضحلك ماشي إزاي. يوم واحد مش مقياس، الوزن بيطلع وينزل طبيعي.')}</p>`}
+    ${z ? `<dl class="cal"><div class="main"><dt>${_('الوزن دلوقتي')}</dt><dd>${kg(z.weight)}</dd></div>${l.length > 1 ? `<div><dt>${_('من {0}', dateTxt(a.date))}</dt><dd>${change(a.weight, z.weight)}</dd></div>` : ''}${parts.map(([k, x]) => `<div><dt>${_(SIZES[k])}</dt><dd>${+x.at(-1)[k]}${_(' سم')}${x.length > 1 ? ` <small>${change(x[0][k], x.at(-1)[k])}</small>` : ''}</dd></div>`).join('')}</dl>${l.length > 1 ? weightLine(l) : ''}` : `<p class="muted">${_('سجل وزنك مرة على الأقل كل أسبوع، والخط هيوضحلك ماشي إزاي. يوم واحد مش مقياس، الوزن بيطلع وينزل طبيعي. لو سجلت أكتر من مرة، متوسط الأسبوع يبقى أدق.')}</p>`}
     ${p1 ? `<div class="ba">${p0 !== p1 ? `<figure><div>${checkPics(p0)}</div><figcaption>${dateTxt(p0.date)}</figcaption></figure>` : ''}<figure><div>${checkPics(p1)}</div><figcaption>${dateTxt(p1.date)}</figcaption></figure></div>` : ''}
     ${coach ? '' : checkForm(t, z)}
     ${l.length > 1 ? `<details><summary>${_('كل المرات اللي فاتت')}</summary><div class="rows">${[...l].reverse().map(c => `<div class="row"><b>${dateTxt(c.date)}</b><span>${[kg(c.weight), ...Object.keys(SIZES).filter(k => c[k]).map(k => `${_(SIZES[k])} ${+c[k]}`)].join(' · ')}</span></div>`).join('')}</div></details>` : ''}</section>`;
+}
+/* ---------- the last 7 days next to the 7 before them: averages, and how much of the plan was done ---------- */
+function weekStats(t, back) {
+  const from = ago(6 + back * 7), to = ago(back * 7), inside = d => d >= from && d <= to, cs = checksOf(t).filter(c => inside(c.date)), rs = reports(t).filter(inside).map(d => t.log[d].sent), out = {};
+  const avg = l => l.length ? Math.round(l.reduce((a, b) => a + b, 0) / l.length * 10) / 10 : null, sum = f => rs.reduce((a, r) => a + f(r), 0), pct = (n, all) => all ? Math.round(n / all * 100) : null;
+  for (const k of ['weight', ...Object.keys(SIZES)]) out[k] = avg(cs.filter(c => c[k]).map(c => +c[k]));
+  out.sent = rs.length || null; out.train = rs.filter(r => r.plan.ex.some(e => r.ex[e.id]?.done) || r.lifts.length).length || null;
+  out.ex = pct(sum(r => r.plan.ex.filter(e => r.ex[e.id]?.done).length), sum(r => r.plan.ex.length)); out.food = pct(sum(r => r.plan.meals.filter(m => r.meals[m.id]?.st === 'ok').length), sum(r => r.plan.meals.length));
+  out.lift = Math.round(sum(r => r.lifts.reduce((a, x) => a + (unitOf(x.id) === 'reps' ? x.s.reduce((n, s) => n + s.r * s.w, 0) : 0), 0))) || null; return out;
+}
+function weekCard(t) {
+  const a = weekStats(t, 0), b = weekStats(t, 1), cm = _(' سم'), n = v => (+v).toLocaleString('en');
+  const list = [['weight', _('متوسط الوزن'), _(' كجم')], ...Object.entries(SIZES).map(([k, l]) => [k, _('متوسط {0}', _(l)), cm]), ['train', _('أيام التمرين'), ''], ['ex', _('تمارين اتعملت'), '%'], ['lift', _('إجمالي الأوزان'), _(' كجم')], ['food', _('وجبات زي النظام'), '%'], ['sent', _('تقارير اتبعتت'), '']].filter(([k]) => a[k] !== null || b[k] !== null);
+  if (!list.length) return ''; const cell = (v, u) => v === null ? '<span class="muted">—</span>' : `<bdi>${n(v)}${u}</bdi>`;
+  return `<section class="panel week"><h2>${_('ملخص الأسبوع')}</h2><p class="muted">${_('آخر 7 أيام، وجنبهم الـ7 اللي قبلهم.')}</p><table><thead><tr><th></th><th scope="col">${_('آخر 7 أيام')}</th><th scope="col">${_('اللي قبلهم')}</th><th scope="col">${_('الفرق')}</th></tr></thead><tbody>${list.map(([k, l, u]) => `<tr><th scope="row">${l}</th><td><b>${cell(a[k], u)}</b></td><td>${cell(b[k], u)}</td><td>${a[k] === null || b[k] === null ? '<span class="muted">—</span>' : a[k] === b[k] ? _('زي ما هو') : `<bdi dir="ltr">${a[k] > b[k] ? '+' : '−'}${n(Math.abs(Math.round((a[k] - b[k]) * 10) / 10))}${u === '%' ? '%' : ''}</bdi>`}</td></tr>`).join('')}</tbody></table></section>`;
 }
 let checkShots = [], checkOpen = false;   // photos chosen but not sent yet
 function checkForm(t, z) {
@@ -41,7 +56,7 @@ const checkNudge = t => checkDue(t) ? `<section class="panel nudge"><div><b>${t.
 /* redraw this box only, and keep what is typed in it */
 function drawBody(keep) {
   const s = document.getElementById('body'); if (!s) return; const old = keep && s.querySelector('form') ? Object.fromEntries([...new FormData(s.querySelector('form'))]) : {};
-  s.outerHTML = bodyProgress(find(session.id), false); const f = document.querySelector('#body form'); if (f && keep) { for (const k in old) if (f.elements[k]) f.elements[k].value = old[k]; f.querySelector('.more').open = true; }
+  s.outerHTML = bodyProgress(find(session.id), false); const w = document.querySelector('#app .week'), wk = weekCard(find(session.id)); if (w) w.outerHTML = wk; else document.getElementById('body').insertAdjacentHTML('afterend', wk); const f = document.querySelector('#body form'); if (f && keep) { for (const k in old) if (f.elements[k]) f.elements[k].value = old[k]; f.querySelector('.more').open = true; }
 }
 app.addEventListener('click', ev => {
   if (ev.target.closest('[data-checkopen]')) { checkOpen = true; drawBody(); return document.querySelector('#body [name=weight]').focus(); }

@@ -27,7 +27,7 @@ const supabase = (() => {
       replies: [{ trainee_id: ME, date: day(2), reply: 'ممتاز، كمل على كده.', seen_at: new Date().toISOString() }, { trainee_id: ME, date: day(3), reply: 'أوزانك بتتحسن. متنساش العشا.', seen_at: new Date().toISOString() }], files: {},
       pay: { vodafone: '01000000000', instapay: 'sample@instapay' }, resets: [{ trainee_id: 'sample-sara', asked_at: new Date().toISOString() }],
       payments: [[ME, 'pro', 1800, 'instapay', 88, -3], ['sample-youssef', 'core', 750, 'vodafone', 20, -11]].map(([trainee_id, plan, amount, method, a, b], i) => ({ id: 'p' + i, trainee_id, plan, amount, method, starts: day(a), ends: day(b), created_at: new Date().toISOString() })),
-      checkins: [[56, 96.4, 104], [49, 95.8, null], [42, 95.1, 102.5], [35, 95.3, null], [28, 94.2, 101], [21, 93.6, null], [14, 93.1, 99.5], [7, 92, 98.5]].map(([n, weight, waist]) => ({ trainee_id: ME, date: day(n), weight, waist, chest: null, hips: null, arm: null, pics: [], created_at: new Date().toISOString() })) };
+      checkins: [[56, 96.4, 104], [49, 95.8, null], [42, 95.1, 102.5], [35, 95.3, null], [28, 94.2, 101], [21, 93.6, null], [14, 93.1, 99.5], [11, 92.8, 99.5], [8, 92.3, 99], [5, 92.1, 98.5], [1, 91.6, 98]].map(([n, weight, waist]) => ({ trainee_id: ME, date: day(n), weight, waist, chest: null, hips: null, arm: null, pics: [], created_at: new Date().toISOString() })) };
   }
   const read = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
   let D = read(); if (!D || D.made !== day(0) || !D.trainees.some(t => t.accepted_at) || !D.messages || !D.checkins) { D = sample(); }

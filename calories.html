@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حاسبة السعرات | كابتن عبدالله</title>
+<link rel="icon" href="assets/fit.svg" type="image/svg+xml">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/fit-apple.png">
+<meta name="description" content="احسب سعراتك في اليوم والبروتين والكربوهيدرات والدهون حسب سنك ووزنك وطولك وهدفك. Free daily calorie and macro calculator.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="احسب سعراتك في دقيقة | كابتن عبدالله">
+<meta property="og:description" content="السعرات والبروتين والكربوهيدرات والدهون حسب جسمك وهدفك، من غير حساب.">
+<meta property="og:url" content="https://omarmohamed-139.github.io/coach-abdullah/calories.html">
+<meta property="og:image" content="https://omarmohamed-139.github.io/coach-abdullah/assets/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script src="js/i18n.js"></script>
+<script src="js/app.js"></script>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/moves.css">
+<link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+<header class="libbar"><a class="logo" href="index.html">Coach<span>Abdullah</span></a><div><button type="button" id="lang"></button><a class="p" id="mine" href="login.html"></a></div></header>
+<div id="app" class="calc"></div>
+<footer class="by" lang="en" dir="ltr"><span>Made By</span><b>Eng Omar Mohamed Ezzat</b></footer>
+<script src="js/energy.js"></script>
+<script src="js/calc.js"></script>
+<script>
+{ const l = document.getElementById('lang'), a = document.getElementById('mine'); let role = ''; try { role = localStorage.getItem('coach-abdullah-role') || ''; } catch {}
+  l.textContent = EN ? 'ع' : 'EN'; l.setAttribute('aria-label', EN ? 'العربية' : 'English'); l.onclick = switchLang;
+  a.href = { coach: 'coach.html', trainee: 'trainee.html' }[role] || 'join.html'; a.textContent = role ? _('لوحتي') : _('اشترك'); }
+</script>
+</body>
+</html>

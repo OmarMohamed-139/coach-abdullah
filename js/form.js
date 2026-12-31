@@ -32,7 +32,9 @@ function form(t, mode, plan) {
     <a class="b" href="${mode === 'join' ? 'login.html' : mode === 'add' ? '#trainees' : ses.get().role === 'coach' ? '#trainees/' + t.id : '#me'}">${mode === 'join' ? _('عندي حساب') : _('رجوع')}</a></div>
     ${mode === 'join' ? `<p class="muted" style="margin-top:18px">${_('بياناتك الصحية بتوصل للكابتن عشان برنامجك بس.')} <a class="b t" style="padding:0" href="privacy.html">${_('سياسة الخصوصية')}</a></p>` : ''}</form>`);
 }
-const join = plan => form(null, 'join', plan);
+/* numbers typed in the calorie calculator (calories.html) are filled in here, on the same phone */
+const join = plan => { form(null, 'join', plan);
+  try { const c = JSON.parse(sessionStorage.getItem('coach-abdullah-calc') || '{}'), f = app.querySelector('form'); ['age', 'weight', 'height'].forEach(k => { if (+c[k]) f.elements[k].value = c[k]; }); const g = [...f.elements.goal].find(x => x.value === c.goal); if (g) g.checked = true; } catch {} };
 const add = () => form(null, 'add');
 const edit = id => form(find(ses.get().role === 'coach' ? id : ses.get().id), 'edit');
 

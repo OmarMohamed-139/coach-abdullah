@@ -1,19 +1,6 @@
 /* =====================================================================
-   DAILY CALORIES (coach.html, trainee.html). Mifflin-St Jeor formula:
-   10 x weight + 6.25 x height - 5 x age, then +5 (men) or -161 (women),
-   times the activity level. Adults only: the formula was made for them.
+   DAILY CALORIES box (coach.html, trainee.html). The numbers are in js/energy.js
    ===================================================================== */
-const ACTIVITY = [[1.2, 'قليلة: قاعد أغلب اليوم'], [1.375, 'خفيفة: تمرين 1-3 أيام'], [1.55, 'متوسطة: تمرين 3-5 أيام'], [1.725, 'عالية: تمرين 6-7 أيام']];
-const AIM = { 'تخسيس': .85, 'بناء عضل': 1.1, 'زيادة وزن': 1.15, 'لياقة عامة': 1 };
-function calories(t) {
-  if (+t.age < 18) return { young: true };
-  if (!t.sex || !+t.activity) return null;
-  const ten = x => Math.round(x / 10) * 10, rest = 10 * t.weight + 6.25 * t.height - 5 * t.age + (t.sex === 'm' ? 5 : -161), keep = rest * t.activity;
-  const thin = t.weight / (t.height / 100) ** 2 < 18.5;                       // already underweight: never suggest eating less
-  const k = AIM[t.goal] ?? 1, aim = k < 1 ? (thin ? keep : Math.min(keep, Math.max(keep * k, rest, t.sex === 'm' ? 1500 : 1200))) : keep * k;
-  return { keep: ten(keep), aim: ten(aim), thin: thin && k < 1 };
-}
-const kcalTxt = n => _('{0} سعرة', n);
 function calCard(t) {
   const c = calories(t), coach = session.role === 'coach', target = t.program.kcal;
   const num = (l, n, main) => `<div class="${main ? 'main' : ''}"><dt>${l}</dt><dd>${kcalTxt(n)}</dd></div>`;
@@ -22,6 +9,7 @@ function calCard(t) {
     <div class="stack" style="gap:16px;margin-top:14px"><fieldset><legend>${_('النوع')}</legend>${pick('sex', [['m', 'ذكر'], ['f', 'أنثى']], t.sex)}</fieldset>
       <fieldset><legend>${_('الحركة في الأسبوع')}</legend>${pick('activity', ACTIVITY, +t.activity)}</fieldset></div>
     ${c || target ? `<dl class="cal">${target ? num(coach ? _('هدف المتدرب') : _('هدفك من الكابتن'), target, true) : ''}${c ? num(_('للثبات على الوزن'), c.keep) + (target && !coach ? '' : num(_('مقترح لهدف {0}', _(esc(t.goal))), c.aim, !target)) : ''}</dl>` : `<p class="muted">${_('اختار النوع والحركة، والرقم هيظهر هنا.')}</p>`}
+    ${c || target ? macroBox(macros(t, target || c.aim)) : ''}
     ${c?.thin ? `<p class="warn">${_('الوزن أقل من الطبيعي للطول ده، فالحاسبة مش بتقترح تقليل الأكل.')}</p>` : ''}
     ${coach && t.illness ? `<p class="warn">${_('فيه أمراض مسجلة، فالرقم محتاج رأي دكتور.')}</p>` : ''}
     ${coach ? `<form data-f="kcal" novalidate><label class="f"><span>${_('هدف السعرات اللي يظهر للمتدرب')}</span><input class="in" name="kcal" inputmode="numeric" value="${target || ''}" placeholder="${c ? c.aim : ''}"></label><button class="b p">${_('احفظ')}</button>${c && c.aim >= 1200 && target !== c.aim ? `<button class="b" type="button" data-calfill="${c.aim}">${_('استخدم {0}', c.aim)}</button>` : ''}</form>` : ''}

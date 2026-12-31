@@ -13,13 +13,16 @@ HTML وCSS وJavaScript من غير build، وقاعدة البيانات على
 | `join.html` | استمارة الاشتراك | `js/form.js` |
 | `coach.html` | لوحة الكابتن | `js/coach.js` |
 | `trainee.html` | لوحة المتدرب | `js/trainee.js` |
+| `exercises.html` | مكتبة التمارين | `js/moves.js` |
+| `calories.html` | حاسبة السعرات، من غير حساب | `js/calc.js` |
+| `privacy.html`، `credits.html` | الخصوصية، وأصحاب الرسومات | |
 | `preview-coach.html`، `preview-trainee.html` | معاينة ببيانات تجريبية من غير حساب | `js/preview.js` |
 
-ملفات مشتركة: `js/store.js` (البيانات)، `js/ui.js` (التنقل والهيدر والتقرير)، `js/pdf.js` (ملفات PDF)، `js/i18n.js` (الترجمة)، `css/base.css` (الألوان والخطوط).
+ملفات مشتركة: `js/store.js` (البيانات)، `js/ui.js` (التنقل والهيدر والتقرير)، `js/pdf.js` (ملفات PDF)، `js/subs.js` (الاشتراكات وكلمات السر)، `js/progress.js` (الوزن وملخص الأسبوع)، `js/energy.js` (معادلات السعرات)، `js/rest.js` (عداد الراحة)، `js/backup.js` (النسخة الاحتياطية)، `js/i18n.js` (الترجمة)، `css/base.css` (الألوان والخطوط).
 
 ## التشغيل
 
-افتح `index.html` في المتصفح، أو شغّل سيرفر محلي:
+شغّل سيرفر محلي من جوه الفولدر، وافتح `http://localhost:8000`:
 
 ```
 python3 -m http.server 8000
@@ -35,7 +38,7 @@ python3 -m http.server 8000
 - `supabase/migrations`: الجداول وقواعد الوصول، بترتيب الأرقام.
 - `supabase/functions/accounts`: إنشاء الحسابات وتغيير كلمات السر والحذف. بتتنشر من غير التحقق من JWT لأنها بتتحقق بنفسها.
 - `supabase/functions/push`: إرسال الإشعارات. بتتنشر بنفس الطريقة، وبتشتغل بعد تنفيذ 004 و005.
-- رقم واتساب الكابتن اللي بتوصله الصور متخزن في `private.coaches.whatsapp`، مش في الملفات.
+- رقم واتساب الكابتن وطرق الدفع متخزنين في `private.coaches`، مش في الملفات.
 - **متحطش أبدا مفتاح `service_role` في الملفات دي.**
 
 ### تفعيل حساب الكابتن (مرة واحدة)
@@ -46,7 +49,6 @@ python3 -m http.server 8000
 ## قبل النشر للناس
 
 - امسح `preview-coach.html` و`preview-trainee.html` و`js/preview.js` لو مش عايز الزوار يشوفوا المعاينة.
-- صور وفيديو الصفحة التعريفية محملين من روابط خارجية مكتوبة في أول `js/landing.js`. الأضمن تتنقل لفولدر `assets`.
 
 ## Credits
 - 3D body (`assets/body.bin`): BodyParts3D, © The Database Center for Life Science, licensed under CC Attribution-Share Alike 2.1 Japan. Simplified and packed for the web; this file is shared under the same licence.
