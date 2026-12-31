@@ -46,7 +46,7 @@
       if (have?.length) return help(_('التطبيق متثبت عندك'), _('دور على أيقونة كابتن عبدالله على شاشة الموبايل أو وسط التطبيقات، وافتحه منها.'));
       steps(); if (inside || asked || !('onbeforeinstallprompt' in window)) return;
       const d = document.querySelector('.install-help'); d.querySelector('ol').insertAdjacentHTML('beforebegin', `<div class="wait" role="status"><p>${_('بنجهز التنزيل، حوالي نص دقيقة. سيب الصفحة مفتوحة.')}</p><i></i></div><h3>${_('أو نزّله بإيدك دلوقتي')}</h3>`);
-      return setTimeout(() => d.querySelector('.wait')?.remove(), 45000);
+      return setTimeout(() => { const w = d.querySelector('.wait'); if (w) { w.nextElementSibling.textContent = _('نزّله بإيدك'); w.remove(); } }, 45000);
     }
     document.querySelector('.install-help')?.close(); asked = true;
     const p = ask; ask = null;                                           // a prompt can be used only once; after that the steps are shown

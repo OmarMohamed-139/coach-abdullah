@@ -538,6 +538,7 @@ const WORDS = {
   "التطبيق متثبت عندك": "The app is already installed",
   "دور على أيقونة كابتن عبدالله على شاشة الموبايل أو وسط التطبيقات، وافتحه منها.": "Look for the Coach Abdullah icon on your home screen or among your apps, and open it from there.",
   "بنجهز التنزيل، حوالي نص دقيقة. سيب الصفحة مفتوحة.": "Getting the install ready, about half a minute. Keep this page open.",
+  "نزّله بإيدك": "Install it yourself",
   "أو نزّله بإيدك دلوقتي": "Or install it yourself now",
   "{0} · {1}": "{0} · {1}",
   "مجموعة واحدة": "1 set",
