@@ -266,19 +266,21 @@
 #app .person[href]{text-decoration:none;color:inherit}#app .chatlist small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;unicode-bidi:plaintext}
 .kb #app:has(.chat) .tabs,.kb #app:has(.chat) .alerts,.kb #app:has(.chat) .back{display:none}
 @media (max-width:900px){#app main:has(.chat){padding-top:14px}}
-/* ---------- loading screen: the logo swings like a kettlebell and fills up ---------- */
-#app .boot{gap:0;animation:show .35s both}
-.boot .lift{position:relative;width:112px;height:112px;transform-origin:50% 8%;animation:swing 1.5s ease-in-out infinite alternate}
-.boot .lift::before,.boot .lift::after{content:"";position:absolute;inset:0;background:var(--brand);-webkit-mask:url(../assets/mark.svg) center/contain no-repeat;mask:url(../assets/mark.svg) center/contain no-repeat}
-.boot .lift::before{opacity:.16}.boot .lift::after{animation:fill 3s cubic-bezier(.65,0,.35,1) infinite}
-#app .boot strong{direction:ltr;margin-top:26px;font:800 25px/.95 "Montserrat",sans-serif;text-transform:uppercase;letter-spacing:-.01em}.boot strong span{display:block;color:var(--brand)}
-#app .boot .lift~p{margin-top:20px;min-height:1.65em;font-size:16px;color:var(--soft)}
-#app .boot>p+.b{margin-top:18px}
+/* ---------- loading screen: carries on from the phone's own opening screen (same dark blue). A bar is loaded, plate by plate, across the letter A ---------- */
+html:has(#app .boot){background:var(--night)}
+#app .boot{position:fixed;inset:0;z-index:60;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:24px;background:radial-gradient(80vmin 60vmin at 50% 42%,color-mix(in srgb,var(--brand) 42%,var(--night)),var(--night) 72%);color:#fff;text-align:center}
+.boot .lift{width:min(56vw,230px)}.boot .lift svg{display:block;width:100%;overflow:visible;animation:press 2.6s 1.35s cubic-bezier(.5,0,.3,1) infinite}
+.boot .la{fill:#fff;animation:rise .55s cubic-bezier(.2,.9,.3,1) both}.boot .lb{fill:var(--pop)}.boot .b0{transform-box:fill-box;transform-origin:center;animation:grow .5s .25s cubic-bezier(.2,.9,.3,1) both}
+.boot :is(.p1,.p2,.p3,.p4){animation:plate .42s cubic-bezier(.3,1.5,.5,1) both;--from:-150px}.boot :is(.p3,.p4){--from:150px}.boot .p1{animation-delay:.6s}.boot .p3{animation-delay:.68s}.boot .p2{animation-delay:.9s}.boot .p4{animation-delay:.98s}
+#app .boot strong{direction:ltr;display:block;margin-top:14px;font:800 clamp(25px,7vw,34px)/1.1 "Montserrat",sans-serif;text-transform:uppercase;letter-spacing:.01em;animation:rise .5s .35s both}.boot strong span{color:var(--pop);margin-inline-start:.28em}
+#app .boot .lift~p{position:relative;margin-top:26px;padding-top:20px;min-width:150px;min-height:3em;font-size:16px;color:var(--on-night-2)}#app .boot .lift~p::before,#app .boot .lift~p::after{content:"";position:absolute;top:0;left:50%;width:150px;height:3px;margin-left:-75px;border-radius:9px;background:rgba(255,255,255,.14)}#app .boot .lift~p::after{background:var(--pop);clip-path:inset(0 100% 0 0);animation:line 1.7s ease-in-out infinite}
+#app .boot>p:first-child{font-size:18px;max-width:34ch}#app .boot>p+.b{margin-top:20px;background:var(--pop);border-color:var(--pop);color:var(--pop-ink)}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}}@keyframes grow{from{transform:scaleX(0)}}@keyframes plate{from{opacity:0;transform:translateX(var(--from))}}@keyframes press{0%,60%,100%{transform:none}25%{transform:translateY(-9px)}}@keyframes line{0%{clip-path:inset(0 100% 0 0)}55%{clip-path:inset(0)}100%{clip-path:inset(0 0 0 100%)}}
+.again .boot :is(.la,.b0,.p1,.p2,.p3,.p4,strong){animation:none!important}
+@media (prefers-reduced-motion:reduce){.boot *,#app .boot .lift~p::after{animation:none!important}#app .boot .lift~p::after{clip-path:inset(0 40% 0 0)}}
 #app.shown main{animation:show .4s both}
 @keyframes show{from{opacity:0}}
-@keyframes swing{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
-@keyframes fill{0%{clip-path:inset(100% 0 0)}50%,62%{clip-path:inset(0)}100%{clip-path:inset(0 0 100%)}}
-@media (prefers-reduced-motion:reduce){#app .boot,#app.shown main,.boot .lift,.boot .lift::after{animation:none}}
+@media (prefers-reduced-motion:reduce){#app.shown main{animation:none}}
 /* ---------- tabs with icons, and people with their first letter ---------- */
 #app .tabs a{position:relative;transition:color .2s}#app .tabs svg{width:21px;height:21px;flex:none}
 #app .tabs a[aria-current] svg{color:var(--brand)}
@@ -293,6 +295,6 @@
   #app .tabs i{position:absolute;top:-3px;inset-inline-start:calc(50% + 10px);min-width:20px;height:20px;line-height:20px;padding:0 5px;font-size:12px;box-shadow:0 0 0 2px var(--bg)}
   #app .people{gap:0}#app .people .person{padding-block:13px;border-radius:14px}
 }
-#app .panel{box-shadow:0 1px 2px rgba(6,10,30,.04)}#app .split .main{background:var(--bg)}#app .boot{background:var(--bg)}#app .bar .logo{--mark:var(--brand)}
+#app .panel{box-shadow:0 1px 2px rgba(6,10,30,.04)}#app .split .main{background:var(--bg)}#app .bar .logo{--mark:var(--brand)}
 
 @media (min-width:901px) and (max-width:1240px){#app .tabs a{padding-inline:11px}#app .tabs a svg{display:none}#app .bar .end .b{padding-inline:14px}}

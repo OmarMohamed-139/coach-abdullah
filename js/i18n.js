@@ -632,3 +632,5 @@ const WORDS = {
   "افتح تبويب التمارين: اختار التمرين ونوعه، وسجل عداتك ووزنك في كل مجموعة.": "Open the Exercises tab: choose the exercise and its type, then log your reps and weight for each set.",
   "حمّل تقرير اليوم ده PDF": "Download this day as PDF"
 };
+/* the opening animation plays once; pages opened after it only show the loaded bar */
+try { if (sessionStorage.getItem('coach-abdullah-opened')) document.documentElement.classList.add('again'); } catch {}

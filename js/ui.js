@@ -125,7 +125,10 @@ async function start() {
   if (!app.querySelector('.boot .lift')) app.innerHTML = BOOT;
   const say = t => { const p = app.querySelector('.boot .lift ~ p'); if (p) p.textContent = t; }, slow = setTimeout(() => say(_('النت بطيء شوية. لحظة كمان...')), 7000);
   say(_('بيحمّل...'));
-  try { await load(); } catch (e) {
+  /* opened from its icon: let the short opening animation finish */
+  const first = !document.documentElement.classList.contains('again') && matchMedia('(display-mode: standalone)').matches ? new Promise(ok => setTimeout(ok, 1300)) : null;
+  try { sessionStorage.setItem('coach-abdullah-opened', 1); } catch {}
+  try { await load(); await first; } catch (e) {
     console.warn(e); app.innerHTML = `<div class="boot"><p>${why(e)}</p><button class="b p" type="button">${_('جرب تاني')}</button></div>`;
     return app.querySelector('.boot button').onclick = start;
   } finally { clearTimeout(slow); }

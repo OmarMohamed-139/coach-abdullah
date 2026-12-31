@@ -38,7 +38,10 @@ html:not(.can-install) .install{display:none !important}
 .install-help :is(button,a){display:inline-flex;align-items:center;min-height:46px;padding:0 24px;border:1px solid var(--line);border-radius:999px;background:none;color:var(--ink);font:600 16px "Outfit","Alexandria",sans-serif;text-decoration:none;cursor:pointer}
 .install-help .p{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
 
-/* the line under every page */
-.by{padding:18px 16px 22px;text-align:center;font:500 14.5px "Outfit",sans-serif;color:var(--soft);background:var(--mist)}.by b{font-weight:600;color:var(--ink)}
+/* the signature under every page */
+.by{display:grid;justify-items:center;gap:5px;padding:30px 16px 34px;font-family:"Montserrat",sans-serif;background:var(--mist);text-align:center}
+.by span{display:flex;align-items:center;gap:12px;font-size:12px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--soft)}.by span::before,.by span::after{content:"";width:34px;height:1px;background:currentColor;opacity:.45}
+.by b{position:relative;z-index:0;padding:0 8px;font-size:clamp(18px,2vw,22px);font-weight:800;letter-spacing:-.01em;line-height:1.5;color:var(--ink)}
+.by b::before{content:"";position:absolute;z-index:-1;inset:auto 0 3px;height:42%;border-radius:4px;background:var(--pop);transform:skewX(-14deg)}
 body:has(#app .boot,#app .chat) .by{display:none}
-@media (max-width:900px){body:has(#app .tabs a) .by{padding-bottom:calc(98px + env(safe-area-inset-bottom))}}
+@media (max-width:900px){body:has(#app .tabs a) .by{padding-bottom:calc(108px + env(safe-area-inset-bottom))}}
