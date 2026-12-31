@@ -8,7 +8,7 @@
    exercise name as in the library | sets | reps
    ===================================================================== */
 const SPLITS = `
-# ppl6 | دفع سحب رجل (6 أيام) | Push Pull Legs (6 days) | مستوى متوسط ومتقدم. كل عضلة مرتين في الأسبوع. | Intermediate and advanced. Every muscle twice a week.
+# ppl6 | Push Pull Legs (6 أيام) | Push Pull Legs (6 days) | مستوى متوسط ومتقدم. كل عضلة مرتين في الأسبوع. | Intermediate and advanced. Every muscle twice a week.
 ## Push: صدر وكتف وتراي | Push: chest, shoulders, triceps
 Barbell Bench Press | 4 | 8
 Incline Dumbbell Press | 3 | 10
@@ -29,7 +29,7 @@ Leg Press | 3 | 12
 Lying Leg Curl | 3 | 12
 Standing Calf Raise Machine | 4 | 15
 x2
-# ppl3 | دفع سحب رجل (3 أيام) | Push Pull Legs (3 days) | مناسب للي ينزل 3 أيام بس. | For people who train three days a week.
+# ppl3 | Push Pull Legs (3 أيام) | Push Pull Legs (3 days) | مناسب للي ينزل 3 أيام بس. | For people who train three days a week.
 ## Push: صدر وكتف وتراي | Push: chest, shoulders, triceps
 Barbell Bench Press | 4 | 8
 Incline Dumbbell Press | 3 | 10
@@ -51,7 +51,7 @@ Romanian Deadlift | 3 | 10
 Seated Leg Curl | 3 | 12
 Standing Calf Raise Machine | 4 | 15
 Plank | 3 | 40
-# arnold | أرنولد سبليت (6 أيام) | Arnold Split (6 days) | متقدم، حجم تمرين عالي. صدر مع ضهر، وكتف مع دراع. | Advanced, high volume. Chest with back, shoulders with arms.
+# arnold | Arnold Split (6 أيام) | Arnold Split (6 days) | متقدم، حجم تمرين عالي. صدر مع ضهر، وكتف مع دراع. | Advanced, high volume. Chest with back, shoulders with arms.
 ## صدر وضهر | Chest and back
 Barbell Bench Press | 4 | 8
 Incline Barbell Press | 4 | 10
@@ -74,7 +74,7 @@ Lying Leg Curl | 4 | 12
 Standing Calf Raise Machine | 5 | 15
 Hanging Leg Raise | 3 | 12
 x2
-# ul4 | علوي وسفلي (4 أيام) | Upper Lower (4 days) | لكل المستويات. توازن بين القوة والحجم والراحة. | All levels. A balance of strength, size and rest.
+# ul4 | Upper Lower (4 أيام) | Upper Lower (4 days) | لكل المستويات. توازن بين القوة والحجم والراحة. | All levels. A balance of strength, size and rest.
 ## علوي أ | Upper A
 Barbell Bench Press | 4 | 6
 Bent-Over Barbell Row | 4 | 8
@@ -102,7 +102,7 @@ Leg Extension | 3 | 15
 Seated Leg Curl | 3 | 15
 Seated Calf Raise Machine | 4 | 15
 Plank | 3 | 45
-# full3 | فول بادي (3 أيام) | Full Body (3 days) | مبتدئ، أو اللي وقته قليل. الجسم كله في كل مرة. | Beginners, or little time. The whole body each session.
+# full3 | Full Body (3 أيام) | Full Body (3 days) | مبتدئ، أو اللي وقته قليل. الجسم كله في كل مرة. | Beginners, or little time. The whole body each session.
 ## فول بادي أ | Full body A
 Barbell Back Squat | 3 | 8
 Barbell Bench Press | 3 | 8
@@ -142,7 +142,7 @@ Hip Abduction Machine | 3 | 15
 Standing Calf Raise Machine | 3 | 15
 Machine Crunch | 3 | 12
 Elliptical | 1 | 15
-# bro5 | عضلة كل يوم (5 أيام) | Bro Split (5 days) | متوسط ومتقدم. تركيز على عضلة واحدة في اليوم. | Intermediate and advanced. One main muscle a day.
+# bro5 | Bro Split: عضلة كل يوم (5 أيام) | Bro Split (5 days) | متوسط ومتقدم. تركيز على عضلة واحدة في اليوم. | Intermediate and advanced. One main muscle a day.
 ## صدر | Chest
 Barbell Bench Press | 4 | 8
 Incline Dumbbell Press | 4 | 10
@@ -175,7 +175,7 @@ Rope Hammer Curl | 3 | 12
 Close-Grip Bench Press | 4 | 10
 Rope Pushdown | 3 | 12
 Overhead Dumbbell Extension | 3 | 12
-# hybrid5 | هجين: علوي سفلي + PPL (5 أيام) | Upper Lower + PPL (5 days) | متوسط. يومين قوة و3 أيام حجم. | Intermediate. Two strength days and three size days.
+# hybrid5 | Upper Lower + PPL (5 أيام) | Upper Lower + PPL (5 days) | متوسط. يومين قوة و3 أيام حجم. | Intermediate. Two strength days and three size days.
 ## علوي قوة | Upper strength
 Barbell Bench Press | 4 | 5
 Bent-Over Barbell Row | 4 | 5
