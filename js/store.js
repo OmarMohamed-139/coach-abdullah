@@ -39,13 +39,13 @@ const E = (n, s, r) => ({ id: uid(), n, s, r });
 const M = (n, t, f) => ({ id: uid(), n, t, f });
 
 /* ---------- daily report ----------
-   log[date] = { ex:{id:{done,s,r,w}}, meals:{id:{st,txt}}, moreEx, moreFood, feel, pain, note, pics:{mealId:path},  <- draft
+   log[date] = { ex:{id:{done,s,r,w}}, meals:{id:{st,txt}}, moreEx, moreFood, feel, pain, note, pics:{mealId:path}, lifts:[...] (js/lifts.js),  <- draft
                  sent:{...copy of the draft + the plan of that day, at}, seen, reply }
    The coach only ever reads `sent`, and the plan is copied into it, so old
    reports stay correct after the program changes. */
 const dayOf = date => new Date(date + 'T12:00').getDay();
 const ago = n => { const d = new Date(); d.setDate(d.getDate() - n); return iso(d); };
-const DRAFT = { ex: {}, meals: {}, moreEx: '', moreFood: '', feel: '', pain: '', note: '', pics: {} };
+const DRAFT = { ex: {}, meals: {}, moreEx: '', moreFood: '', feel: '', pain: '', note: '', pics: {}, lifts: [] };
 const blank = () => snap(DRAFT);
 const draftOf = l => Object.fromEntries(Object.keys(DRAFT).map(k => [k, l[k] ?? DRAFT[k]]));
 const getLog = (t, date) => t.log[date] ? { ...blank(), ...t.log[date] } : blank();
@@ -65,7 +65,8 @@ const hasProg = t => activeDays(t).length > 0 || t.program.meals.length > 0;
 const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
 const arr = v => (Array.isArray(v) ? v : []).filter(x => x && typeof x === 'object').map(x => ({ ...x, n: String(x.n ?? '') }));
 const text = v => typeof v === 'string' ? v : '';
-const cleanDraft = d => ({ ex: obj(d.ex), meals: obj(d.meals), pics: obj(d.pics), moreEx: text(d.moreEx), moreFood: text(d.moreFood), feel: text(d.feel), pain: text(d.pain), note: text(d.note) });
+const cleanLifts = v => arr(v).map(x => ({ id: String(x.id), n: x.n, a: text(x.a), k: text(x.k), s: (Array.isArray(x.s) ? x.s : []).map(s => ({ r: String(s?.r ?? ''), w: String(s?.w ?? '') })) })).filter(x => x.s.length);
+const cleanDraft = d => ({ ex: obj(d.ex), meals: obj(d.meals), pics: obj(d.pics), lifts: cleanLifts(d.lifts), moreEx: text(d.moreEx), moreFood: text(d.moreFood), feel: text(d.feel), pain: text(d.pain), note: text(d.note) });
 const put = {
   trainees(r) { const t = find(r.id), row = { ...r, plan: r.plan || '' }; if (t) Object.assign(t, row); else db.trainees.unshift({ program: emptyProg(), log: {}, chat: [], ...row }); },
   programs(r) { const t = find(r.trainee_id); if (!t) return; const days = {}; for (const [d, x] of Object.entries(obj(r.days))) if (x) days[d] = { title: text(x.title), ex: arr(x.ex) };

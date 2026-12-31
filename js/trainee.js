@@ -39,6 +39,7 @@ function today(t, pv) {
     <div class="seg" role="group" aria-label="${_('يوم التقرير')}">${[0, 1].map(n => `<button data-a="back" data-v="${n}" data-k="b${n}" aria-pressed="${back === n}">${n ? _('امبارح') : _('النهارده')}</button>`).join('')}</div>
     <fieldset ${pv ? 'disabled' : ''}><div class="me"><section class="panel"><div class="ph2"><h2>${p.title ? _('التمرين') + ': ' + esc(p.title) : _('التمرين')}</h2>${p.ex.length ? `<span class="muted">${_('خلّصت {0} من {1}', dn, p.ex.length)}</span>` : ''}</div>
         ${ex || `<p class="muted">${hasProg(t) ? _('اليوم ده راحة.') : _('لسه مفيش تمارين متسجلة.')}</p>`}
+        ${liftList(l, pv)}
         <div class="stack" style="margin-top:20px">${area('moreEx', p.ex.length ? _('عملت تمرين أو نشاط زيادة؟') : _('عملت أي نشاط؟'), _('زي: مشي نص ساعة'))}
         ${p.ex.length ? `<fieldset><legend>${_('التمرين كان عامل إزاي؟')}</legend><div class="opts">${['سهل', 'مناسب', 'صعب'].map(v => `<label><input type="radio" name="feel" value="${v}" data-c="feel" data-k="f${v}" ${l.feel === v ? 'checked' : ''}><span>${_(v)}</span></label>`).join('')}</div></fieldset>` : ''}
         ${area('pain', _('حسيت بوجع أو تعب؟'), _('اكتب فين وإمتى، أو سيبها فاضية'))}</div></section>
@@ -120,7 +121,7 @@ app.addEventListener('click', ev => {
     const [t, l, d] = mine(), err = app.querySelector('.send .err'), p = planOf(t, d);
     const miss = p.meals.find(m => l.meals[m.id]?.st === 'other' && !l.meals[m.id].txt.trim());
     if (miss) { err.textContent = _('اكتب أكلت إيه في {0}.', miss.n || _('الوجبة')); return app.querySelector(`[data-m="${miss.id}"] textarea`).focus(); }
-    if (!p.ex.some(e => l.ex[e.id]?.done) && !p.meals.some(m => l.meals[m.id]?.st) && ![l.moreEx, l.moreFood, l.pain, l.note].some(x => x.trim())) return err.textContent = _('سجل تمرين أو وجبة الأول، وبعدين ابعت.');
+    if (!p.ex.some(e => l.ex[e.id]?.done) && !p.meals.some(m => l.meals[m.id]?.st) && !l.lifts.length && ![l.moreEx, l.moreFood, l.pain, l.note].some(x => x.trim())) return err.textContent = _('سجل تمرين أو وجبة الأول، وبعدين ابعت.');
     err.textContent = '';
     return working(b, () => sendReport(t, d).then(() => true, e => { console.warn(e); err.textContent = _('التقرير متبعتش. ') + why(e); })).then(ok => ok && again());
   }

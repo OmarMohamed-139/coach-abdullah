@@ -11,8 +11,11 @@
   /* Facebook, Instagram, WhatsApp and others open links in a browser of their own, which cannot install anything */
   const inside = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Snapchat|musical_ly|BytedanceWebview|TikTok|Line\/|; wv\)/i.test(ua) || (apple && !/Safari/.test(ua));
   let ask = null;
-  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; });
-  addEventListener('appinstalled', () => { ask = null; document.documentElement.classList.remove('can-install'); help(_('التطبيق نزل'), _('هتلاقي أيقونته على شاشة الموبايل أو وسط التطبيقات. افتحه منها.')); });
+  /* Chrome allows installing only after about 30 seconds on the site and one tap. Until then
+     the window below waits, and its button starts working the moment Chrome agrees. */
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; ready(); });
+  function ready() { const w = document.querySelector('.install-help .wait'); if (w) w.outerHTML = `<div class="ready"><p>${_('التطبيق جاهز.')}</p><button type="button" class="p" data-install>${_('نزّل دلوقتي')}</button></div>`; }
+  addEventListener('appinstalled', () => { ask = null; document.documentElement.classList.remove('can-install'); help(_('التطبيق نزل'), _('استنى لحد دقيقة، وهتلاقي أيقونته على شاشة الموبايل أو وسط التطبيقات. افتحه منها.')); });
 
   function help(title, note, steps = [], more = '') {
     document.querySelector('.install-help')?.close();
@@ -35,9 +38,17 @@
       /Chrome\//.test(ua) ? '' : `<a class="p" href="intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;end">${_('افتح في Chrome')}</a>`);
     help(title, _('لو نزلته قبل كده، هتلاقيه وسط برامج الجهاز.'), [_('افتح الموقع في Chrome أو Edge.'), _('دوس على علامة التثبيت في آخر شريط العنوان.'), _('على الموبايل: افتح نفس اللينك ودوس "نزّل التطبيق".')], copy);
   }
+  let asked = false;
   document.addEventListener('click', async e => {
     if (!e.target.closest('[data-install]')) return; e.preventDefault();
-    if (!ask) return steps();
+    if (!ask) {
+      const have = await navigator.getInstalledRelatedApps?.().catch(() => []);
+      if (have?.length) return help(_('التطبيق متثبت عندك'), _('دور على أيقونة كابتن عبدالله على شاشة الموبايل أو وسط التطبيقات، وافتحه منها.'));
+      steps(); if (inside || asked || !('onbeforeinstallprompt' in window)) return;
+      const d = document.querySelector('.install-help'); d.querySelector('ol').insertAdjacentHTML('beforebegin', `<div class="wait" role="status"><p>${_('بنجهز التنزيل، حوالي نص دقيقة. سيب الصفحة مفتوحة.')}</p><i></i></div><h3>${_('أو نزّله بإيدك دلوقتي')}</h3>`);
+      return setTimeout(() => d.querySelector('.wait')?.remove(), 45000);
+    }
+    document.querySelector('.install-help')?.close(); asked = true;
     const p = ask; ask = null;                                           // a prompt can be used only once; after that the steps are shown
     try { await p.prompt(); } catch { steps(); }
   });

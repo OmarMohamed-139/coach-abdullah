@@ -12,7 +12,7 @@ function moveCard(m, g, gi) {
   const key = m.k + gi, v = list.find(x => x.id === movePick[key]) || list[0], both = v.how;
   return `<article class="mv"><header><h3>${EN ? g.en : `${g.ar} <span lang="en" dir="ltr">${g.en}</span>`}</h3></header>
     <div class="mvt" role="group" aria-label="${_('اختار الأداة')}">${list.map(x => `<button type="button" data-mv="${key}" data-id="${x.id}" aria-pressed="${x === v}">${TOOLS[x.tool][EN ? 1 : 0]}${list.filter(y => y.tool === x.tool).length > 1 ? `<small lang="en" dir="ltr">${x.name}</small>` : EN ? '' : `<small lang="en">${TOOLS[x.tool][1]}</small>`}</button>`).join('')}</div>
-    <div class="mvb"><img src="assets/moves/${v.id}.svg" alt="${esc2(v.name)}" loading="lazy" width="300" height="300"><div><h4 lang="en" dir="ltr">${v.name}</h4><p>${inLang(both)}</p><p class="mvw"><b>${_('خد بالك')}</b> ${inLang(v.watch)}</p></div></div></article>`;
+    ${window.liftForm ? liftForm(v.id) : ''}<div class="mvb"><img src="assets/moves/${v.id}.svg" alt="${esc2(v.name)}" loading="lazy" width="300" height="300"><div><h4 lang="en" dir="ltr">${v.name}</h4><p>${inLang(both)}</p><p class="mvw"><b>${_('خد بالك')}</b> ${inLang(v.watch)}</p></div></div></article>`;
 }
 const esc2 = s => s.replace(/"/g, '&quot;');
 const plain = s => s.toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[\u064b-\u0652-]/g, ' ').replace(/\s+/g, ' ');
@@ -24,6 +24,7 @@ function drawMoves() {
   const m = MOVES.find(x => x.k === moveNow), list = moveWord ? MOVES : [m];
   movesNode.querySelectorAll('[data-mk]').forEach(b => b.setAttribute('aria-pressed', !moveWord && b.dataset.mk === moveNow));
   movesNode.querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === moveTool));
+  const top = movesNode.querySelector('.lft'); if (top) top.innerHTML = liftTop();
   const html = list.map(x => { const cards = x.g.map((g, i) => moveCard(x, g, i)).join(''); return cards && `<section><h2>${EN ? x.en : `${x.ar} <span lang="en" dir="ltr">${x.en}</span>`}</h2>${cards}</section>`; }).join('');
   movesNode.querySelector('.mvl').innerHTML = html || `<p class="mvnone">${moveWord ? _('مفيش تمرين بالاسم ده. جرب اسم العضلة أو الأداة.') : _('مفيش تمارين بالأداة دي للعضلة دي. جرب أداة تانية.')} <button type="button" class="mvall" data-tool="" data-clear>${_('شوف كل التمارين')}</button></p>`;
   bodyShow(m);
@@ -59,7 +60,7 @@ async function bodyStart(cv) {
 function showMoves(box) {
   if (!movesNode) {
     movesNode = document.createElement('div'); movesNode.className = 'moves';
-    movesNode.innerHTML = `<div class="mvh"><h1>${_('مكتبة التمارين')}</h1><p>${_('اختار العضلة، وبعدين الأداة الفاضية قدامك في الجيم.')}</p></div>
+    movesNode.innerHTML = `<div class="mvh"><h1>${_('مكتبة التمارين')}</h1><p>${_('اختار العضلة، وبعدين الأداة الفاضية قدامك في الجيم.')}</p></div>${window.liftTop ? '<div class="lft" aria-live="polite"></div>' : ''}
       <div class="mvg"><aside><div class="mv3"><canvas aria-hidden="true"></canvas><small>${_('دوس على العضلة، أو لف الجسم بصباعك')}</small></div>
         <div class="mvm" role="group" aria-label="${_('العضلات')}">${MOVES.map(m => `<button type="button" data-mk="${m.k}">${inLang(m)}</button>`).join('')}</div></aside>
       <div class="mvr"><div class="mvf"><input type="search" placeholder="${_('دور: بنش، Lat Pulldown، سكوات...')}" aria-label="${_('دور على تمرين')}">
@@ -79,5 +80,5 @@ function showMoves(box) {
     const want = location.hash.slice(1); if (MOVES.some(m => m.k === want)) moveNow = want;
     box.append(movesNode); drawMoves(); bodyStart(movesNode.querySelector('canvas')); return;
   }
-  box.append(movesNode); if (moveBody) bodyShow(MOVES.find(x => x.k === moveNow));
+  box.append(movesNode); drawMoves(); if (moveBody) bodyShow(MOVES.find(x => x.k === moveNow));
 }

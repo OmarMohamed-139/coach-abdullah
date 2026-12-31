@@ -179,8 +179,9 @@ async function drawReports(p, t, dates) {
       p.y += h; p.rule(p.y - 4);
     };
     label(_('التمرين'));
-    if (!r.plan.ex.length) row(_('يوم راحة'), '', '', INK.soft);
+    if (!r.plan.ex.length && !r.lifts?.length) row(_('يوم راحة'), '', '', INK.soft);
     for (const e of r.plan.ex) { const x = r.ex[e.id], on = x?.done, now = on ? [plainSet(x), x.w && x.w + _(' كجم')].filter(Boolean).join(' · ') : _('متعملش'), diff = on && (digits(x.s) !== digits(e.s) || digits(x.r) !== digits(e.r)); row(e.n, now, diff ? _('المطلوب:') + ' ' + plainSet(e) : '', on ? INK.copper : INK.soft); }
+    for (const x of r.lifts || []) row(EN || !x.a ? x.n : x.a, x.s.map(s => s.r + (+s.w ? ' × ' + s.w + _(' كجم') : _(' عدة'))).join(EN ? ', ' : '، '), EN || !x.a ? '' : x.n, INK.copper);
     if (r.moreEx) row(_('نشاط زيادة'), r.moreEx, '', INK.ink);
     p.y += 12; label(_('الأكل'));
     for (const m of r.plan.meals) {

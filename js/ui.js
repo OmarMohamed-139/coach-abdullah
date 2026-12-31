@@ -65,7 +65,7 @@ const weekSum = t => _('{0} في الأسبوع · {1}', nDays(activeDays(t).len
 const dateTxt = d => d === iso() ? _('النهارده') : d === ago(1) ? _('امبارح') : `${DAYS[dayOf(d)]} ${+d.slice(8)}/${+d.slice(5, 7)}`;
 const clock = at => { const d = new Date(at); return `${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')} ${d.getHours() < 12 ? _('ص') : _('م')}`; };
 const repSum = r => { const e = r.plan.ex.length, m = r.plan.meals.length;
-  return [e ? _('{0} من {1} تمارين', r.plan.ex.filter(x => r.ex[x.id]?.done).length, e) : _('يوم راحة'), m ? _('{0} من {1} وجبات زي النظام', r.plan.meals.filter(x => r.meals[x.id]?.st === 'ok').length, m) : ''].filter(Boolean).join(' · '); };
+  return [e ? _('{0} من {1} تمارين', r.plan.ex.filter(x => r.ex[x.id]?.done).length, e) : r.lifts?.length ? '' : _('يوم راحة'), r.lifts?.length ? _('سجل {0}', nEx(r.lifts.length)) : '', m ? _('{0} من {1} وجبات زي النظام', r.plan.meals.filter(x => r.meals[x.id]?.st === 'ok').length, m) : ''].filter(Boolean).join(' · '); };
 
 /* one sent report: planned next to what really happened */
 function report(t, d, who, open) {
@@ -77,7 +77,7 @@ function report(t, d, who, open) {
   const line = (k, v) => v ? `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>` : '';
   return `<details class="panel rep" ${open ? 'open' : ''}><summary><span><b>${dateTxt(d)}${r.plan.title ? ': ' + esc(r.plan.title) : ''}</b><small>${repSum(r)}</small></span>${fresh ? `<span class="tag new">${_('جديد')}</span>` : `<span class="muted">${clock(r.at)}</span>`}</summary>
     ${r.pain ? `<div class="pain"><b>${_('وجع أو تعب')}</b><p>${esc(r.pain)}</p></div>` : ''}
-    <div class="two"><section><h3>${_('التمرين')}</h3><ul class="res">${ex || `<li><span>${_('يوم راحة')}</span></li>`}${r.moreEx ? `<li class="alt"><b>${_('زيادة')}</b><p>${esc(r.moreEx)}</p></li>` : ''}</ul></section>
+    <div class="two"><section><h3>${_('التمرين')}</h3><ul class="res">${ex || (r.lifts?.length ? '' : `<li><span>${_('يوم راحة')}</span></li>`)}${liftRows(r)}${r.moreEx ? `<li class="alt"><b>${_('زيادة')}</b><p>${esc(r.moreEx)}</p></li>` : ''}</ul></section>
       <section><h3>${_('الأكل')}</h3><ul class="res">${ml}${r.moreFood ? `<li class="alt"><b>${ml ? _('زيادة') : _('أكل اليوم')}</b><p>${esc(r.moreFood)}</p></li>` : ''}${!ml && !r.moreFood ? `<li><span>${_('مكتبش أكل')}</span></li>` : ''}</ul></section></div>
     ${r.feel || r.note ? `<dl class="ext">${line(_('التمرين كان'), r.feel && _(r.feel))}${line(_('ملاحظة المتدرب'), r.note)}</dl>` : ''}
     <p class="dayfile"><button class="b t" data-a="pdfday" data-id="${t.id}" data-v="${d}">${_('حمّل تقرير اليوم ده PDF')}</button></p>
