@@ -35,8 +35,8 @@ h2{font-size:clamp(30px,3.9vw,52px);font-weight:700;line-height:1.3}h2 em,h1 em,
 .behind{position:absolute;inset:0}.stage{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden}
 #gym{display:block;width:100%;height:100%;opacity:0;transition:opacity 1s}#gym.on{opacity:1}
 /* keeps the words readable over the picture */
-.stage::after{content:"";position:absolute;inset:0;background:linear-gradient(to left,color-mix(in srgb,var(--night) 88%,transparent),color-mix(in srgb,var(--night) 78%,transparent) 42%,transparent 64%),linear-gradient(transparent 82%,var(--night))}[dir=ltr] .stage::after{background:linear-gradient(to right,color-mix(in srgb,var(--night) 88%,transparent),color-mix(in srgb,var(--night) 78%,transparent) 42%,transparent 64%),linear-gradient(transparent 82%,var(--night))}
-.flat .stage{background:url(../assets/gym.webp) 50% 50%/cover no-repeat}.flat #gym{display:none}[dir=ltr] .flat .stage{transform:scaleX(-1)}[dir=ltr] .flat .stage::after{transform:scaleX(-1)}
+.stage::after{content:"";position:absolute;inset:0;background:linear-gradient(to left,color-mix(in srgb,var(--night) 88%,transparent),color-mix(in srgb,var(--night) 78%,transparent) 42%,transparent 64%),linear-gradient(transparent 82%,var(--night))}
+.stage{background:url(../assets/gym.webp) 30% 50%/cover no-repeat}[data-theme=petrol] .stage :is(canvas){filter:url(#tint)}[dir=ltr] .film section{align-items:flex-end}[dir=ltr] .film section>*{width:min(620px,48%)}[dir=ltr] .hero h1{max-width:none}[dir=ltr] .hero p{max-width:none}@media (min-width:981px){[dir=ltr] .hero h1{font-size:clamp(40px,4.7vw,76px)}}
 .film section{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-height:100vh;min-height:100lvh;padding:110px clamp(18px,5vw,84px) 70px}
 .film h1 em,.film h2 em{color:var(--pop)}
 .hero h1{font-size:clamp(44px,6.9vw,104px);font-weight:700;line-height:1.16;letter-spacing:-.01em;max-width:11ch}.hero h1 span{display:block}[dir=ltr] .hero h1{text-transform:none;line-height:1.04;max-width:12ch}
@@ -79,7 +79,7 @@ h2{font-size:clamp(30px,3.9vw,52px);font-weight:700;line-height:1.3}h2 em,h1 em,
 .qa p{font-size:17.5px;line-height:1.85;color:var(--soft);padding-bottom:22px;max-width:68ch}.qa .pill{margin-top:22px}
 .foot{--mark:var(--pop);background:var(--night);color:#fff;padding:clamp(50px,7vw,90px) max(clamp(18px,5vw,60px),calc(50vw - 600px)) 34px}
 .foot .big{font-family:"Montserrat","Alexandria",sans-serif;font-size:clamp(38px,6vw,84px);font-weight:700;line-height:1.25;margin:26px 0 44px}.foot .big em{color:var(--pop)}
-.foot .by{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px;padding:18px 0 0;border-top:1px solid var(--night-line);background:none;color:var(--on-night-2)}.foot .by b{color:#fff}.foot .by a{color:inherit}
+.foot .by{position:relative;padding:30px 0 0;border-top:1px solid var(--night-line);background:none}.foot .by span{color:var(--on-night-2)}.foot .by b{color:#fff}.foot .by b::before{height:3px;bottom:0;transform:none}.foot .by a{margin-top:14px;font:400 13px "Outfit",sans-serif;color:var(--on-night-2)}
 
 @media (max-width:1180px) and (min-width:981px){.hero p{max-width:40ch}.nav .start{display:none}.links{gap:16px}.links a{font-size:15.5px}}
 @media (max-width:980px){
@@ -91,7 +91,7 @@ h2{font-size:clamp(30px,3.9vw,52px);font-weight:700;line-height:1.3}h2 em,h1 em,
   .about,.lib,#faq{grid-template-columns:minmax(0,1fr)}.libb{order:0}.libb canvas{height:min(460px,62vh)}.libm{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-18px;padding:2px 18px}.libm button{flex:none}.libt .pill{width:100%}.coach{aspect-ratio:1/1.08}
   .packs{grid-template-columns:minmax(0,1fr);gap:18px}.pack{display:block}.pack dl{display:block}.pack .pill{width:100%}
 }
-@media (max-width:980px){.flat .stage{background-size:auto 72%;background-position:22% 0}.stage::after,[dir=ltr] .stage::after{background:linear-gradient(transparent 70%,var(--night))}}
+@media (max-width:980px){.stage{background-size:auto 60%;background-position:20% -9vh}[dir=ltr] .film section>*{width:100%}.stage::after{background:linear-gradient(transparent 36%,var(--night) 58%)}}
 @media (max-width:980px) and (min-width:640px){.beat>div{width:min(620px,100%)}.hero h1{font-size:72px}}
 @media (max-width:480px){.nav .start{display:none}.nav .logo{font-size:18px}.pack{padding:22px 18px 18px}.libs{gap:8px}.libs a{padding:10px 6px 12px;border-radius:16px}.libs b{font-size:17px}.libs small{display:none}.go .pill{flex:1 1 auto}}
 

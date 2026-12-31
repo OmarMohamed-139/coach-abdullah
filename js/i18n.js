@@ -602,6 +602,7 @@ const WORDS = {
   "سجل عداتك ووزنك في كل مجموعة قدام تمارين الكابتن في صفحة النهارده. ومكتبة التمارين بقت أكتر من 260 تمرين.": "Log reps and weight for each set beside your coach's exercises on the Today page. The library now has over 260 exercises.",
   "الجداول الجاهزة | كابتن عبدالله": "Ready-made splits | Coach Abdullah",
   "بقى عندك جداول تمرين جاهزة: Push Pull Legs وأرنولد وغيرهم. اديها لأي متدرب وعدلها له من تبويب الجداول.": "You now have ready-made splits: Push Pull Legs, Arnold and more. Give one to any trainee and change it for them in the Splits tab.",
+  "أيقونة التطبيق لسه بنية؟ امسح التطبيق من على الموبايل ونزله تاني من الموقع. بياناتك محفوظة في حسابك.": "Is the app's icon still brown? Delete the app from your phone and install it again from the site. Your data is safe in your account.",
   "الجداول الجاهزة": "Ready-made splits",
   "الجداول": "Splits",
   "اختار جدول، واديه لأي متدرب على الأيام اللي تناسبه. بعدها تقدر تعدله ليه لوحده.": "Choose a split and give it to any trainee on the days that suit them. You can then change it for that person alone.",

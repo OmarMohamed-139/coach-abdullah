@@ -9,13 +9,13 @@ let pushKey = '';   // the site's public key; empty until the database side is r
 let pushOn = PUSH_OK && Notification.permission === 'granted';
 
 /* what is new: shown once on each phone, to people who were here before the update */
-const NEWS = { id: '2026-12-31d', since: '2026-12-31T04:00:00Z' };
+const NEWS = { id: '2026-12-31e', since: '2026-12-31T04:00:00Z' };
 function newsCard() {
   let seen = ''; try { seen = localStorage.getItem('coach-abdullah-news'); } catch { return ''; }
   const coach = session.role === 'coach', t = find(session.id);
   if (seen === NEWS.id || (!coach && (!t || !isIn(t) || new Date(t.created_at) > new Date(NEWS.since)))) return '';
   return `<section class="alerts news"><div><b>${_('التطبيق اتحدث')}</b><p>${coach ? _('بقى عندك جداول تمرين جاهزة: Push Pull Legs وأرنولد وغيرهم. اديها لأي متدرب وعدلها له من تبويب الجداول.')
-    : _('سجل عداتك ووزنك في كل مجموعة قدام تمارين الكابتن في صفحة النهارده. ومكتبة التمارين بقت أكتر من 260 تمرين.')}</p></div><div class="acts"><button class="b p" type="button" data-a="newsok">${_('تمام')}</button></div></section>`;
+    : _('سجل عداتك ووزنك في كل مجموعة قدام تمارين الكابتن في صفحة النهارده. ومكتبة التمارين بقت أكتر من 260 تمرين.')}</p>${matchMedia('(display-mode: standalone)').matches ? `<p>${_('أيقونة التطبيق لسه بنية؟ امسح التطبيق من على الموبايل ونزله تاني من الموقع. بياناتك محفوظة في حسابك.')}</p>` : ''}</div><div class="acts"><button class="b p" type="button" data-a="newsok">${_('تمام')}</button></div></section>`;
 }
 /* the card under the header; hidden once notifications work, or for a week after "Not now" */
 function pushCard() {

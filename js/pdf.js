@@ -11,7 +11,7 @@ const roundRect = (c, x, y, w, h, r) => c.roundRect ? c.roundRect(x, y, w, h, r)
 
 /* ---------- a small page writer ----------
    x is measured from the reading side: right in Arabic, left in English. */
-const MARK = 'M33 8h34c8 0 14 7 13 15l-2 14c9 7 14 16 14 27 0 12-5 21-13 28H21C13 85 8 76 8 64c0-11 5-20 14-27l-2-14C19 15 25 8 33 8zm3 12c-3 0-5 2-4.500 5l.8 5.500a46 46 0 0 1 35.400 0l.8-5.500c.5-3-1.500-5-4.500-5zM50 40 27 84h12.500L50 63l10.500 21H73z';   // the kettlebell, same shape as assets/mark.svg
+const MARK = 'M50 12.61 65.32 52.7H34.68zM29.5 77.03 25.9 86.49H40.09L43.69 77.03zM70.5 77.03 74.1 86.49H59.91L56.31 77.03zM0 61.71H100V68.02H0zM16.67 52.25h6.31v9.46h-6.31zM16.67 68.02h6.31v9.46h-6.31zM6.31 46.85h8.56v14.86h-8.56zM6.31 68.02h8.56v14.86h-8.56zM77.03 52.25h6.31v9.46h-6.31zM77.03 68.02h6.31v9.46h-6.31zM85.14 46.85h8.56v14.86h-8.56zM85.14 68.02h8.56v14.86h-8.56z';   // the logo's mark, same shape as assets/mark.svg
 class Sheet {
   constructor(title, name, photo) {
     this.title = title; this.name = name; this.photo = photo; this.jpgs = []; this.no = 0;

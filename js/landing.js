@@ -1,45 +1,60 @@
-/* Home page: the walk through the gym, the body with its muscles, navigation, menu */
+/* Home page: the walk through the gym (moves with the scroll), the body with its muscles, navigation, menu */
 (() => {
+/* the opening screen stays until the first picture and the fonts are here, 1.5 seconds at least */
+const intro = document.querySelector('.intro'), opened = performance.now(); let up = false;
+function enter() { if (up) return; up = true; try { sessionStorage.setItem('coach-abdullah-opened', 1); } catch {}
+  setTimeout(() => { intro.classList.add('out'); setTimeout(() => intro.remove(), 600); }, document.documentElement.classList.contains('again') ? 0 : Math.max(0, 1500 - opened)); }
+setTimeout(enter, 5000);
 const $ = id => document.getElementById(id), clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* ---------- the walk through the dark gym (js/gym.js) ----------
+/* ---------- the walk through the dark gym ----------
+   A film of FRAMES pictures, rendered beforehand (assets/walk). The scroll moves it:
    t follows the three dark blocks: 0 the headline, 1 training, 2 why me.
-   Ceiling lights come on as the walk reaches them; the word on the end wall comes last. */
-const film = $('film'), blocks = [$('hero'), $('training'), $('why')];
-const WALK = [{ t: 0, eye: [-.55, 1.42, 2.75], look: [-1.95, 1.12, .3] }, { t: .5, eye: [.35, 1.5, .3], look: [-1.6, 1, -4] }, { t: 1, eye: [.15, 1.3, -3.7], look: [-2.5, .72, -6.5] }, { t: 1.5, eye: [.1, 1.5, -8.3], look: [-.9, 1.3, -14] }, { t: 2, eye: [0, 1.5, -11], look: [0, 1.75, -19] }, { t: 2.5, eye: [0, 1.7, -14], look: [0, 2.05, -19.5] }];
-const COME_ON = [-1, .22, .5, .95, 1.4, 1.7, 1.86];
-const smooth = x => x * x * (3 - 2 * x), lamp = COME_ON.map(() => ({ on: false, at: -1e4, v: 0 }));
-let gym = null, now = null, seen = true, last = 0, slow = 0, count = 0, calm = false, moved = 0;
+   Phones get narrower pictures (m000...). The last ones say START in English (e092...). */
+const FRAMES = 121, SIGN_FROM = 92, SCROLL = [[0, 0], [1, .46], [2, .93], [2.5, 1]];
+const film = $('film'), blocks = [$('hero'), $('training'), $('why')], screen = $('gym'), pen = screen.getContext('2d'), narrow = innerWidth <= 620, WIDE = narrow ? 768 : 1600, TALL = 900;
+const files = [], ready = new Map(); let now = 0, seen = true, last = 0, drawn = '';
 function where() {
   const y = scrollY, at = blocks.map(b => b.offsetTop + film.offsetTop + Math.max(0, b.offsetHeight - innerHeight) * .5);
-  return y <= at[0] ? 0 : y < at[1] ? (y - at[0]) / (at[1] - at[0]) : clamp(1 + (y - at[1]) / (at[2] - at[1]), 1, 2.5);
+  const t = y <= at[0] ? 0 : y < at[1] ? (y - at[0]) / (at[1] - at[0]) : clamp(1 + (y - at[1]) / (at[2] - at[1]) * (innerWidth > 980 ? 1 : 1.35), 1, 2.5);
+  const i = Math.max(1, SCROLL.findIndex(p => t <= p[0])), [a, b] = [SCROLL[i - 1], SCROLL[i]]; return (a[1] + (b[1] - a[1]) * clamp((t - a[0]) / (b[0] - a[0]))) * (FRAMES - 1);
 }
-function pose(t, time) {
-  let i = 0; while (i < WALK.length - 2 && t > WALK[i + 1].t) i++;
-  const a = WALK[i], b = WALK[i + 1], f = clamp((t - a.t) / (b.t - a.t)), mix = k => a[k].map((v, n) => v + (b[k][n] - v) * f), wide = innerWidth > 980, sway = still || calm ? 0 : 1;
-  const p = { eye: mix('eye'), look: mix('look') };
-  p.eye[0] += Math.sin(time / 3100) * .07 * sway; p.eye[1] += Math.sin(time / 2300) * .025 * sway;       // a hand-held camera, barely moving
-  p.x = wide ? (EN ? .42 : -.42) : 0; p.up = wide ? 0 : .36; p.zoom = wide ? 1.75 : clamp(1.9 * innerWidth / innerHeight, .8, 1.6); return p;
+const address = i => `assets/walk/${narrow ? 'm' : ''}${EN && i >= SIGN_FROM ? 'e' : ''}${String(i).padStart(3, '0')}.webp`;
+/* the nearest picture that has arrived; the ones around it are unpacked early, and far ones let go */
+const near = i => { for (let d = 0; d < FRAMES; d++) { if (files[i - d]) return i - d; if (files[i + d]) return i + d; } return -1; };
+function open(i) { if (!files[i] || ready.has(i)) return; ready.set(i, null); createImageBitmap(files[i]).then(b => { ready.set(i, b); drawn = ''; wake(); }, () => ready.delete(i)); }
+function show(p) {
+  const i = clamp(near(Math.floor(p)), 0, FRAMES - 1), next = Math.min(FRAMES - 1, i + 1), mix = files[next] ? clamp(p - i) : 0;
+  for (let d = 0; d <= 4; d++) { open(i + d); open(i - d); } for (const [k, b] of ready) if (Math.abs(k - i) > 9 && b) { b.close(); ready.delete(k); }
+  const key = i + '|' + mix.toFixed(2) + '|' + screen.clientWidth + '|' + screen.clientHeight, a = ready.get(i); if (key === drawn || !a) return;
+  const k = Math.min(devicePixelRatio || 1, 2), w = Math.round(screen.clientWidth * k), h = Math.round(screen.clientHeight * k); if (!w || !h) return; if (screen.width !== w || screen.height !== h) { screen.width = w; screen.height = h; }
+  const room = innerWidth > 980 ? h : h * .6, z = Math.max(w / WIDE, room / TALL), W = WIDE * z, H = TALL * z, x = (w - W) * (narrow ? .5 : innerWidth > 980 ? .3 : .16), y = (room - H) * .5 - (innerWidth > 980 ? 0 : clamp(1 - p / 24) * H * .13);          // phones: the bar sits above the headline
+  pen.globalAlpha = 1; pen.drawImage(a, x, y, W, H); const b = ready.get(next); if (mix > .02 && b) { pen.globalAlpha = mix; pen.drawImage(b, x, y, W, H); } drawn = key; screen.classList.add('on'); if (!up) document.fonts.ready.then(enter);
 }
-/* a tube light: two short flashes, then steady */
-const flash = d => d < 70 ? .8 : d < 170 ? .06 : d < 230 ? 1 : d < 380 ? .2 : clamp(.55 + (d - 380) / 700);
 function frame(time) {
-  if (!seen || document.hidden) { now = null; return void (last = 0); }
-  const gap = time - last, t = where(), to = pose(t, time), k = !now || still ? 1 : 1 - Math.exp(-gap / 170); last = time;
-  now ||= to; for (const n of ['eye', 'look']) now[n] = now[n].map((v, i) => v + (to[n][i] - v) * k); Object.assign(now, { x: to.x, up: to.up, zoom: to.zoom });
-  lamp.forEach((l, i) => { const on = t * (innerWidth > 980 ? 1 : 1.22) >= COME_ON[i]; if (on !== l.on) { l.on = on; l.at = time; } l.v = still ? +on : on ? flash(time - l.at) : Math.max(0, l.v - gap / 350); });
-  Object.assign(gym.s, now, { on: lamp.slice(0, 6).map((l, i) => l.on || l.v ? l.v : 0), sign: Math.max(lamp[6].v, .07) }); gym.draw(time);
-  if (gap < 200) { slow += gap; if (++count === 24) { calm ||= gym.ease(slow / 24); slow = count = 0; } }
-  still || (calm && time - moved > 1800) ? last = 0 : requestAnimationFrame(frame);      // a very slow phone rests when nobody scrolls
+  if (!seen || document.hidden) return void (last = 0);
+  const to = Math.round(where() / 2) * 2, k = still ? 1 : 1 - Math.exp(-(time - last) / 140); last = time; now += (to - now) * k; if (Math.abs(to - now) < .01) now = to;
+  show(now); now === to ? last = 0 : requestAnimationFrame(frame);
 }
-addEventListener('scroll', () => { moved = performance.now(); if (calm) wake(); }, { passive: true });
-const wake = () => { if (gym && seen && !document.hidden && !last) { last = performance.now(); requestAnimationFrame(frame); } };
-makeGym($('gym'), { night: rgbOf(cssVar('--night')), brand: rgbOf(cssVar('--brand')), pop: rgbOf(cssVar('--pop')), word: EN ? 'START' : 'ابدأ', flip: EN }).then(g => {
-  gym = g; new IntersectionObserver(e => { seen = e[0].isIntersecting; wake(); }).observe(film);
-  document.addEventListener('visibilitychange', wake); if (still) for (const n of ['scroll', 'resize']) addEventListener(n, wake, { passive: true });
-  wake(); $('gym').classList.add('on');
-}).catch(e => { console.warn(e); film.classList.add('flat'); });          // no 3D on this device: a still picture instead
+function wake() { if (seen && !document.hidden && !last) { last = performance.now(); requestAnimationFrame(frame); } }
+new IntersectionObserver(e => { seen = e[0].isIntersecting; wake(); }).observe(film); for (const n of ['scroll', 'resize']) addEventListener(n, wake, { passive: true });
+document.addEventListener('visibilitychange', wake);
+/* first a few pictures along the whole walk, then the ones between them */
+(async () => {
+  now = Math.round(where() / 2) * 2; const order = [now]; for (const step of [24, 12, 6, 3, 1]) for (let i = 0; i < FRAMES; i += step) if (!order.includes(i)) order.push(i);
+  if (navigator.connection?.saveData) order.length = 11;
+  const work = async () => { while (order.length) { const i = order.shift(); for (let n = 0; n < 2 && !files[i]; n++) try { const r = await fetch(address(i)); if (r.ok) { files[i] = await r.blob(); wake(); } } catch {} } };
+  await Promise.all([work(), work(), work(), work(), work(), work()]);
+})();
+
+/* the other colour theme: the same pictures, with blue and lime turned into its two colours (white stays white) */
+if (document.documentElement.dataset.theme) {
+  const inv = m => { const [a, b, c, d, e, f, g, h, i] = m.flat(), D = a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g); return [[e * i - f * h, c * h - b * i, b * f - c * e], [f * g - d * i, a * i - c * g, c * d - a * f], [d * h - e * g, b * g - a * h, a * e - b * d]].map(r => r.map(v => v / D)); };
+  const col = (a, b, c) => a.map((v, i) => [v, b[i], c[i]]), A = inv(col(rgbOf('#C8F03C'), rgbOf('#2E4BFF'), [1, 1, 1])), B = col(rgbOf(cssVar('--pop')), rgbOf(cssVar('--brand')), [1, 1, 1]);
+  const M = B.map(r => [0, 1, 2].map(k => r[0] * A[0][k] + r[1] * A[1][k] + r[2] * A[2][k]));
+  document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="tint" color-interpolation-filters="sRGB"><feColorMatrix values="${M.map(r => [...r, 0, 0].map(v => v.toFixed(4)).join(' ')).join(' ')} 0 0 0 1 0"/></filter></svg>`);
+}
 
 /* ---------- the body: tap a muscle, see its exercises ---------- */
 const lib = $('moves'), cv = $('body'), chips = $('muscles'), cards = lib.querySelector('.libs'), more = $('allof');
