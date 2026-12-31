@@ -38,7 +38,7 @@
 <main id="top">
 <!-- the dark opening: the 3D body stays behind these three blocks and moves with the scroll (js/landing.js) -->
 <div class="film" id="film">
-  <div class="behind" aria-hidden="true"><div class="stage"><canvas id="body"></canvas></div></div>
+  <div class="behind" aria-hidden="true"><div class="stage"><canvas id="gym"></canvas></div></div>
   <section class="hero" id="hero">
     <h1><span data-ar="القوة الحقيقية">Stronger Starts</span> <span data-ar="&lt;em&gt;تبدأ بالعلم.&lt;/em&gt;"><em>With Science.</em></span></h1>
     <p class="tag" data-ar="برنامجك التدريبي والغذائي مصمم وفق علم التشريح والميكانيكا الحيوية.. ومفصّل لطبيعة جسمك ونمط حياتك.">Evidence-based training and nutrition—engineered around your anatomy, biomechanics, and lifestyle.</p>
@@ -69,14 +69,16 @@
 </section>
 
 <section class="lib" id="moves">
-  <div class="libt"><h2 data-ar="تمرينك &lt;em&gt;قدامك في الجيم&lt;/em&gt;">Your exercises, <em>beside you in the gym</em></h2>
+  <div class="libb"><canvas id="body" aria-hidden="true"></canvas><div class="libk"><span data-ar="دوس على العضلة، أو لف الجسم بصباعك">Tap a muscle, or drag to turn the body</span><button type="button" id="bones" aria-pressed="false" data-ar="الهيكل العظمي">Skeleton</button></div></div>
+  <div class="libt"><h2 data-ar="دوس على العضلة، &lt;em&gt;وشوف تمارينها&lt;/em&gt;">Tap a muscle, <em>see its exercises</em></h2>
     <p data-ar="كل عضلة بتمارينها، وكل تمرين بأشكاله. الماكينة مشغولة؟ شوف نفس التمرين بالدامبل أو الكابل.">Every muscle with its exercises, and every exercise in all its forms. Machine taken? See the same move with dumbbells or cables.</p>
-    <a class="pill brand" href="exercises.html" data-ar="افتح مكتبة التمارين">Open the exercise library</a></div>
-  <div class="libs">
+    <div class="libm" id="muscles" role="group" aria-label="Muscles" data-ar-label="العضلات"></div>
+    <div class="libs" aria-live="polite">
     <a href="exercises.html#chest"><img src="assets/moves/0055.svg" alt="" loading="lazy" width="220" height="220"><b data-ar="دامبل">Dumbbell</b><small lang="en" dir="ltr">Dumbbell Bench Press</small></a>
     <a href="exercises.html#chest"><img src="assets/moves/0066.svg" alt="" loading="lazy" width="220" height="220"><b data-ar="ماكينة">Machine</b><small lang="en" dir="ltr">Machine Chest Press</small></a>
     <a href="exercises.html#chest"><img src="assets/moves/0057.svg" alt="" loading="lazy" width="220" height="220"><b data-ar="كابل">Cable</b><small lang="en" dir="ltr">Flat Bench Cable Fly</small></a>
-  </div>
+    </div>
+    <a class="pill brand" id="allof" href="exercises.html" data-ar="افتح مكتبة التمارين">Open the exercise library</a></div>
 </section>
 
 <div class="flow">
@@ -115,6 +117,7 @@
 
 <script>translatePage();</script>
 <script src="js/body.js"></script>
+<script src="js/gym.js"></script>
 <script src="js/landing.js"></script>
 </body>
 </html>

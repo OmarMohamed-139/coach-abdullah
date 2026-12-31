@@ -1,47 +1,82 @@
-/* Home page: the 3D body that moves with the scroll, navigation, menu */
+/* Home page: the walk through the gym, the body with its muscles, navigation, menu */
 (() => {
 const $ = id => document.getElementById(id), clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* ---------- 3D body ----------
+/* ---------- the walk through the dark gym (js/gym.js) ----------
    t follows the three dark blocks: 0 the headline, 1 training, 2 why me.
-   Bones first; muscles then grow over them from the head down; the body turns
-   and its muscle groups light up one after the other. */
+   Ceiling lights come on as the walk reaches them; the word on the end wall comes last. */
 const film = $('film'), blocks = [$('hero'), $('training'), $('why')];
-const POSE = [{ yaw: -.5, y: .5, dist: 2.7 }, { yaw: .45, y: .3, dist: 2.85 }, { yaw: 3.6, y: .05, dist: 3.9 }];
-const LIGHT = [[.95, 'chest'], [1.12, 'shoulders'], [1.3, 'abs'], [1.55, 'lats'], [1.72, 'traps'], [1.86, 'glutes'], [2, 'hams']];
-const smooth = x => x * x * (3 - 2 * x);
-let body = null, now = null, seen = true, last = 0;
+const WALK = [{ t: 0, eye: [-.55, 1.42, 2.75], look: [-1.95, 1.12, .3] }, { t: .5, eye: [.35, 1.5, .3], look: [-1.6, 1, -4] }, { t: 1, eye: [.15, 1.3, -3.7], look: [-2.5, .72, -6.5] }, { t: 1.5, eye: [.1, 1.5, -8.3], look: [-.9, 1.3, -14] }, { t: 2, eye: [0, 1.5, -11], look: [0, 1.75, -19] }, { t: 2.5, eye: [0, 1.7, -14], look: [0, 2.05, -19.5] }];
+const COME_ON = [-1, .22, .5, .95, 1.4, 1.7, 1.86];
+const smooth = x => x * x * (3 - 2 * x), lamp = COME_ON.map(() => ({ on: false, at: -1e4, v: 0 }));
+let gym = null, now = null, seen = true, last = 0, slow = 0, count = 0, calm = false, moved = 0;
 function where() {
   const y = scrollY, at = blocks.map(b => b.offsetTop + film.offsetTop + Math.max(0, b.offsetHeight - innerHeight) * .5);
-  return y <= at[0] ? 0 : y < at[1] ? (y - at[0]) / (at[1] - at[0]) : clamp(1 + (y - at[1]) / (at[2] - at[1]), 1, 2.4);
+  return y <= at[0] ? 0 : y < at[1] ? (y - at[0]) / (at[1] - at[0]) : clamp(1 + (y - at[1]) / (at[2] - at[1]), 1, 2.5);
 }
 function pose(t, time) {
-  const k = Math.min(2, t), i = Math.min(1, Math.floor(k)), f = smooth(k - i), a = POSE[i], b = POSE[i + 1], wide = innerWidth > 980, tall = innerHeight / innerWidth;
-  const s = { glow: {} }; for (const n of ['yaw', 'y', 'dist']) s[n] = a[n] + (b[n] - a[n]) * f;
-  s.yaw += (still ? 0 : Math.sin(time / 2600) * .22) + Math.max(0, t - 2) * 1.2;
-  if (!EN) s.yaw = -s.yaw;                                              // the body looks toward the text, which is on the other side in English
-  s.scan = 1.25 - 2.5 * smooth(clamp((t - .18) / .66));
-  LIGHT.forEach(([m, n], j) => { const end = LIGHT[j + 1]?.[0] ?? 9; s.glow[n] = clamp((t - m + .1) / .1) * (1 - clamp((t - end + .02) / .1)); });
-  if (wide) { s.x = (EN ? 1 : -1) * .46; s.up = 0; s.dist *= Math.max(1, .5 * tall / .28); }
-  else { s.x = 0; s.up = .42 - .06 * Math.min(1, t); s.dist *= 1.5; }
-  return s;
+  let i = 0; while (i < WALK.length - 2 && t > WALK[i + 1].t) i++;
+  const a = WALK[i], b = WALK[i + 1], f = clamp((t - a.t) / (b.t - a.t)), mix = k => a[k].map((v, n) => v + (b[k][n] - v) * f), wide = innerWidth > 980, sway = still || calm ? 0 : 1;
+  const p = { eye: mix('eye'), look: mix('look') };
+  p.eye[0] += Math.sin(time / 3100) * .07 * sway; p.eye[1] += Math.sin(time / 2300) * .025 * sway;       // a hand-held camera, barely moving
+  p.x = wide ? (EN ? .42 : -.42) : 0; p.up = wide ? 0 : .36; p.zoom = wide ? 1.75 : clamp(1.9 * innerWidth / innerHeight, .8, 1.6); return p;
 }
+/* a tube light: two short flashes, then steady */
+const flash = d => d < 70 ? .8 : d < 170 ? .06 : d < 230 ? 1 : d < 380 ? .2 : clamp(.55 + (d - 380) / 700);
 function frame(time) {
   if (!seen || document.hidden) { now = null; return void (last = 0); }
-  const to = pose(where(), time), k = !now || still ? 1 : 1 - Math.exp(-(time - last) / 130); last = time;
-  now ||= { ...to, glow: { ...to.glow } };
-  for (const n of ['yaw', 'y', 'dist', 'x', 'up', 'scan']) now[n] += (to[n] - now[n]) * k;
-  for (const n in to.glow) now.glow[n] += (to.glow[n] - now.glow[n]) * k;
-  Object.assign(body.s, now, { x: to.x, up: to.up }); body.draw();
-  still ? last = 0 : requestAnimationFrame(frame);
+  const gap = time - last, t = where(), to = pose(t, time), k = !now || still ? 1 : 1 - Math.exp(-gap / 170); last = time;
+  now ||= to; for (const n of ['eye', 'look']) now[n] = now[n].map((v, i) => v + (to[n][i] - v) * k); Object.assign(now, { x: to.x, up: to.up, zoom: to.zoom });
+  lamp.forEach((l, i) => { const on = t * (innerWidth > 980 ? 1 : 1.22) >= COME_ON[i]; if (on !== l.on) { l.on = on; l.at = time; } l.v = still ? +on : on ? flash(time - l.at) : Math.max(0, l.v - gap / 350); });
+  Object.assign(gym.s, now, { on: lamp.slice(0, 6).map((l, i) => l.on || l.v ? l.v : 0), sign: Math.max(lamp[6].v, .07) }); gym.draw(time);
+  if (gap < 200) { slow += gap; if (++count === 24) { calm ||= gym.ease(slow / 24); slow = count = 0; } }
+  still || (calm && time - moved > 1800) ? last = 0 : requestAnimationFrame(frame);      // a very slow phone rests when nobody scrolls
 }
-const wake = () => { if (body && seen && !document.hidden && !last) { last = performance.now(); requestAnimationFrame(frame); } };
-makeBody($('body'), { bone: rgbOf('#E3E9FA'), muscle: rgbOf(cssVar('--brand')), pop: rgbOf(cssVar('--pop')), rim: rgbOf('#B9CBFF'), boneRim: .35, muscleRim: .5 }).then(b => {
-  body = b; new IntersectionObserver(e => { seen = e[0].isIntersecting; wake(); }).observe(film);
+addEventListener('scroll', () => { moved = performance.now(); if (calm) wake(); }, { passive: true });
+const wake = () => { if (gym && seen && !document.hidden && !last) { last = performance.now(); requestAnimationFrame(frame); } };
+makeGym($('gym'), { night: rgbOf(cssVar('--night')), brand: rgbOf(cssVar('--brand')), pop: rgbOf(cssVar('--pop')), word: EN ? 'START' : 'ابدأ', flip: EN }).then(g => {
+  gym = g; new IntersectionObserver(e => { seen = e[0].isIntersecting; wake(); }).observe(film);
   document.addEventListener('visibilitychange', wake); if (still) for (const n of ['scroll', 'resize']) addEventListener(n, wake, { passive: true });
-  wake(); $('body').classList.add('on');
+  wake(); $('gym').classList.add('on');
 }).catch(e => { console.warn(e); film.classList.add('flat'); });          // no 3D on this device: a still picture instead
+
+/* ---------- the body: tap a muscle, see its exercises ---------- */
+const lib = $('moves'), cv = $('body'), chips = $('muscles'), cards = lib.querySelector('.libs'), more = $('allof');
+let figure = null, muscle = 'chest', bones = false, spin = 0, goal = null, run = 0;
+const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
+function choose(k) {
+  const m = MOVES.find(x => x.k === k); muscle = k; spin = 0; if (bones) flesh(false);
+  chips.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k));
+  const list = m.g.flatMap(g => g.v), pick = [...new Map(list.filter(v => /^\d{4}$/.test(v.id)).map(v => [v.tool, v])).values()].slice(0, 3), fill = list.filter(v => /^\d{4}$/.test(v.id) && !pick.includes(v)); while (pick.length < 3 && fill.length) pick.push(fill.shift());
+  cards.innerHTML = pick.map(v => `<a href="exercises.html#${k}"><img src="assets/moves/${v.id}.svg" alt="" width="220" height="220"><b>${TOOLS[v.tool][EN ? 1 : 0]}</b><small lang="en" dir="ltr">${v.name}</small></a>`).join('');
+  more.href = 'exercises.html#' + k; more.textContent = EN ? `All ${m.en} exercises (${list.length})` : `كل تمارين ${m.ar} (${list.length})`;
+  goal = { yaw: m.yaw, y: m.y * .2, dist: 4, glow: m.glow }; turn();
+}
+function flesh(v) { bones = v; $('bones').setAttribute('aria-pressed', v); turn(); }
+const turn = () => { if (figure && !run) run = requestAnimationFrame(step); };
+function step() {
+  const s = figure.s, k = still ? 1 : .11; let far = 0, d = (goal.yaw + spin - s.yaw) % (2 * Math.PI); if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI;
+  s.yaw += d * k; far += Math.abs(d); for (const n of ['y', 'dist']) { const e = goal[n] - s[n]; s[n] += e * k; far += Math.abs(e); }
+  const scan = bones ? 1.25 : -1.25, e = clamp(scan - s.scan, -.05, .05); s.scan = still ? scan : s.scan + e; far += Math.abs(e);
+  for (const [n] of PARTS) { const to = goal.glow.includes(n) ? 1 : 0, g = to - (s.glow[n] || 0); s.glow[n] = (s.glow[n] || 0) + g * k; far += Math.abs(g); }
+  figure.draw(); run = far > .004 ? requestAnimationFrame(step) : 0;
+}
+new IntersectionObserver(async (e, o) => {                                   // the model is fetched only when this part comes near
+  if (!e[0].isIntersecting) return; o.disconnect();
+  try { await load('js/moves-data.js'); await load('js/moves-more.js'); } catch { return; }
+  chips.innerHTML = MOVES.map(m => `<button type="button" data-k="${m.k}">${EN ? m.en : m.ar}</button>`).join(''); lib.classList.add('ready');
+  chips.onclick = e => { const b = e.target.closest('button'); if (b) choose(b.dataset.k); }; $('bones').onclick = () => flesh(!bones);
+  choose(muscle);
+  try { figure = await makeBody(cv, { bone: rgbOf('#C9CFDD'), muscle: rgbOf('#B4BED8'), pop: rgbOf(cssVar('--brand')), rim: [.5, .55, .7], boneRim: .25, muscleRim: .2 }); } catch (e) { console.warn(e); return lib.classList.add('no3d'); }
+  Object.assign(figure.s, { yaw: -1.6, y: 0, dist: 4.6, scan: 1.25 }); turn(); addEventListener('resize', () => figure.draw());   // the muscles grow over the bones the first time
+  let from = null;
+  cv.onpointerdown = e => { from = { x: e.clientX, y: e.clientY, spin, far: 0 }; };
+  addEventListener('pointermove', e => { if (!from) return; from.far = Math.max(from.far, Math.hypot(e.clientX - from.x, e.clientY - from.y)); spin = from.spin + (e.clientX - from.x) * .011; turn(); });
+  addEventListener('pointercancel', () => { from = null; });
+  addEventListener('pointerup', e => { if (!from) return; const tap = from.far < 7; from = null; if (!tap || bones) return;
+    const part = figure.at(e.clientX, e.clientY, p => MOVES.some(x => x.glow.includes(p))), m = MOVES.find(x => x.glow.includes(part)); if (m) choose(m.k); });
+}, { rootMargin: '700px' }).observe(lib);
 
 /* ---------- menu ---------- */
 const nav = document.querySelector('.nav'), menu = $('menu'), dot = $('dot'), links = [...document.querySelectorAll('.links a')];
