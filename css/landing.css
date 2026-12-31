@@ -79,7 +79,7 @@ h2{font-size:clamp(30px,3.9vw,52px);font-weight:700;line-height:1.3}h2 em,h1 em,
 .qa p{font-size:17.5px;line-height:1.85;color:var(--soft);padding-bottom:22px;max-width:68ch}.qa .pill{margin-top:22px}
 .foot{--mark:var(--pop);background:var(--night);color:#fff;padding:clamp(50px,7vw,90px) max(clamp(18px,5vw,60px),calc(50vw - 600px)) 34px}
 .foot .big{font-family:"Montserrat","Alexandria",sans-serif;font-size:clamp(38px,6vw,84px);font-weight:700;line-height:1.25;margin:26px 0 44px}.foot .big em{color:var(--pop)}
-.cred{border-top:1px solid var(--night-line);padding-top:18px;font-size:14px;line-height:1.75;color:var(--on-night-2);text-align:start}.cred a{color:inherit}
+.foot .by{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px;padding:18px 0 0;border-top:1px solid var(--night-line);background:none;color:var(--on-night-2)}.foot .by b{color:#fff}.foot .by a{color:inherit}
 
 @media (max-width:1180px) and (min-width:981px){.hero p{max-width:40ch}.nav .start{display:none}.links{gap:16px}.links a{font-size:15.5px}}
 @media (max-width:980px){

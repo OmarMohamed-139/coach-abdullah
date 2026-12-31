@@ -73,8 +73,7 @@ function showMoves(box) {
       <div class="mvr"><div class="mvf"><input type="search" placeholder="${_('دور: بنش، Lat Pulldown، سكوات...')}" aria-label="${_('دور على تمرين')}">
         <div role="group" aria-label="${_('الأداة')}">${[['', _('الكل')], ...Object.entries(TOOLS).map(([k, t]) => [k, t[EN ? 1 : 0]])].map(([k, t]) => `<button type="button" data-tool="${k}">${t}</button>`).join('')}</div></div>
         <div class="mvl" aria-live="polite"></div>
-        <p class="mvn">${_('برنامج الكابتن هو الأساس. لو حسيت بوجع حاد في مفصل، وقف التمرين وكلم الكابتن.')}</p>
-        <p class="mvc">${_('الرسومات')}: <a href="https://github.com/everkinetic/data" target="_blank" rel="noopener">Everkinetic</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. ${_('الجسم')}: BodyParts3D, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en" target="_blank" rel="noopener">CC BY-SA 2.1 Japan</a>. ${_('الاتنين متعدلين للموقع.')}</p></div></div>`;
+        <p class="mvn">${_('برنامج الكابتن هو الأساس. لو حسيت بوجع حاد في مفصل، وقف التمرين وكلم الكابتن.')}</p></div></div>`;
     movesNode.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.mk) { moveNow = b.dataset.mk; moveWord = ''; movesNode.querySelector('input').value = ''; b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); }

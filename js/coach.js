@@ -11,7 +11,7 @@ function people() {
   return l.map(t => `<button class="person" data-a="open" data-v="${t.id}" aria-current="${t.id === lastId}">${ava(t)}<b>${esc(t.name)}</b>${badge(t)}<small>${_(esc(t.goal))}${t.injuries || t.illness ? _(' · فيه ملاحظات صحية') : ''}</small></button>`).join('')
     || `<p class="muted" style="padding:12px">${db.trainees.length ? _('مفيش متدرب بالاسم ده.') : _('لسه مفيش متدربين. أول واحد يملا الاستمارة هيظهر هنا.')}</p>`;
 }
-const coachBar = cur => bar([['#coach', _('المتابعة'), unseen().length + reqs().length], ['#trainees', _('المتدربين')], ['#chats', _('الشات'), allNew()]], cur, `<div class="who"><i class="av"></i><span>${_('كابتن عبدالله')}</span></div><button class="b" data-a="out">${_('خروج')}</button>`);
+const coachBar = cur => bar([['#coach', _('المتابعة'), unseen().length + reqs().length], ['#trainees', _('المتدربين')], ['#plans', _('الجداول')], ['#chats', _('الشات'), allNew()]], cur, `<div class="who"><i class="av"></i><span>${_('كابتن عبدالله')}</span></div><button class="b" data-a="out">${_('خروج')}</button>`);
 
 /* follow-up: what needs the coach now */
 function follow(id) {
@@ -59,6 +59,7 @@ function detail(t, tab) {
   const body = {
     log: () => `${strip(t)}${liftProgress(t, true)}${rs.map((d, i) => report(t, d, 'coach', i === 0 || !t.log[d].seen)).join('') || `<div class="panel rest"><h2>${_('لسه مفيش تقارير')}</h2><p class="muted">${_('أول ما {0} يبعت تقرير يومه، هتلاقي هنا أكل إيه واتمرن إيه.', esc(t.name))}</p></div>`}`,
     plan: () => `${t.injuries || t.illness ? health : ''}${others.length ? `<div class="copy"><label for="cp">${_('ابدأ من برنامج متدرب تاني:')}</label><select class="in" id="cp">${others.map(o => `<option value="${o.id}">${esc(o.name)}</option>`).join('')}</select><button class="b" data-a="copy">${_('انسخ البرنامج')}</button></div>` : ''}
+      <div class="copy"><span>${_('ابدأ من جدول جاهز، وعدله زي ما تحب:')}</span><button class="b p" type="button" data-give data-who="${t.id}">${_('الجداول الجاهزة')}</button></div>
       <div class="edit"><section class="panel" id="train">${train(t)}</section><section class="panel" id="food">${food(t)}</section></div><section class="panel" id="cal">${calCard(t)}</section>`,
     info: () => `<section class="panel"><div class="ph2" style="margin:0"><h2>${_('استمارة المتدرب')}</h2><a class="b t" href="#edit/${t.id}">${_('تعديل')}</a></div>
       <dl class="facts">${f(_('السن'), esc(t.age) + _(' سنة'))}${f(_('الوزن'), esc(t.weight) + _(' كجم'))}${f(_('الطول'), esc(t.height) + _(' سم'))}${f(_('الهدف'), _(esc(t.goal)))}${f(_('يقدر ينزل'), nDays(+t.want))}${f(_('الاشتراك'), _(PLANS[t.plan] || ''))}${f(_('الموبايل'), t.phone && `<bdi>${esc(t.phone)}</bdi>`)}</dl>${health}</section>

@@ -12,8 +12,8 @@ const LOGO = '<a class="logo" href="index.html">Coach<span>Abdullah</span></a>';
    Each file registers its screens in `pages`. The part after # picks the
    screen, e.g. coach.html#trainees/ID/plan */
 const pages = {};
-const FILE = { login: 'login.html', join: 'join.html', coach: 'coach.html', trainees: 'coach.html', chats: 'coach.html', add: 'coach.html', view: 'coach.html', me: 'trainee.html' };
-if (window.PREVIEW) Object.assign(FILE, { login: 'index.html', coach: 'preview-coach.html', trainees: 'preview-coach.html', chats: 'preview-coach.html', add: 'preview-coach.html', view: 'preview-coach.html', me: 'preview-trainee.html' });
+const FILE = { login: 'login.html', join: 'join.html', coach: 'coach.html', trainees: 'coach.html', chats: 'coach.html', plans: 'coach.html', add: 'coach.html', view: 'coach.html', me: 'trainee.html' };
+if (window.PREVIEW) Object.assign(FILE, { login: 'index.html', coach: 'preview-coach.html', trainees: 'preview-coach.html', chats: 'preview-coach.html', plans: 'preview-coach.html', add: 'preview-coach.html', view: 'preview-coach.html', me: 'preview-trainee.html' });
 const HOME = document.body.dataset.page;
 async function go(h, replace) {
   const file = FILE[h.slice(1).split('/')[0]];
@@ -45,6 +45,7 @@ const split = (title, main) => `<div class="split"><main class="main"><div class
 const ICON = {
   today: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 2.800V6.500M16 2.800V6.500M9 15.200l2.2 2.2 4-4.2"/>',
   plan: '<path d="M7 6.500v11M3.5 9v6M17 6.500v11M20.5 9v6M7 12h10"/>',
+  plans: '<rect x="4" y="3.500" width="16" height="17" rx="3"/><path d="M8 8.500h8M8 12.500h8M8 16.500h5"/>',
   moves: '<path d="M5 4.5h11.500A2.5 2.5 0 0 1 19 7v13H7.500A2.5 2.5 0 0 1 5 17.500zM5 17.500A2.5 2.5 0 0 1 7.5 15H19M9.5 9.500h5"/>',
   log: '<path d="M4 20.500h16M6.5 16.500v-4M12 16.500v-9M17.5 16.500v-12"/>',
   chat: '<path d="M20.5 11.500c0 4-3.8 7.2-8.5 7.2-1 0-2-.1-2.9-.4L4.5 20.500l1.2-3.900c-1.4-1.3-2.2-3.1-2.2-5.1 0-4 3.8-7.2 8.5-7.200s8.5 3.2 8.5 7.200Z"/>',
