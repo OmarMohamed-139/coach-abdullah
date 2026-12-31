@@ -77,8 +77,8 @@ function train(t) {
     <div class="days">${WEEK.map(d => dayBtn(t, d, selDay)).join('')}</div>
     <div class="daybox">${x ? `<div class="dayh"><label class="f"><span>${_('تمرين يوم {0}', DAYS[selDay])}</span><input class="in" list="dl-t" data-i="title" placeholder="${_('زي: صدر وتراي')}" value="${esc(x.title)}"></label><button class="b" data-a="rest">${_('خليه راحة')}</button></div>
       ${x.ex.length ? `<div class="ex exh" aria-hidden="true"><span>${_('التمرين')}</span><span style="text-align:center">${_('مجموعات')}</span><span style="text-align:center">${_('عدات')}</span></div>` : ''}
-      ${x.ex.map((e, i) => `<div class="ex" data-n="${i}"><input class="in" list="dl-e" data-i="n" aria-label="${_('اسم التمرين')}" placeholder="${_('اسم التمرين')}" value="${esc(e.n)}"><input class="in c" data-i="s" aria-label="${_('مجموعات')}" placeholder="${_('مجموعات')}" value="${esc(e.s)}"><input class="in c" data-i="r" aria-label="${_('عدات')}" placeholder="${_('عدات')}" value="${esc(e.r)}"><button class="x" data-a="exdel" aria-label="${_('امسح التمرين')}">${X}</button></div>`).join('')}
-      <div><button class="b p" data-a="exadd">${_('ضيف تمرين')}</button></div>`
+      ${x.ex.map((e, i) => `<div class="ex" data-n="${i}">${MOVE[e.v] ? `<div class="exn">${thumb(e.v)}<div>${exName(e)}</div></div>` : `<div class="exc"><input class="in" list="dl-e" data-i="n" aria-label="${_('اسم التمرين')}" placeholder="${_('اسم التمرين')}" value="${esc(e.n)}"><button class="b t" type="button" data-a="exlink">${_('اختاره من المكتبة')}</button></div>`}<input class="in c" data-i="s" aria-label="${_('مجموعات')}" placeholder="${_('مجموعات')}" value="${esc(e.s)}"><span class="ru"><input class="in c" data-i="r" aria-label="${unitOf(e.v) === 'reps' ? _('عدات') : unitTxt(e.v)}" placeholder="${_('عدات')}" value="${esc(e.r)}">${unitOf(e.v) === 'reps' ? '' : `<em class="un">${unitTxt(e.v)}</em>`}</span><button class="x" data-a="exdel" aria-label="${_('امسح التمرين')}">${X}</button></div>`).join('')}
+      <div><button class="b p" data-a="exadd">${_('اختار التمارين')}</button></div>`
       : `<div class="rest"><p>${_('يوم {0} راحة.', DAYS[selDay])}</p><button class="b p" data-a="work">${_('خليه يوم تمرين')}</button></div>`}</div>`;
 }
 function food(t) {
@@ -119,7 +119,8 @@ app.addEventListener('click', ev => {
   if (a === 'day') { selDay = +v; redraw(t, 'train'); return app.querySelector(`[data-a=day][data-v="${v}"]`).focus(); }
   if (a === 'work') { P.days[selDay] = { title: '', ex: [] }; touch(t); redraw(t, 'train'); return app.querySelector('[data-i=title]').focus(); }
   if (a === 'rest') { const u = P.days[selDay].ex.length ? was() : null; delete P.days[selDay]; touch(t); redraw(t, 'train'); if (u) toast(_('اليوم بقى راحة'), u); return; }
-  if (a === 'exadd') { P.days[selDay].ex.push(E('', '3', '12')); touch(t); redraw(t, 'train'); return [...app.querySelectorAll('[data-i=n]')].pop().focus(); }
+  if (a === 'exadd') return pickMoves(t, selDay);
+  if (a === 'exlink') return pickMoves(t, selDay, P.days[selDay].ex[n]);
   if (a === 'exdel') { const u = was(); P.days[selDay].ex.splice(n, 1); touch(t); redraw(t, 'train'); return toast(_('اتمسح التمرين'), u); }
   if (a === 'madd') { P.meals.push(M([_('الفطار'), _('الغدا'), _('العشا')][P.meals.length] || _('سناك'), '', '')); touch(t); redraw(t, 'food'); return [...app.querySelectorAll('[data-i=mf]')].pop().focus(); }
   if (a === 'mdel') { const u = was(); P.meals.splice(n, 1); touch(t); redraw(t, 'food'); return toast(_('اتمسحت الوجبة'), u); }

@@ -99,7 +99,8 @@ class Sheet {
 const longDate = d => `${DAYS[dayOf(d)]} ${+d.slice(8)}/${+d.slice(5, 7)}/${d.slice(0, 4)}`;
 const pic = src => new Promise(ok => { const i = new Image(); i.crossOrigin = 'anonymous'; const t = setTimeout(() => ok(null), 12000); i.onload = () => { clearTimeout(t); ok(i); }; i.onerror = () => { clearTimeout(t); ok(null); }; i.src = src; });
 /* texts here go on a canvas, not into HTML */
-const plainSet = e => [e.s && _('{0} مجموعات', e.s), e.r && e.r + (/^\d+$/.test(digits(e.r)) ? _(' عدة') : '')].filter(Boolean).join(' × ');
+const plainSets = x => x.s.map(s => s.r + unitTxt(x.id) + (+s.w ? ' × ' + s.w + _(' كجم') : '')).join(EN ? ', ' : '، ');
+const plainSet = e => [e.s && !(e.s === '1' && unitOf(e.v) === 'min') && (e.s === '1' ? nSets(1) : _('{0} مجموعات', e.s)), e.r && e.r + (/^\d+$/.test(digits(e.r)) ? unitTxt(e.v) : '')].filter(Boolean).join(' × ');
 
 /* ---------- the program ---------- */
 function drawFacts(p, list) {
@@ -130,7 +131,7 @@ function drawTraining(p, t) {
     ex.forEach((e, i) => {
       const h = rowsH[i]; if (p.y + h > PDF.H - 112) { p.page(); head(); }
       p.text(i + 1, PDF.M + 24, p.y + 36, { s: 23, w: 700, c: INK.copper }); p.para(p.lines(e.n, 560, { s: 23, w: 600 }), PDF.M + 70, p.y + 36, { s: 23, w: 600 }, 32);
-      fitText(p, e.s || '-', cs, p.y + 36, 150, { s: 23, w: 600, a: 'center' }); fitText(p, e.r || '-', cr, p.y + 36, 190, { s: 23, w: 600, a: 'center' });
+      fitText(p, e.s || '-', cs, p.y + 36, 150, { s: 23, w: 600, a: 'center' }); fitText(p, e.r ? e.r + (unitOf(e.v) !== 'reps' && /^\d+$/.test(digits(e.r)) ? unitTxt(e.v) : '') : '-', cr, p.y + 36, 190, { s: 23, w: 600, a: 'center' });
       p.y += h; if (i < ex.length - 1) p.rule(p.y);
     });
     p.y += 36;
@@ -179,9 +180,9 @@ async function drawReports(p, t, dates) {
       p.y += h; p.rule(p.y - 4);
     };
     label(_('التمرين'));
-    if (!r.plan.ex.length && !r.lifts?.length) row(_('يوم راحة'), '', '', INK.soft);
-    for (const e of r.plan.ex) { const x = r.ex[e.id], on = x?.done, now = on ? [plainSet(x), x.w && x.w + _(' كجم')].filter(Boolean).join(' · ') : _('متعملش'), diff = on && (digits(x.s) !== digits(e.s) || digits(x.r) !== digits(e.r)); row(e.n, now, diff ? _('المطلوب:') + ' ' + plainSet(e) : '', on ? INK.copper : INK.soft); }
-    for (const x of r.lifts || []) row(EN || !x.a ? x.n : x.a, x.s.map(s => s.r + (+s.w ? ' × ' + s.w + _(' كجم') : _(' عدة'))).join(EN ? ', ' : '، '), EN || !x.a ? '' : x.n, INK.copper);
+    if (!r.plan.ex.length) row(_('يوم راحة'), '', '', INK.soft);
+    for (const e of r.plan.ex) { const x = r.ex[e.id], on = x?.done, sets = planLift(r.lifts, e), now = on ? sets ? plainSets(sets) : [plainSet({ ...x, v: e.v }), x.w && x.w + _(' كجم')].filter(Boolean).join(' · ') : _('متعملش'), diff = on && (digits(x.s) !== digits(e.s) || digits(x.r) !== digits(e.r)); row(e.n, now, diff ? _('المطلوب:') + ' ' + plainSet(e) : '', on ? INK.copper : INK.soft); }
+    for (const x of extraLifts(r.lifts, r.plan.ex)) row(EN || !x.a ? x.n : x.a, plainSets(x), EN || !x.a ? '' : x.n, INK.copper);
     if (r.moreEx) row(_('نشاط زيادة'), r.moreEx, '', INK.ink);
     p.y += 12; label(_('الأكل'));
     for (const m of r.plan.meals) {

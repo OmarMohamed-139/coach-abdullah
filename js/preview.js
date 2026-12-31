@@ -9,11 +9,11 @@ const supabase = (() => {
   const KEY = 'coach-abdullah-preview', day = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   const ME = 'sample-karim', wd = n => (new Date().getDay() + n + 7) % 7;
   function sample() {
-    let n = 0; const X = (n_, s, r) => ({ id: 'x' + ++n, n: n_, s, r }), M = (n_, t, f) => ({ id: 'm' + ++n, n: n_, t, f });
+    let n = 0; const X = (n_, s, r, v) => ({ id: 'x' + ++n, n: n_, s, r, v }), M = (n_, t, f) => ({ id: 'm' + ++n, n: n_, t, f });
     const person = (id, name, phone, age, weight, height, goal, want, injuries, illness, plan) => ({ id, name, phone, age, weight, height, goal, want, injuries, illness, plan, created_at: new Date().toISOString(), accepted_at: new Date().toISOString() });
-    const chest = { title: 'صدر وتراي', ex: [X('بنش برس بار', '4', '10'), X('بنش مائل دامبل', '3', '12'), X('تفتيح كابل', '3', '15'), X('تراي بوش داون', '4', '12')] };
-    const back = { title: 'ضهر وباي', ex: [X('سحب أمامي', '4', '12'), X('تجديف كابل', '4', '10'), X('باي بار', '3', '12')] };
-    const legs = { title: 'رجل', ex: [X('سكوات', '4', '10'), X('ليج برس', '4', '12'), X('سمانة', '4', '20')] }, abs = { title: 'كتف وبطن', ex: [X('ضغط كتف دامبل', '4', '10'), X('رفرفة جانبي', '4', '15'), X('بلانك', '3', '45 ثانية')] };
+    const chest = { title: 'صدر وتراي', ex: [X('Barbell Bench Press', '4', '10', '0042'), X('Incline Dumbbell Press', '3', '12', '0061'), X('Cable Crossover', '3', '15', '0048'), X('Bar Pushdown', '4', '12', '0205')] };
+    const back = { title: 'ضهر وباي', ex: [X('Wide-Grip Lat Pulldown', '4', '12', 'n05'), X('Seated Cable Row', '4', '10', '0025'), X('Barbell Curl', '3', '12', '0211')] };
+    const legs = { title: 'رجل', ex: [X('Barbell Back Squat', '4', '10', '0122'), X('Leg Press', '4', '12', '0127'), X('سمانة', '4', '20')] }, abs = { title: 'كتف وبطن', ex: [X('ضغط كتف دامبل', '4', '10'), X('رفرفة جانبي', '4', '15'), X('بلانك', '3', '45 ثانية')] };
     const food = [M('الفطار', '09:00', '3 بيضات، رغيف بلدي صغير، خيار وطماطم'), M('الغدا', '15:00', 'صدور فراخ مشوية، رز، سلطة'), M('العشا', '21:00', 'زبادي وعلبة تونة وخضار')];
     const sent = (id, ago, plan, done, weights, meals, more = {}) => { const r = { ex: {}, meals: {}, pics: {}, moreEx: '', moreFood: '', feel: '', pain: '', note: '', ...more }, at = new Date(); at.setDate(at.getDate() - ago); if (ago) at.setHours(21, 40, 0, 0);
       plan.ex.slice(0, done).forEach((e, i) => { r.ex[e.id] = { done: true, s: e.s, r: e.r, w: weights[i] || '' }; }); food.forEach((m, i) => { r.meals[m.id] = { st: meals[i][0], txt: meals[i][1] || '' }; });

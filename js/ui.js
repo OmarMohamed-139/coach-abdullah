@@ -58,20 +58,20 @@ const ava = t => `<span class="ava" aria-hidden="true">${esc([...t.name.trim()][
 const bar = (tabs, cur, end) => `<header class="bar">${LOGO}<nav class="tabs" aria-label="${_('أقسام اللوحة')}">${tabs.map(([h, l, n]) => `<a href="${h}" ${h === cur ? 'aria-current="page"' : ''}>${icon(h)}<span>${l}</span>${n ? `<i>${n}</i>` : ''}</a>`).join('')}</nav><div class="end">${langBtn}${end}</div></header>${window.pushCard ? pushCard() : ''}`;
 
 /* ---------- program and report pieces ---------- */
-const setTxt = e => [e.s && _('{0} مجموعات', esc(e.s)), e.r && `${esc(e.r)}${/^\d+$/.test(digits(e.r)) ? _(' عدة') : ''}`].filter(Boolean).join(' × ');
+const setTxt = e => [e.s && !(e.s === '1' && unitOf(e.v) === 'min') && (e.s === '1' ? nSets(1) : _('{0} مجموعات', esc(e.s))), e.r && `${esc(e.r)}${/^\d+$/.test(digits(e.r)) ? unitTxt(e.v) : ''}`].filter(Boolean).join(' × ');
 const tm = s => { if (!s) return ''; const [h, m] = s.split(':'); return `${h % 12 || 12}:${m} ${h < 12 ? _('ص') : _('م')}`; };
 const dayBtn = (t, d, sel) => { const x = t.program.days[d]; return `<button class="day ${x ? 'on' : ''}" data-a="day" data-v="${d}" aria-pressed="${d === sel}"><b>${SHORT[d]}</b><small>${x ? nEx(x.ex.length) : _('راحة')}</small></button>`; };
 const weekSum = t => _('{0} في الأسبوع · {1}', nDays(activeDays(t).length), nEx(exTotal(t)));
 const dateTxt = d => d === iso() ? _('النهارده') : d === ago(1) ? _('امبارح') : `${DAYS[dayOf(d)]} ${+d.slice(8)}/${+d.slice(5, 7)}`;
 const clock = at => { const d = new Date(at); return `${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')} ${d.getHours() < 12 ? _('ص') : _('م')}`; };
 const repSum = r => { const e = r.plan.ex.length, m = r.plan.meals.length;
-  return [e ? _('{0} من {1} تمارين', r.plan.ex.filter(x => r.ex[x.id]?.done).length, e) : r.lifts?.length ? '' : _('يوم راحة'), r.lifts?.length ? _('سجل {0}', nEx(r.lifts.length)) : '', m ? _('{0} من {1} وجبات زي النظام', r.plan.meals.filter(x => r.meals[x.id]?.st === 'ok').length, m) : ''].filter(Boolean).join(' · '); };
+  return [e ? _('{0} من {1} تمارين', r.plan.ex.filter(x => r.ex[x.id]?.done).length, e) : _('يوم راحة'), extraLifts(r.lifts, r.plan.ex).length ? _('زيادة: {0}', nEx(extraLifts(r.lifts, r.plan.ex).length)) : '', m ? _('{0} من {1} وجبات زي النظام', r.plan.meals.filter(x => r.meals[x.id]?.st === 'ok').length, m) : ''].filter(Boolean).join(' · '); };
 
 /* one sent report: planned next to what really happened */
 function report(t, d, who, open) {
   const l = t.log[d], r = l.sent, fresh = who === 'coach' ? !l.seen : false;
-  const ex = r.plan.ex.map(e => { const x = r.ex[e.id], on = x?.done, diff = on && (digits(x.s) !== digits(e.s) || digits(x.r) !== digits(e.r));
-    return `<li class="${on ? 'ok' : 'no'}"><b>${esc(e.n)}</b><span>${on ? [setTxt(x), x.w && esc(x.w) + _(' كجم')].filter(Boolean).join(' · ') : _('متعملش')}</span>${diff ? `<small>${_('المطلوب:')} ${setTxt(e)}</small>` : ''}</li>`; }).join('');
+  const ex = r.plan.ex.map(e => { const x = r.ex[e.id], on = x?.done, sets = planLift(r.lifts, e), diff = on && (digits(x.s) !== digits(e.s) || digits(x.r) !== digits(e.r));
+    return `<li class="${on ? 'ok' : 'no'}"><div>${exName(e)}</div><span>${on ? sets ? nSets(sets.s.length) : [setTxt({ ...x, v: e.v }), x.w && esc(x.w) + _(' كجم')].filter(Boolean).join(' · ') : _('متعملش')}</span>${on && sets ? setsBox(sets) : ''}${diff ? `<small>${_('المطلوب:')} ${setTxt(e)}</small>` : ''}</li>`; }).join('');
   const ml = r.plan.meals.map(m => { const x = r.meals[m.id] || {}, img = picURL[r.pics[m.id]];
     return `<li class="${x.st === 'ok' ? 'ok' : x.st === 'other' ? 'alt' : 'no'}"><b>${esc(m.n || _('وجبة'))}</b><span>${{ ok: _('زي النظام'), other: _('أكل حاجة تانية'), skip: _('مأكلش') }[x.st] || _('مكتبش')}</span>${x.st === 'other' ? `<p>${esc(x.txt)}</p><small>${_('النظام:')} ${esc(m.f)}</small>` : x.st === 'ok' ? `<small>${esc(m.f)}</small>` : ''}${img ? `<img src="${esc(img)}" alt="${_('صورة')} ${esc(m.n)}" loading="lazy">` : ''}</li>`; }).join('');
   const line = (k, v) => v ? `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>` : '';

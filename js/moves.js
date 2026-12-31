@@ -5,20 +5,21 @@
    ===================================================================== */
 const inLang = o => EN ? o.en : o.ar;
 let movesNode = null, moveNow = 'chest', moveTool = '', moveWord = '';
+const moveOpen = new Set();   // families whose every form is shown
 const movePick = {};   // exercise family -> the drawing chosen in it
 
 function moveCard(m, g, gi) {
-  const list = g.v.filter(v => (!moveTool || v.tool === moveTool) && (!moveWord || moveMatch(m, g, v))); if (!list.length) return '';
-  const key = m.k + gi, v = list.find(x => x.id === movePick[key]) || list[0], both = v.how;
+  const all = g.v.filter(v => (!moveTool || v.tool === moveTool) && (!moveWord || moveMatch(m, g, v))); if (!all.length) return '';
+  const key = m.k + gi, v = all.find(x => x.id === movePick[key]) || all[0], both = v.how, list = all.length < 7 || moveOpen.has(key) ? all : all.filter((x, i) => i < 5 || x === v);
   return `<article class="mv"><header><h3>${EN ? g.en : `${g.ar} <span lang="en" dir="ltr">${g.en}</span>`}</h3></header>
-    <div class="mvt" role="group" aria-label="${_('اختار الأداة')}">${list.map(x => `<button type="button" data-mv="${key}" data-id="${x.id}" aria-pressed="${x === v}">${TOOLS[x.tool][EN ? 1 : 0]}${list.filter(y => y.tool === x.tool).length > 1 ? `<small lang="en" dir="ltr">${x.name}</small>` : EN ? '' : `<small lang="en">${TOOLS[x.tool][1]}</small>`}</button>`).join('')}</div>
-    ${window.liftForm ? liftForm(v.id) : ''}<div class="mvb"><img src="assets/moves/${v.id}.svg" alt="${esc2(v.name)}" loading="lazy" width="300" height="300"><div><h4 lang="en" dir="ltr">${v.name}</h4><p>${inLang(both)}</p><p class="mvw"><b>${_('خد بالك')}</b> ${inLang(v.watch)}</p></div></div></article>`;
+    <div class="mvt" role="group" aria-label="${_('اختار الأداة')}">${list.map(x => `<button type="button" data-mv="${key}" data-id="${x.id}" aria-pressed="${x === v}">${TOOLS[x.tool][EN ? 1 : 0]}${list.filter(y => y.tool === x.tool).length > 1 ? `<small lang="en" dir="ltr">${x.name}</small>` : EN ? '' : `<small lang="en">${TOOLS[x.tool][1]}</small>`}</button>`).join('')}${list.length < all.length ? `<button type="button" class="mvmore" data-mvopen="${key}">${_('كل الأشكال ({0})', all.length)}</button>` : ''}</div>
+    ${window.liftForm ? liftForm(v.id) : ''}<div class="mvb${drawn(v.id) ? '' : ' nodraw'}">${drawn(v.id) ? `<img src="assets/moves/${v.id}.svg" alt="${esc2(v.name)}" loading="lazy" width="300" height="300">` : ''}<div><h4 lang="en" dir="ltr">${v.name}</h4><p>${inLang(both)}</p>${v.watch ? `<p class="mvw"><b>${_('خد بالك')}</b> ${inLang(v.watch)}</p>` : ''}</div></div></article>`;
 }
 const esc2 = s => s.replace(/"/g, '&quot;');
 const plain = s => s.toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[\u064b-\u0652-]/g, ' ').replace(/\s+/g, ' ');
 /* English names said in Arabic, for the search box */
 const SAID = { 'بنش': 'bench press', 'سكوات': 'squat', 'ديدليفت': 'deadlift', 'لات': 'lat', 'كيرل': 'curl', 'لانج': 'lunge', 'لانجز': 'lunge', 'بلانك': 'plank', 'ضغط': 'push up', 'عقله': 'pull up', 'متوازي': 'dip', 'رفرفه': 'raise', 'تفتيح': 'fly', 'كرانش': 'crunch', 'شراج': 'shrug', 'بول': 'pull', 'بوش': 'push', 'رو': 'row', 'تجديف': 'row', 'باي': 'biceps', 'تراي': 'triceps', 'رجل': 'leg', 'بريس': 'press', 'هامر': 'hammer', 'بريتشر': 'preacher', 'سمانه': 'calf' };
-const moveMatch = (m, g, v) => { const all = ' ' + plain([m.ar, m.en, g.ar, g.en, v.name, ...TOOLS[v.tool]].join(' ')); return plain(moveWord).trim().split(' ').every(w => all.includes(w) || (SAID[w] && all.includes(' ' + SAID[w]))); };
+const moveMatch = (m, g, v, word = moveWord) => { const all = ' ' + plain([m.ar, m.en, g.ar, g.en, v.name, ...TOOLS[v.tool]].join(' ')); return plain(word).trim().split(' ').every(w => all.includes(w) || (SAID[w] && all.includes(' ' + SAID[w]))); };
 
 function drawMoves() {
   const m = MOVES.find(x => x.k === moveNow), list = moveWord ? MOVES : [m];
@@ -56,6 +57,12 @@ async function bodyStart(cv) {
   });
 }
 
+/* open the library at one exercise */
+function openMove(id) {
+  const f = MOVES.flatMap(m => m.g.map((g, i) => ({ m, g, key: m.k + i }))).find(f => f.g.v.some(v => v.id === id)); if (!f) return;
+  moveNow = f.m.k; moveTool = moveWord = ''; movePick[f.key] = id; if (movesNode) movesNode.querySelector('input').value = '';
+  go('#me/moves'); setTimeout(() => movesNode?.querySelector(`[data-mv="${f.key}"]`)?.closest('.mv').scrollIntoView({ block: 'start' }), 120);
+}
 /* the library is built once and kept, so the choices stay when the page around it is redrawn */
 function showMoves(box) {
   if (!movesNode) {
@@ -73,6 +80,7 @@ function showMoves(box) {
       if (b.dataset.mk) { moveNow = b.dataset.mk; moveWord = ''; movesNode.querySelector('input').value = ''; b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); }
       else if ('clear' in b.dataset) { moveTool = moveWord = ''; movesNode.querySelector('input').value = ''; }
       else if ('tool' in b.dataset) moveTool = b.dataset.tool;
+      else if (b.dataset.mvopen) moveOpen.add(b.dataset.mvopen);
       else if (b.dataset.mv) { movePick[b.dataset.mv] = b.dataset.id; drawMoves(); return movesNode.querySelector(`[data-mv="${b.dataset.mv}"][data-id="${b.dataset.id}"]`)?.focus({ preventScroll: true }); }
       else return; drawMoves();
     });

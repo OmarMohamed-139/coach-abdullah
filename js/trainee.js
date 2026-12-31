@@ -23,9 +23,7 @@ function today(t, pv) {
   const d = ago(back), p = planOf(t, d), l = getLog(t, d), dn = p.ex.filter(e => l.ex[e.id]?.done).length, mn = p.meals.filter(m => l.meals[m.id]?.st).length;
   const changed = l.sent && canon(draftOf(l)) !== canon(draftOf(l.sent));
   const reply = reports(t).find(x => t.log[x].reply);
-  const ex = p.ex.map(e => { const x = l.ex[e.id] || {}, lw = lastW(t, e.n, d);
-    return `<div class="did" data-e="${e.id}"><label class="chk"><input type="checkbox" data-c="ex" data-k="e${e.id}" ${x.done ? 'checked' : ''}><div><b>${esc(e.n)}</b></div><span class="n">${setTxt(e)}</span></label>
-      ${x.done ? `<div class="act"><label>${_('مجموعات')}<input class="in c" data-l="s" inputmode="numeric" value="${esc(x.s)}"></label><label>${_('عدات')}<input class="in c" data-l="r" value="${esc(x.r)}"></label><label>${_('الوزن (كجم)')}<input class="in c" data-l="w" inputmode="decimal" value="${esc(x.w)}" placeholder="${lw ? _('آخر مرة {0}', esc(lw)) : ''}"></label></div>` : ''}</div>`; }).join('');
+  const ex = p.ex.map(e => planRow(t, e, l, pv, d)).join('');
   const ml = p.meals.map(m => { const x = l.meals[m.id] || {}, im = picURL[l.pics[m.id]];
     return `<div class="ate" data-m="${m.id}"><div class="ph2" style="margin-bottom:2px"><h3>${esc(m.n || _('وجبة'))}</h3><span class="n">${tm(m.t)}</span></div><p class="muted">${esc(m.f)}</p>
       <div class="opts">${[['ok', _('أكلت زي النظام')], ['other', _('أكلت حاجة تانية')], ['skip', _('مأكلتش')]].map(([v, tx]) => `<label><input type="radio" name="m${m.id}" value="${v}" data-c="meal" data-k="m${m.id}${v}" ${x.st === v ? 'checked' : ''}><span>${tx}</span></label>`).join('')}</div>
@@ -39,7 +37,7 @@ function today(t, pv) {
     <div class="seg" role="group" aria-label="${_('يوم التقرير')}">${[0, 1].map(n => `<button data-a="back" data-v="${n}" data-k="b${n}" aria-pressed="${back === n}">${n ? _('امبارح') : _('النهارده')}</button>`).join('')}</div>
     <fieldset ${pv ? 'disabled' : ''}><div class="me"><section class="panel"><div class="ph2"><h2>${p.title ? _('التمرين') + ': ' + esc(p.title) : _('التمرين')}</h2>${p.ex.length ? `<span class="muted">${_('خلّصت {0} من {1}', dn, p.ex.length)}</span>` : ''}</div>
         ${ex || `<p class="muted">${hasProg(t) ? _('اليوم ده راحة.') : _('لسه مفيش تمارين متسجلة.')}</p>`}
-        ${liftList(l, pv)}
+        ${liftList(l, pv, p)}
         <div class="stack" style="margin-top:20px">${area('moreEx', p.ex.length ? _('عملت تمرين أو نشاط زيادة؟') : _('عملت أي نشاط؟'), _('زي: مشي نص ساعة'))}
         ${p.ex.length ? `<fieldset><legend>${_('التمرين كان عامل إزاي؟')}</legend><div class="opts">${['سهل', 'مناسب', 'صعب'].map(v => `<label><input type="radio" name="feel" value="${v}" data-c="feel" data-k="f${v}" ${l.feel === v ? 'checked' : ''}><span>${_(v)}</span></label>`).join('')}</div></fieldset>` : ''}
         ${area('pain', _('حسيت بوجع أو تعب؟'), _('اكتب فين وإمتى، أو سيبها فاضية'))}</div></section>
@@ -80,9 +78,10 @@ async function joinShots() {
 }
 function myPlan(t) {
   const sel = meDay ?? new Date().getDay(), x = t.program.days[sel], ex = x ? x.ex.filter(e => e.n.trim()) : [], ms = t.program.meals.filter(m => m.n.trim() || m.f.trim());
+  const exRow = e => `<div class="chk ro"><div class="exn">${thumb(e.v)}<div>${exName(e)}${MOVE[e.v] && canLift() ? `<button class="b t" type="button" data-lfopen="${e.v}">${_('طريقة التمرين')}</button>` : ''}</div></div><span class="n">${setTxt(e)}</span></div>`;
   const row = (a, b, n) => `<div class="chk ro"><div><b>${esc(a)}</b>${b ? `<p>${esc(b)}</p>` : ''}</div><span class="n">${n}</span></div>`;
   return `<div class="titled"><h1>${_('برنامجي')}</h1>${hasProg(t) ? `<button class="b" data-a="pdf" data-id="${t.id}" data-v="plan">${_('حمّل PDF')}</button>` : ''}</div><p class="muted" style="margin:4px 0 26px">${hasProg(t) ? weekSum(t) : _('كابتن عبدالله لسه بيجهز برنامجك.')}</p>${hasProg(t) ? `<div class="me"><section class="panel"><h2>${_('تمرين يوم {0}', DAYS[sel])}${x?.title ? ': ' + esc(x.title) : ''}</h2>
-      <div class="days" style="margin:16px 0 10px">${WEEK.map(d => dayBtn(t, d, sel)).join('')}</div>${ex.map(e => row(e.n, '', setTxt(e))).join('') || `<p class="muted" style="padding-top:12px">${x ? _('الكابتن لسه مكتبش تمارين اليوم ده.') : _('يوم راحة.')}</p>`}</section>
+      <div class="days" style="margin:16px 0 10px">${WEEK.map(d => dayBtn(t, d, sel)).join('')}</div>${ex.map(exRow).join('') || `<p class="muted" style="padding-top:12px">${x ? _('الكابتن لسه مكتبش تمارين اليوم ده.') : _('يوم راحة.')}</p>`}</section>
     <section class="panel"><h2>${_('الأكل كل يوم')}</h2>${t.program.kcal ? `<p class="muted" style="margin-top:4px">${_('هدفك من الكابتن')}: ${kcalTxt(t.program.kcal)}</p>` : ''}${ms.map(m => row(m.n || _('وجبة'), m.f, tm(m.t))).join('') || `<p class="muted">${_('الكابتن لسه مكتبش نظام الأكل.')}</p>`}</section></div>` : ''}`;
 }
 const pvLog = () => session.role === 'coach';
@@ -139,7 +138,7 @@ app.addEventListener('change', ev => {
   const c = el.dataset.c; if (!c) return;
   if (c === 'shots') { const ok = [...el.files].filter(f => f.type.startsWith('image/')), room = 4 - shots.length; shots.push(...ok.slice(0, room).map(f => ({ url: URL.createObjectURL(f) }))); shotLink = ''; drawShots(); if (ok.length > room) toastMsg(_('آخرك 4 صور في المرة.')); return; }
   const [t, l, d] = mine();
-  if (c === 'ex') { const id = el.closest('[data-e]').dataset.e, e = planOf(t, d).ex.find(x => x.id === id); if (el.checked) l.ex[id] = { s: e.s, r: e.r, w: '', ...l.ex[id], done: true }; else delete l.ex[id]; }
+  if (c === 'ex') { const id = el.closest('[data-e]').dataset.e, e = planOf(t, d).ex.find(x => x.id === id); if (el.checked) l.ex[id] = { s: e.s, r: e.r, w: '', ...l.ex[id], done: true }; else { const was = l.lifts, old = l.ex[id]; delete l.ex[id]; l.lifts = was.filter(x => x.id !== lid(e)); if (l.lifts.length < was.length) setTimeout(() => toast(_('اتمسحت مجموعات {0}', e.n), () => { const l2 = t.log[d] = getLog(t, d); l2.lifts = was; l2.ex[id] = old; saveDraft(t, d, drafted); again(); })); } }
   if (c === 'meal') { const id = el.closest('[data-m]').dataset.m; l.meals[id] = { txt: '', ...l.meals[id], st: el.value }; if (el.value === 'skip') unpic(l, id); }
   if (c === 'feel') l.feel = el.value;
   if (c === 'img') {
