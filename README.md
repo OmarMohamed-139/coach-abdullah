@@ -18,7 +18,7 @@ HTML وCSS وJavaScript من غير build، وقاعدة البيانات على
 | `privacy.html`، `credits.html` | الخصوصية، وأصحاب الرسومات | |
 | `preview-coach.html`، `preview-trainee.html` | معاينة ببيانات تجريبية من غير حساب | `js/preview.js` |
 
-ملفات مشتركة: `js/store.js` (البيانات)، `js/ui.js` (التنقل والهيدر والتقرير)، `js/pdf.js` (ملفات PDF)، `js/subs.js` (الاشتراكات وكلمات السر)، `js/progress.js` (الوزن وملخص الأسبوع)، `js/energy.js` (معادلات السعرات)، `js/rest.js` (عداد الراحة)، `js/backup.js` (النسخة الاحتياطية)، `js/i18n.js` (الترجمة)، `css/base.css` (الألوان والخطوط).
+ملفات مشتركة: `js/store.js` (البيانات)، `js/ui.js` (التنقل والهيدر والتقرير)، `js/pdf.js` (ملفات PDF)، `js/subs.js` (الاشتراكات وكلمات السر)، `js/progress.js` (الوزن وملخص الأسبوع)، `js/energy.js` (معادلات السعرات)، `js/health.js` (تنبيهات الوزن والوسط ومصادرها)، `js/rest.js` (عداد الراحة)، `js/backup.js` (النسخة الاحتياطية)، `js/i18n.js` (الترجمة)، `css/base.css` (الألوان والخطوط).
 
 ## التشغيل
 

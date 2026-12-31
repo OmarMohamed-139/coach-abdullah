@@ -9,9 +9,10 @@ function calCard(t) {
     <div class="stack" style="gap:16px;margin-top:14px"><fieldset><legend>${_('النوع')}</legend>${pick('sex', [['m', 'ذكر'], ['f', 'أنثى']], t.sex)}</fieldset>
       <fieldset><legend>${_('الحركة في الأسبوع')}</legend>${pick('activity', ACTIVITY, +t.activity)}</fieldset></div>
     ${c || target ? `<dl class="cal">${target ? num(coach ? _('هدف المتدرب') : _('هدفك من الكابتن'), target, true) : ''}${c ? num(_('للثبات على الوزن'), c.keep) + (target && !coach ? '' : num(_('مقترح لهدف {0}', _(esc(t.goal))), c.aim, !target)) : ''}</dl>` : `<p class="muted">${_('اختار النوع والحركة، والرقم هيظهر هنا.')}</p>`}
-    ${c || target ? macroBox(macros(t, target || c.aim)) : ''}
+    ${(c || target) && !hasKidney(t) ? macroBox(macros(t, target || c.aim)) : ''}
     ${c?.thin ? `<p class="warn">${_('الوزن أقل من الطبيعي للطول ده، فالحاسبة مش بتقترح تقليل الأكل.')}</p>` : ''}
-    ${coach && t.illness ? `<p class="warn">${_('فيه أمراض مسجلة، فالرقم محتاج رأي دكتور.')}</p>` : ''}
+    ${t.illness ? `<p class="warn">${hasKidney(t) ? _('مكتوب في الأمراض مشكلة في الكلى. كمية البروتين يحددها دكتور الكلى.') : _('فيه أمراض مسجلة، فالرقم محتاج رأي دكتور.')}</p>` : ''}
+    ${healthBox({ ...t, waist: checksOf(t).filter(c => c.waist).at(-1)?.waist })}
     ${coach ? `<form data-f="kcal" novalidate><label class="f"><span>${_('هدف السعرات اللي يظهر للمتدرب')}</span><input class="in" name="kcal" inputmode="numeric" value="${target || ''}" placeholder="${c ? c.aim : ''}"></label><button class="b p">${_('احفظ')}</button>${c && c.aim >= 1200 && target !== c.aim ? `<button class="b" type="button" data-calfill="${c.aim}">${_('استخدم {0}', c.aim)}</button>` : ''}</form>` : ''}
     <div class="err" role="alert"></div>
     <p class="muted">${_('محسوب على وزن {0} كجم. الرقم تقريبي، واللي عنده مرض أو حامل أو بترضّع يسأل دكتور الأول.', esc(t.weight))}</p>`}`;
